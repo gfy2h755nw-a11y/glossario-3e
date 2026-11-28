@@ -305,7 +305,7 @@ function regolePersonaliChip(q) {
   if (q.sogliaPersonale != null) v.push(q.soglia + ' termini');
   if (q.passoPersonale != null) v.push('−' + q.passo + ' per errore');
   if (B.secondi === 0) v.push('senza tempo'); else if (B.secondi) v.push(B.secondi + ' s');
-  if (B.dimezza) v.push('dimezza opzioni');
+  if (B.dimezza) v.push('dimezza opzioni · ' + (q.dimezzate ? 'usato ' + q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte') : 'mai usato'));
   return '<div class="regpers" title="Regole personali del quiz">' + (eBES(q) ? '<b class="rpbes">BES</b>' : '') + (v.length ? v.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') : '<span>regole della classe</span>') + '</div>';
 }
 function regolePersonaliQuiz(id) {
