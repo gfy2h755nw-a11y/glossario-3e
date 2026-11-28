@@ -99,6 +99,9 @@ function controllaAccesso(q, cfg) {
   if (!cfg.aperto) L.errore('Il quiz non è ancora aperto: il docente comunicherà quando inizia.');
   if (cfg.scaduto && !(q && q.superata)) L.errore('Il tempo per il quiz è scaduto il ' + giorno(cfg.scadenza) + '. Hai indovinato ' + Object.keys((q && q.ok) || {}).length + ' termini su ' + cfg.soglia + '.');
 }
+const istante = (x) => (typeof x === 'number' ? x : Date.parse(x) || 0);
+/* durata di una sessione di quiz: dall'avvio all'ultima risposta (mai meno del tempo passato a rispondere) */
+function durataSess(y) { return Math.max(y.ms || 0, y.f ? istante(y.f) - istante(y.i) : 0); }
 function riepilogoQuiz(q, cfg) {
   const s = (q && q.sessioni) || [], c = cfg || { soglia: QUIZ.soglia, scadenza: null, aperto: false, scaduto: false };
   const ind = Object.keys((q && q.ok) || {}).length, sup = (q && q.superata) || null;
@@ -107,9 +110,12 @@ function riepilogoQuiz(q, cfg) {
     stato: sup ? 'superato' : !c.aperto ? 'chiuso' : c.scaduto ? 'scaduto' : s.length ? 'in corso' : 'non iniziato',
     prima: s.length ? s[0].i : null, ultima: s.length ? (s[s.length - 1].f || s[s.length - 1].i) : null,
     risposte: s.reduce((x, y) => x + (y.r || 0), 0), corrette: s.reduce((x, y) => x + (y.c || 0), 0), errori: s.reduce((x, y) => x + (y.e || 0), 0), persi: s.reduce((x, y) => x + (y.p || 0), 0),
-    massimo: Math.max(ind, (q && q.max) || 0), ms: s.reduce((x, y) => x + (y.ms || 0), 0) };
+    massimo: Math.max(ind, (q && q.max) || 0),
+    // tempo nel quiz: somma delle sessioni di quiz (dall'avvio all'ultima risposta, esiti compresi); msRisp: solo il tempo per rispondere
+    ms: s.reduce((x, y) => x + durataSess(y), 0), msRisp: s.reduce((x, y) => x + (y.ms || 0), 0),
+    dimezzate: s.reduce((x, y) => x + (y.d || 0), 0) };
   // tempo fino al termine del quiz: al superamento, oppure tutto il tempo speso se la scadenza è passata (o è ancora in corso)
-  r.msSup = sup ? (q.msSup != null ? q.msSup : s.filter((y) => y.i <= sup).reduce((x, y) => x + (y.ms || 0), 0)) : null;
+  r.msSup = sup ? s.filter((y) => istante(y.i) <= Date.parse(sup)).reduce((x, y) => x + durataSess(y), 0) : null;
   r.msFine = sup ? r.msSup : r.ms;
   r.concluso = r.stato === 'superato' || r.stato === 'scaduto';
   r.giorniSup = sup && s.length ? Math.max(1, Math.round((Date.parse(sup.slice(0, 10)) - Date.parse(String(s[0].i).slice(0, 10))) / 86400000) + 1) : null;
@@ -163,6 +169,7 @@ function abbandonata(q, cfg, vista) {
   if (!cur || !v || !q.sessioni.length) return null;
   const s = q.sessioni[q.sessioni.length - 1], lim = cfg.senzaTempo ? 600000 : (cfg.secondi + QUIZ.tolleranza) * 1000;
   s.r = (s.r || 0) + 1; s.e = (s.e || 0) + 1; s.ab = (s.ab || 0) + 1; s.ms = (s.ms || 0) + Math.min(Math.max(0, Date.now() - v), lim);
+  s.f = new Date(Math.max(istante(s.f || s.i), v + Math.min(Math.max(0, Date.now() - v), lim))).toISOString();
   let persi = 0;
   if (!q.superata) {
     const ultimi = Object.keys(q.ok).sort((x, y) => (q.ok[y] || 0) - (q.ok[x] || 0)).slice(0, cfg.passo);
@@ -261,7 +268,7 @@ async function quizRegole(db, { codice, prova, bes }) {
 function tabelloneQuiz(stato) {
   const tot = tutte(catalogo(stato)).length;
   return stato.alunni.map((a) => Object.assign({ id: a.id, piano: a.orale_piano || null }, riepilogoQuiz(a.quiz, cfgQuiz(stato.config, L.classeDi(a), tot, a)), {
-    ultime: ((a.quiz && a.quiz.sessioni) || []).slice(-60).map((s) => ({ i: s.i, ms: s.ms || 0, r: s.r || 0, c: s.c || 0, e: s.e || 0, s: s.s || 0, n: s.n || 0, p: s.p || 0, d: s.d || 0 })) }));
+    ultime: ((a.quiz && a.quiz.sessioni) || []).slice(-60).map((s) => ({ i: s.i, ms: durataSess(s), msR: s.ms || 0, r: s.r || 0, c: s.c || 0, e: s.e || 0, s: s.s || 0, n: s.n || 0, p: s.p || 0, d: s.d || 0 })) }));
 }
 
 /* ---------------- interrogazione orale ---------------- */
@@ -524,4 +531,4 @@ async function quizPersonale(db, { codice, alunno: id, soglia, passo, bes, secon
   return { alunno: a.id, soglia: s, passo: p, bes: mod.bes, etichetta: eti, superata: !!(mod.quiz && mod.quiz.superata) };
 }
 
-module.exports = { quizVista, oraleCatalogo, oraleImposta, oraleScegliUno, quizRegole, quizProroga, quizPersonale, quizDimezza, pianoOrale, oraleProva, QUIZ, ORALE, cfgQuiz, quizInizio, quizRisposta, tabelloneQuiz, riepilogoQuiz, votoOrale, oralePesca, oraleCambia, oraleSalva, oraleAnnulla };
+module.exports = { durataSess, quizVista, oraleCatalogo, oraleImposta, oraleScegliUno, quizRegole, quizProroga, quizPersonale, quizDimezza, pianoOrale, oraleProva, QUIZ, ORALE, cfgQuiz, quizInizio, quizRisposta, tabelloneQuiz, riepilogoQuiz, votoOrale, oralePesca, oraleCambia, oraleSalva, oraleAnnulla };

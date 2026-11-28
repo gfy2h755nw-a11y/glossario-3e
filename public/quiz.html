@@ -732,6 +732,10 @@ var Quiz = (function () {
     try { v = localStorage.getItem(k) || ''; if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem(k, v); } } catch (e) { v = 'nd'; }
     return v;
   }
+  // presenza: con il quiz aperto e in primo piano conta nel tempo totale dello studente (come l'app); le prove del docente no
+  function presenzaQuiz() { if (!PROVA && cod && st && document.visibilityState === 'visible') chiama({ azione: 'presenza', codice: cod }).catch(function () {}); }
+  setInterval(presenzaQuiz, 60000);
+  document.addEventListener('visibilitychange', presenzaQuiz);
   function via() {
     cod = String(document.getElementById('qzCod').value || '').trim().toUpperCase();
     if (!cod) return accesso('Inserisci il tuo codice.');

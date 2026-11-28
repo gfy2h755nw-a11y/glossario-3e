@@ -287,7 +287,7 @@ function creaReport(stato, attivita, now) {
     doc.font('Helvetica').fontSize(9).fillColor(SCURO).text(t, 48, yy, { width: W - 12 });
   });
   doc.moveDown(0.8);
-  doc.font('Helvetica').fontSize(7.5).fillColor(GRIGIO).text('Tempo con l\'app aperta: somma dei minuti in cui l\'app era aperta e in primo piano sul dispositivo dell\'alunno (segnale ogni minuto; una pausa di oltre 10 minuti chiude la sessione). Indica la presenza nell\'app, non necessariamente il lavoro effettivo.', 36, doc.y, { width: W });
+  doc.font('Helvetica').fontSize(7.5).fillColor(GRIGIO).text('Tempo con l\'app aperta: somma di tutte le sessioni in cui l\'alunno è entrato con il suo codice (app, pagina del quiz e ripasso sulla pagina pubblica), con l\'app aperta e in primo piano (segnale ogni minuto; una pausa di oltre 10 minuti chiude la sessione). Tempo sul quiz: solo la somma delle sessioni di quiz. Indica la presenza nell\'app, non necessariamente il lavoro effettivo.', 36, doc.y, { width: W });
 
   /* --- una pagina per alunno --- */
   righe.forEach((x) => {
@@ -344,6 +344,7 @@ function creaReport(stato, attivita, now) {
         x.r.minutiPubblica ? [[{ t: 'Ripasso pagina pubblica', b: true }, { t: durata(x.r.minutiPubblica), b: true }, x.r.sessioniPubblica + ' sessioni · già compreso nel tempo in app', x.r.ultimoPubblica ? 'ultimo ripasso ' + quando(x.r.ultimoPubblica) : '']] : [], [
         [{ t: 'Tempo sul quiz', b: true }, { t: q.sessioni ? tqm(q.ms) : '-', b: true }, q.sessioni + ' sessioni · ' + q.corrette + ' corrette e ' + q.errori + ' errori su ' + q.risposte + ' risposte · ' + q.persi + ' termini persi · ' + q.indovinati + ' / ' + q.soglia + ' indovinati (massimo ' + q.massimo + ')',
           (q.sessioni ? 'prima sessione ' + quando(q.prima) + ' · ultima ' + quando(q.ultima) : 'nessuna sessione') + (q.scadenza ? ' · scadenza ' + quando(q.scadenza) + (q.proroga ? ' (proroga individuale)' : '') : '')],
+        ...(q.dimezzate ? [[{ t: '«Dimezza opzioni»', b: true }, { t: q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte'), b: true }, 'domande in cui ha tolto metà delle definizioni (restano la giusta e una sbagliata)', '']] : []),
         [{ t: 'Ammissione all\'orale', b: true }, q.stato === 'superato' ? { t: 'ammesso', c: VERDE, b: true } : { t: q.stato === 'scaduto' ? 'non ammesso' : '-', c: q.stato === 'scaduto' ? ARANCIO : SCURO, b: true },
           q.stato === 'superato' ? 'quiz superato: ' + q.indovinati + ' termini indovinati' : q.stato === 'scaduto' ? 'quiz non completato entro la scadenza: niente interrogazione e niente voto' : q.stato === 'chiuso' ? 'quiz non ancora aperto' : 'quiz da completare: ' + q.indovinati + ' / ' + q.soglia,
           q.superata ? 'quiz superato il ' + quando(q.superata) : '-'],
@@ -380,7 +381,7 @@ function creaReport(stato, attivita, now) {
       }
       if (ses.length) {
         doc.font('Helvetica-Bold').fontSize(11).fillColor(SCURO).text('Quiz: andamento e sessioni', 36, yy); yy = doc.y + 4;
-        const medio = q.risposte ? Math.round(q.ms / q.risposte / 100) / 10 : 0, scad = ses.reduce((a, b) => a + (b.s || 0), 0);
+        const medio = q.risposte ? Math.round((q.msRisp != null ? q.msRisp : q.ms) / q.risposte / 100) / 10 : 0, scad = ses.reduce((a, b) => a + (b.s || 0), 0);
         const ind = [['Risposte corrette', q.risposte ? Math.round(q.corrette / q.risposte * 100) + ' %' : '-'], ['Tempo medio per risposta', medio ? String(medio).replace('.', ',') + ' s ' + (x.a.bes && x.a.bes.secondi === 0 ? '(senza limite)' : 'su ' + ((x.a.bes && x.a.bes.secondi) || REG.di(stato.config).quiz.secondi)) : '-'],
           [q.abbandoni ? 'Tempi scaduti · abbandoni' : 'Tempi scaduti', String(scad) + (q.abbandoni ? ' · ' + q.abbandoni : '')], ['Massimo raggiunto', q.massimo + ' / ' + q.soglia], ['Dispositivi usati', String(q.dispositivi || (ses.length ? 1 : 0))], ['Cambi di dispositivo', String(q.subentri || 0)],
           ['Tempo fino al termine', tqm(q.msFine) + (q.superata ? '' : q.stato === 'scaduto' ? ' (scaduto)' : ' (in corso)')], ['Giorni per superarlo', q.superata ? q.giorniSup + (q.giorniSup === 1 ? ' giorno' : ' giorni') : '-']];
@@ -393,7 +394,7 @@ function creaReport(stato, attivita, now) {
         yy += 60;
         const ultime = ses.slice(-12), cs = [{ t: 'N.', w: 26, a: 'center' }, { t: 'Inizio', w: 100 }, { t: 'Durata', w: 56, a: 'center' }, { t: 'Risposte', w: 54, a: 'center' }, { t: 'Corrette', w: 54, a: 'center' }, { t: 'Errori', w: 46, a: 'center' }, { t: 'Tempi scaduti', w: 56, a: 'center' }, { t: 'Termini nuovi', w: 56, a: 'center' }, { t: 'Termini persi', w: 56, a: 'center' }];
         const sc = Wp / cs.reduce((a, c) => a + c.w, 0); cs.forEach((c) => { c.w *= sc; });
-        yy = tabella(doc, 36, yy, cs, ultime.map((z, i) => [String(ses.length - ultime.length + i + 1), quando(z.i), tqm(z.ms), String(z.r || 0), String(z.c || 0), String(z.e || 0), String(z.s || 0), String(z.n || 0), String(z.p || 0)]), { fs: 7.5 });
+        yy = tabella(doc, 36, yy, cs, ultime.map((z, i) => [String(ses.length - ultime.length + i + 1), quando(z.i), tqm(require('./orale').durataSess(z)), String(z.r || 0), String(z.c || 0), String(z.e || 0), String(z.s || 0), String(z.n || 0), String(z.p || 0)]), { fs: 7.5 });
         if (ses.length > ultime.length) { doc.font('Helvetica').fontSize(7.5).fillColor(GRIGIO).text('Sono riportate le ultime ' + ultime.length + ' sessioni su ' + ses.length + '.', 36, yy + 2); yy = doc.y; }
         yy += 12;
         if (yy > doc.page.height - 140) { doc.addPage({ layout: 'portrait', margin: 36 }); yy = 40; }
