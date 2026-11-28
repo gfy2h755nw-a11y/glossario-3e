@@ -3,6 +3,7 @@
  * Funzione Netlify: unico punto di accesso ai dati (Firestore).
  * POST /api  { azione, ...parametri }
  */
+const NOT = require('./lib/notifiche');
 const logica = require('./lib/logica');
 const { db } = require('./lib/firestore');
 const SP = require('./lib/spazi');
@@ -19,6 +20,11 @@ const CONS = require('./lib/consensi');
 const AZIONI = {
   login: (d, p) => logica.login(d, p),
   scegli: (d, p) => logica.scegli(d, p),
+  novita: (d, p) => NOT.stato(d, p),
+  novitalette: (d, p) => NOT.lette(d, p),
+  pushiscrivi: (d, p) => NOT.iscrivi(d, p),
+  pushtogli: (d, p) => NOT.togli(d, p),
+  pushprova: (d, p) => NOT.prova(d, p),
   revisiona: (d, p) => logica.revisiona(d, p),
   approvacorrette: (d, p) => logica.approvaCorrette(d, p),
   chiusura: (d, p) => logica.impostaChiusura(d, p),
@@ -204,7 +210,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
@@ -264,6 +270,9 @@ exports.handler = async (event) => {
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { dati.salute = await SALUTE.riepilogo(db('main')); } catch (e) { console.error('salute:', e.message); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'alunno') dati.att = d.spazio; // link alla pagina pubblica della sua attività
     if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'docente') Object.assign(dati, { att: d.spazio, spazi: dati.utente.gestore ? (await SP.elencoDocente(d)).filter((x) => x.id === d.spazio) : await SP.elencoDocente(d) });
+    if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { const N = await db('main').leggiNovita(); dati.novita = { nonLetti: (N && N.nonLetti) || 0 }; } catch (e) { console.error('novità:', e.message); } }
+    // definizione inviata, modulo privacy, quiz superato: nelle novità del prof. Cerrato e in notifica sul suo telefono
+    if (p.azione === 'scegli' || p.azione === 'consensoinvia' || p.azione === 'quizrisposta') { try { await NOT.dopo(d, p, dati); } catch (e) { console.error('novità:', e.message); } }
     if (TRACCIA[p.azione] && p.codice) await traccia(d, p, event);
     return risposta(200, { ok: true, dati });
   } catch (e) {

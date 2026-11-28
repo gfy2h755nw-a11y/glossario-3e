@@ -27,7 +27,7 @@ function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC
 /* sezioni della barra (riorganizzazione 2026-11): ogni sezione raccoglie una o più pagine di sempre,
    che restano tutte raggiungibili come schede in cima alla pagina. gr = gruppo nella barra. */
 var SEZIONI = [
-  { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'sollecito'] },
+  { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'novita', 'sollecito'] },
   { id: 'stats', t: 'Pagina pubblica e statistiche', gr: '', ico: 'statistiche', pag: ['statpub'] },
   { id: 'regs', t: 'Regole dell\'attività', gr: '', ico: 'regole', pag: ['regole'] },
   { id: 'ris', t: 'Glossario riservato', gr: '', ico: 'riservata', pag: ['riservata'] },
@@ -44,7 +44,7 @@ var SEZIONI = [
   { id: 'arch', t: 'Archivio e backup', gr: 'Gestione', ico: 'edizioni', pag: ['edizioni', 'registro'] }
 ];
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { cruscotto: 'Quadro generale', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Colleghi e numeri', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 function sezioneDi(id) { return SEZIONI.filter(function (z) { return z.pag.indexOf(id) >= 0; })[0] || SEZIONI[0]; }
 /* sezioni visibili a chi è entrato, ognuna con le sue pagine visibili */
@@ -58,6 +58,7 @@ function PAGINE() {
   var adm = ADM(), ro = RO(), A = S.d.admin;
   return [
     { id: 'cruscotto', gr: 'Lavoro', t: 'Cruscotto', vis: true },
+    { id: 'novita', gr: 'Lavoro', t: 'Novità', vis: adm && !ro, bd: contaNovita(), rosso: true },
     { id: 'revisione', gr: 'Lavoro', t: 'Risposte da rivedere', vis: true, bd: contaDaRivedere() },
     { id: 'sollecito', gr: 'Lavoro', t: 'Da sollecitare', vis: !ro, bd: contaSollecito(), rosso: true },
     { id: 'statpub', gr: 'Lavoro', t: 'Statistiche pagina pubblica', vis: adm && !ro },
@@ -186,6 +187,7 @@ function vistaDocente() {
   if (pag === 'banca') avviaBanca();
   if (pag === 'promo') avviaPromo();
   if (pag === 'riservata') avviaRiservata();
+  if (pag === 'novita') avviaNovita();
   if (pag === 'statpub') avviaStatPub();
   if (pag === 'cruscotto') avviaStatCruscotto();
   // pagine a parte aperte dall'indirizzo, anche dopo un ricaricamento
@@ -353,6 +355,7 @@ var PAGINA = {
   banca: function () { return paginaBanca(); },
   promo: function () { return paginaPromo(); },
   riservata: function () { return paginaRiservata(); },
+  novita: function () { return paginaNovita(); },
   statpub: function () { return paginaStatPub(); },
   regole: function () { return paginaRegole(); },
   cartelloni: function () { return (LOC() && !RO() ? (S.d.areeMie ? bloccoAreeMie() : bloccoNumeri()) : '') + bloccoPoster(S.poster || (S.filtro.area !== 'tutte' ? S.filtro.area : 1)); },

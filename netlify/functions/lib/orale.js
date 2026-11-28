@@ -234,12 +234,14 @@ async function quizRisposta(db, { codice, scelta, pausa, tok, prova, bes }) {
   }
   const ind = Object.keys(q.ok).length;
   q.max = Math.max(q.max || 0, ind);
+  let superataOra = false;
   if (!q.superata && ind >= cfg.soglia) {
-    q.superata = new Date(ora).toISOString();
+    q.superata = new Date(ora).toISOString(); superataOra = true;
     // tempo complessivo passato sul quiz fino al superamento (le risposte date dopo, di ripasso, non contano)
     q.msSup = q.sessioni.reduce((x, y) => x + (y.ms || 0), 0);
   }
   const esito = { corretta, scaduta, persi, termine: cat[cur.a][cur.k][0] };
+  if (superataOra) esito.superataOra = true; // per la notifica al docente
   if (corretta) esito.giusta = cur.g; // la risposta giusta non si svela mai dopo un errore
   q.corrente = nuovaDomanda(cat, q, false, cfg.opzioni);
   await salvaQuiz(db, a, q);

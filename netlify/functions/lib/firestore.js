@@ -92,6 +92,12 @@ function db(spazio) {
     async leggiBozzaWz() { const s = await f.collection(COL.config).doc('_bozzawz').get(); return s.exists ? s.data() : null; },
     async scriviBozzaWz(dati) { const r = f.collection(COL.config).doc('_bozzawz'); if (dati) await r.set(dati); else await r.delete(); },
     /* modifiche alla banca termini (un documento per tutte le attività) */
+    /* novità per il prof. Cerrato (config/_novita): eventi recenti e quanti non ha ancora visto; in transazione, così due invii insieme non si perdono */
+    async leggiNovita() { const s = await f.collection(COL.config).doc('_novita').get(); return s.exists ? s.data() : null; },
+    async aggiornaNovita(aggiorna) {
+      const ref = f.collection(COL.config).doc('_novita');
+      return f.runTransaction(async (tx) => { const s = await tx.get(ref); const n = aggiorna(s.exists ? s.data() : null); tx.set(ref, n); return n; });
+    },
     async leggiBanca() { const s = await f.collection(COL.config).doc('_banca').get(); return s.exists ? s.data() : null; },
     async scriviBanca(dati) { await f.collection(COL.config).doc('_banca').set(dati); },
     /* elenco delle attività parallele (senza la principale) */

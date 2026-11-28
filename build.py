@@ -55,6 +55,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/wizard.js') + '''
 ''' + r('src/banca.js') + '''
 ''' + r('src/promo.js') + '''
+''' + r('src/novita.js') + '''
 ''' + r('src/pubblica.js') + '''
 ''' + r('src/salute.js') + '''
 ''' + r('src/restyle.js') + '''

@@ -52,7 +52,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '27/11/2026 · 1';
+var VERSIONE = '28/11/2026 · 1';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -105,7 +105,11 @@ function entra(codice, riprova) {
     if (d.utente.ruolo === 'docente' && codaOrale().length) setTimeout(avviaInvioCoda, 500); // interrogazioni salvate senza rete
     S.d = d; S.sel = {}; memo(KEY_COD, S.codice);
     if (d.utente.ruolo === 'docente') S.filtro = { area: 'tutte', stato: 'inviata', lingua: EN() ? d.utente.lingua || 'it' : 'it', classe: (S.filtro && S.filtro.classe) || 'tutte' };
+    // prof. Cerrato: se è successo qualcosa (o arriva dal tocco su una notifica) si parte da «Novità»
+    if (d.utente.admin && !d.solaLettura && ((d.novita && d.novita.nonLetti > 0) || /[?&]novita=1/.test(location.search))) { S.pag = 'novita'; S.nov = null; }
+    if (/[?&]novita=1/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* niente */ }
     render();
+    avvioNovita(d);
     // apertura con Dante e il motto: una volta al giorno per dispositivo (src/intro.js)
     if (!window.__noIntro && introDaMostrare()) mostraIntro();
   }).catch(function (e) {
