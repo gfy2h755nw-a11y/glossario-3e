@@ -134,7 +134,7 @@ function impClasse(imp, classe) {
 /* tempo di studio per giorno (dall'inizio dello scritto all'interrogazione) e ripasso dalla programmazione all'interrogazione */
 function studioDi(stato, a, now) {
   const imp = impostazioni(stato.config);
-  return require('./attivita').studio((stato.attivita || {})[a.id], { partenza: impClasse(imp, classeDi(a)).partenza, fissata: a.orale_piano && a.orale_piano.fissata, fine: a.orale && a.orale.data }, now);
+  return require('./attivita').studio((stato.attivita || {})[a.id], { partenza: impClasse(imp, classeDi(a)).partenza, fissata: a.orale_piano && a.orale_piano.fissata, fine: a.orale && a.orale.data }, now, a.quiz);
 }
 function scadenzaAlunno(imp, a) {
   const base = Date.parse(impClasse(imp, classeDi(a)).scadenzaIt), p = a && a.proroga ? Date.parse(a.proroga) : 0;
@@ -368,7 +368,7 @@ function pacchetto(stato, chi) {
           calcolato: v.calcolato, manuale: v.manuale, escluso: v.escluso, riammesso: v.riammesso, motivo: v.motivo })),
         // giudizio breve per alunno: quello generato dai dati e, se c'è, quello scritto dal docente
         giudizi: Object.fromEntries(val.map((v) => { const a = stato.alunni.find((x) => x.id === v.id), q = out.quiz.find((x) => x.id === v.id); return [v.id, { auto: require('./giudizi').auto(v, q), mio: (a && a.giudizio) || '' }]; })),
-        attivita: stato.attivita && (chi.admin || P.documenti) ? Object.fromEntries(stato.alunni.map((a) => [a.id, Object.assign(ATT.riepilogo(stato.attivita[a.id], now), studioDi(stato, a, now))])) : null,
+        attivita: stato.attivita && (chi.admin || P.documenti) ? Object.fromEntries(stato.alunni.map((a) => [a.id, Object.assign(ATT.riepilogo(stato.attivita[a.id], now, a.quiz), studioDi(stato, a, now))])) : null,
         // consensi privacy: ultimo modulo firmato da ogni studente (o dai genitori) dalla pagina /consenso; l'immagine A4 si chiede a parte
         consensi: Object.fromEntries(stato.alunni.map((a) => [a.id, a.consenso ? Object.assign({}, a.consenso, { storico: (a.consensi_storico || []).length }) : null])),
         dropbox: chi.admin ? stato.dropbox || null : null,

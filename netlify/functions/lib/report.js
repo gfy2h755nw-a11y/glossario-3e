@@ -35,7 +35,7 @@ function righeAlunni(stato, attivita, now) {
   const imp = logica.impostazioni(stato.config);
   return stato.alunni.map((a) => {
     const v = logica.valuta(stato, a, now);
-    const r = Object.assign(ATT.riepilogo(attivita[a.id], now), logica.studioDi(Object.assign({}, stato, { attivita }), a, now));
+    const r = Object.assign(ATT.riepilogo(attivita[a.id], now, a.quiz), logica.studioDi(Object.assign({}, stato, { attivita }), a, now));
     const miei = stato.termini.filter((t) => t.alunno_id === a.id);
     const conta = (l, cond) => miei.filter((t) => cond(t, l)).length;
     const lingua = (l) => ({ risposte: conta(l, (t) => campo(t, l, 'tent') > 0), approvate: conta(l, (t) => campo(t, l, 'stato') === 'approvata'),

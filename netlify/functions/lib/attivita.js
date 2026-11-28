@@ -49,24 +49,38 @@ function aggiornaPubblica(cur, now, disp) {
 const giornoRoma = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 
 /* riepilogo per tabellone e report */
-function riepilogo(a, now) {
+/* intervalli [inizio, fine] uniti: i minuti sovrapposti (app e quiz aperti insieme) contano una volta sola */
+function unione(iv) {
+  const v = iv.filter((x) => x[1] > x[0]).sort((x, y) => x[0] - y[0]);
+  let ms = 0, a = null, b = null;
+  v.forEach(([i, f]) => { if (a == null || i > b) { if (a != null) ms += b - a; a = i; b = f; } else if (f > b) b = f; });
+  if (a != null) ms += b - a;
+  return ms;
+}
+const ist = (x) => (typeof x === 'number' ? x : Date.parse(x) || 0);
+/* quiz: le sessioni di quiz (dall'avvio all'ultima risposta) contano nel tempo totale anche se la pagina del quiz,
+   prima del 28/11/2026, non mandava il segnale di presenza */
+function riepilogo(a, now, quiz) {
   a = a || {};
   const s = a.sessioni || [];
   let ms = 0;
-  const giorni = new Set(), disp = {};
+  const giorni = new Set(), disp = {}, ivApp = [], ivPub = [], ivQuiz = [];
   s.forEach((x) => {
     const i = Date.parse(x.inizio), f = Date.parse(x.fine);
-    ms += Math.max(0, f - i);
+    ms += Math.max(0, f - i); ivApp.push([i, f]);
     giorni.add(giornoRoma(i));
     if (x.disp) disp[x.disp] = (disp[x.disp] || 0) + 1;
   });
   const ultimo = a.ultimo ? Date.parse(a.ultimo) : null;
   let msPub = 0;
-  (a.pubblica || []).forEach((x) => { msPub += Math.max(0, Date.parse(x.fine) - Date.parse(x.inizio)); giorni.add(giornoRoma(Date.parse(x.inizio))); });
+  (a.pubblica || []).forEach((x) => { const i = Date.parse(x.inizio), f = Date.parse(x.fine); msPub += Math.max(0, f - i); ivPub.push([i, f]); giorni.add(giornoRoma(i)); });
+  ((quiz && quiz.sessioni) || []).forEach((y) => { const i = ist(y.i), f = Math.max(y.f ? ist(y.f) : i, i + (y.ms || 0)); if (i) { ivQuiz.push([i, f]); giorni.add(giornoRoma(i)); } });
+  const msTot = unione(ivApp.concat(ivPub, ivQuiz)), msQuiz = unione(ivQuiz);
   return {
     accessi: a.accessi || s.length,
-    // tempo totale: app + ripasso sulla pagina pubblica (che si vede anche a parte)
-    minuti: Math.round((ms + msPub) / 60000),
+    // tempo totale: tutte le sessioni con il codice (app, quiz, ripasso sulla pagina pubblica), senza contare due volte le sovrapposizioni
+    minuti: Math.round(msTot / 60000),
+    minutiQuiz: Math.round(msQuiz / 60000),
     minutiApp: Math.round(ms / 60000),
     minutiPubblica: Math.round(msPub / 60000),
     sessioniPubblica: (a.pubblica || []).length,
@@ -85,12 +99,12 @@ function riepilogo(a, now) {
    - tempo totale (app + pagina pubblica) diviso per i giorni dell'attività: dal giorno di partenza dello scritto
      al giorno dell'interrogazione (o a oggi, se non è ancora stato interrogato);
    - ripasso sulla pagina pubblica dal giorno in cui l'interrogazione è stata programmata al giorno dell'interrogazione. */
-function studio(doc, { partenza, fissata, fine }, now) {
+function studio(doc, { partenza, fissata, fine }, now, quiz) {
   doc = doc || {};
   const giorno = (ms) => Date.parse(giornoRoma(ms) + 'T12:00:00Z');
   const giorniTra = (da, a) => Math.max(1, Math.round((giorno(a) - giorno(da)) / 86400000) + 1);
   const fineMs = fine ? Math.min(Date.parse(fine), now) : now;
-  const r = riepilogo(doc, now), out = { giorniAttivita: null, minutiAlGiorno: null, ripassoPrep: null, giorniPrep: null, ripassoPrepAlGiorno: null };
+  const r = riepilogo(doc, now, quiz), out = { giorniAttivita: null, minutiAlGiorno: null, ripassoPrep: null, giorniPrep: null, ripassoPrepAlGiorno: null };
   const p0 = partenza ? Date.parse(partenza) : null;
   if (p0 && p0 <= fineMs) { out.giorniAttivita = giorniTra(p0, fineMs); out.minutiAlGiorno = Math.round(r.minuti / out.giorniAttivita); }
   const f0 = fissata ? Date.parse(fissata) : null;

@@ -18,7 +18,7 @@ async function calcolaNumeri() {
     const d = apri(id), st = await d.leggiTutto(), att = (d.leggiAttivita ? await d.leggiAttivita() : null) || st.attivita || {};
     if (!st.config || st.config.bozza || st.config.concessione) continue;
     const x = { nome: (L.edizioneDi(st.config) || {}).nome || 'Glossario', classi: [], alunni: 0, termini: 0, approvate: 0, minuti: 0 };
-    (st.alunni || []).forEach((a) => { x.alunni++; const c = L.classeDi(a); classi.add(c); if (x.classi.indexOf(c) < 0) x.classi.push(c); x.minuti += ATT.riepilogo(att[a.id], now).minuti; });
+    (st.alunni || []).forEach((a) => { x.alunni++; const c = L.classeDi(a); classi.add(c); if (x.classi.indexOf(c) < 0) x.classi.push(c); x.minuti += ATT.riepilogo(att[a.id], now, a.quiz).minuti; });
     (st.termini || []).forEach((t) => { x.termini++; if (t.stato_it === 'approvata') x.approvate++; });
     x.classi.sort(); x.minuti = Math.round(x.minuti); per.push(x);
     alunni += x.alunni; termini += x.termini; approvate += x.approvate; minuti += x.minuti;

@@ -29,6 +29,12 @@ const DB = global.__DB_FINTO, iso = (ms) => new Date(ms).toISOString(), MIN = 60
   ck('tempo passato a rispondere a parte (3 + 2 min)', q.msRisp === 5 * MIN, q.msRisp / MIN);
   ck('«Dimezza opzioni»: 4 volte', q.dimezzate === 4, q.dimezzate);
   const ATT = require('../netlify/functions/lib/attivita'), rA = ATT.riepilogo(DB.get('attivita').get(A), Date.now());
+  const rA2 = ATT.riepilogo(DB.get('attivita').get(A), Date.now(), a.quiz);
+  ck('tempo totale: app e quiz uniti, sovrapposizioni contate una volta (quiz 10+6 dentro le sessioni in app 14+9 → 23)', rA2.minuti === 23 && rA2.minutiQuiz === 16, rA2.minuti + ' · quiz ' + rA2.minutiQuiz);
+  // il caso dello screenshot: 8 minuti in app, poi 11 di quiz senza segnale di presenza (prima del 28/11) → 19
+  const t2 = Date.now() - 86400000, att2 = { sessioni: [{ inizio: iso(t2), fine: iso(t2 + 8 * MIN), n: 8 }], accessi: 1, ultimo: iso(t2 + 8 * MIN) };
+  const q2 = { sessioni: [{ i: iso(t2 + 9 * MIN), f: iso(t2 + 20 * MIN), ms: 4 * MIN, r: 10 }] };
+  ck('8 min in app + 11 min di quiz = 19 min totali (mai meno del quiz)', ATT.riepilogo(att2, Date.now(), q2).minuti === 19, ATT.riepilogo(att2, Date.now(), q2).minuti);
   ck('tempo totale in app: tutte le sessioni (14 + 9 min)', rA.minuti === 23, rA.minuti);
   // la pagina del quiz conta nel tempo totale: l'avvio del quiz e il segnale di presenza aprono/allungano la sessione
   const B = ids[1], prima = (DB.get('attivita') && DB.get('attivita').get(B)) || null;
