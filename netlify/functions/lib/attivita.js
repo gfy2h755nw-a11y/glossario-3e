@@ -71,11 +71,13 @@ function riepilogo(a, now, quiz) {
     giorni.add(giornoRoma(i));
     if (x.disp) disp[x.disp] = (disp[x.disp] || 0) + 1;
   });
-  const ultimo = a.ultimo ? Date.parse(a.ultimo) : null;
   let msPub = 0;
   (a.pubblica || []).forEach((x) => { const i = Date.parse(x.inizio), f = Date.parse(x.fine); msPub += Math.max(0, f - i); ivPub.push([i, f]); giorni.add(giornoRoma(i)); });
   ((quiz && quiz.sessioni) || []).forEach((y) => { const i = ist(y.i), f = Math.max(y.f ? ist(y.f) : i, i + (y.ms || 0)); if (i) { ivQuiz.push([i, f]); giorni.add(giornoRoma(i)); } });
   const msTot = unione(ivApp.concat(ivPub, ivQuiz)), msQuiz = unione(ivQuiz);
+  // primo e ultimo accesso: anche dal quiz (chi ha fatto solo il quiz non risulta «mai entrato»)
+  const qFine = ivQuiz.length ? Math.max.apply(null, ivQuiz.map((x) => x[1])) : null, qInizio = ivQuiz.length ? Math.min.apply(null, ivQuiz.map((x) => x[0])) : null;
+  const ultimoIso = [a.ultimo ? Date.parse(a.ultimo) : null, qFine].filter((x) => x != null), primoIso = [a.primo ? Date.parse(a.primo) : null, qInizio].filter((x) => x != null);
   return {
     accessi: a.accessi || s.length,
     // tempo totale: tutte le sessioni con il codice (app, quiz, ripasso sulla pagina pubblica), senza contare due volte le sovrapposizioni
@@ -86,9 +88,9 @@ function riepilogo(a, now, quiz) {
     sessioniPubblica: (a.pubblica || []).length,
     ultimoPubblica: a.ultimoPubblica || null,
     giorni: giorni.size,
-    primo: a.primo || null,
-    ultimo: a.ultimo || null,
-    giorniDaUltimo: ultimo ? Math.floor((now - ultimo) / 86400000) : null,
+    primo: primoIso.length ? new Date(Math.min.apply(null, primoIso)).toISOString() : null,
+    ultimo: ultimoIso.length ? new Date(Math.max.apply(null, ultimoIso)).toISOString() : null,
+    giorniDaUltimo: ultimoIso.length ? Math.floor((now - Math.max.apply(null, ultimoIso)) / 86400000) : null,
     risposte: a.risposte || 0,
     dispositivi: disp,
     sessioni: s.slice(-30).reverse().map((x) => ({ inizio: x.inizio, fine: x.fine, minuti: Math.round(Math.max(0, Date.parse(x.fine) - Date.parse(x.inizio)) / 60000), disp: x.disp || '' }))

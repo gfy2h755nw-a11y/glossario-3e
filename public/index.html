@@ -3564,7 +3564,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '28/11/2026 · 2';
+var VERSIONE = '29/11/2026 · 1';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -4375,12 +4375,19 @@ function reportPdfScrivi(w, IMG) {
   var dataAt = function (at) { var m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/.exec(at || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]).getTime() : null; };
   var ggmm = function (v) { if (v == null) return '—'; var d = new Date(v), p2 = function (n) { return ('0' + n).slice(-2); }; return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
   /* agevolazioni e misure personalizzate (BES e regole personali): solo qui, lo studente non vede etichette */
+  /* «Dimezza opzioni» in evidenza, subito sotto i numeri dello studente: quante volte l'ha usato (o mai) */
+  function dimezzaAlunno(r) {
+    var q = quizDi(r.id), n = q.dimezzate || 0;
+    if (!n && !(q.bes && q.bes.dimezza)) return '';
+    return '<div class="dimbox' + (n ? ' usato' : '') + '"><span class="n">' + (n ? n + '<i>' + (n === 1 ? 'volta' : 'volte') + '</i>' : 'mai') + '</span><div><b>«Dimezza opzioni» nel quiz: ' + (n ? 'usato ' + n + (n === 1 ? ' volta' : ' volte') : 'mai usato') + '</b><small>' +
+      (q.bes && q.bes.dimezza ? 'pulsante attivo per lo studente: in una domanda toglie metà delle definizioni (da ' + RG().quiz.opzioni + ' a 2)' : 'pulsante non più attivo, usato in precedenza') + '</small></div></div>';
+  }
   function agevolazioniAlunno(r, v) {
     var q = quizDi(r.id), o = v.orale, B = q.bes, BES = !!B && B.etichetta !== false, R = RG(), voci = [];
     if (B) {
       if (BES) voci.push('Studente con bisogni educativi speciali (BES).');
       if (BES || B.secondi != null) voci.push(B.secondi === 0 ? 'Quiz senza limite di tempo per rispondere (classe: ' + R.quiz.secondi + ' secondi).' : B.secondi ? 'Quiz con ' + B.secondi + ' secondi per rispondere (classe: ' + R.quiz.secondi + ').' : 'Quiz con lo stesso tempo della classe (' + R.quiz.secondi + ' secondi).');
-      if (B.dimezza) { var usi = (q.ultime || []).reduce(function (a, s) { return a + (s.d || 0); }, 0); voci.push('Pulsante «Dimezza opzioni» nel quiz (da ' + R.quiz.opzioni + ' a 2 definizioni)' + (usi ? ': usato ' + usi + (usi === 1 ? ' volta.' : ' volte.') : ': mai usato.')); }
+      if (B.dimezza) { var usi = q.dimezzate != null ? q.dimezzate : (q.ultime || []).reduce(function (a, s) { return a + (s.d || 0); }, 0); voci.push('«Dimezza opzioni» nel quiz: ' + (usi ? 'usato ' + usi + (usi === 1 ? ' volta' : ' volte') : 'mai usato') + ' (pulsante che riduce le definizioni da ' + R.quiz.opzioni + ' a 2).'); }
       if (BES) voci.push('Interrogazione su ' + Math.max(1, Math.round(R.orale.domande / 2)) + ' termini invece di ' + R.orale.domande + ', con punteggio in proporzione (voto massimo invariato).');
     }
     if (q.sogliaPersonale != null) voci.push('Quiz: ' + q.sogliaPersonale + ' termini da indovinare invece di ' + (q.sogliaClasse || 'quelli della classe') + '.');
@@ -4402,7 +4409,6 @@ function reportPdfScrivi(w, IMG) {
       (x.minutiPubblica ? riga('Ripasso sulla pagina pubblica', durata(x.minutiPubblica), (x.sessioniPubblica || 0) + (x.sessioniPubblica === 1 ? ' sessione' : ' sessioni') + ' · già compreso nel tempo in app' + (x.ripassoPrep != null ? '<br><b>per l\'interrogazione: ' + durata(x.ripassoPrep) + '</b> (' + durata(x.ripassoPrepAlGiorno) + ' al giorno su ' + x.giorniPrep + (x.giorniPrep === 1 ? ' giorno' : ' giorni') + ', dalla programmazione ' + (o ? 'all\'interrogazione' : 'a oggi') + ')' : ''), x.ultimoPubblica ? 'ultimo ripasso ' + ggmm(x.ultimoPubblica) : '') : '') +
       riga('Tempo sul quiz', q.sessioni ? tq(q.ms) : '—', q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + ' · ' + q.corrette + ' corrette e ' + (q.errori || 0) + ' errori su ' + q.risposte + ' risposte · ' + (q.persi || 0) + ' termini persi · ' + q.indovinati + ' / ' + q.soglia + ' indovinati' + (q.massimo > q.indovinati ? ' (massimo ' + q.massimo + ')' : ''),
         (q.sessioni ? 'prima sessione ' + ggmm(q.prima) + '<br>ultima sessione ' + ggmm(q.ultima) : '<span class="m">nessuna sessione</span>') + (q.scadenza ? '<br>scadenza ' + ggmm(q.scadenza) + (q.proroga ? ' (proroga individuale)' : '') : '')) +
-      (q.dimezzate || (q.bes && q.bes.dimezza) ? riga('«Dimezza opzioni»', q.dimezzate ? q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte') : 'mai usato', q.dimezzate ? 'domande del quiz in cui ha tolto metà delle definizioni (restano la giusta e una sbagliata)' : 'pulsante attivo per lo studente, mai usato nel quiz', '') : '') +
       riga('Tempo fino al termine', q.sessioni ? tq(q.msFine) : '—', q.stato === 'superato' ? 'tempo passato sul quiz fino al superamento (il ripasso successivo non conta)' : q.stato === 'scaduto' ? 'tutto il tempo passato sul quiz fino alla scadenza' : q.sessioni ? 'quiz ancora in corso: tempo finora' : '<span class="m">nessuna sessione</span>',
         q.superata ? 'superato il ' + ggmm(q.superata) + '<br>' + q.giorniSup + (q.giorniSup === 1 ? ' giorno' : ' giorni') + ' dalla prima sessione' : '—') +
       riga('Ammissione all\'orale', q.stato === 'superato' ? '<span class="ok">ammesso</span>' : q.stato === 'scaduto' ? '<span class="no">non ammesso</span>' : '—',
@@ -4432,7 +4438,7 @@ function reportPdfScrivi(w, IMG) {
       '<div class="ah"><div><h1>' + esc(r.nome) + '</h1><p class="sub"><i class="dot" style="background:' + colCl(c) + '"></i>Classe ' + esc(c) + (S.d.aree[r.gruppo - 1] ? ' · Gruppo ' + r.gruppo + ' · ' + esc(S.d.aree[r.gruppo - 1].it) : ' · termini di tutte le aree') + '</p></div>' +
       '<div class="voto" style="border-color:' + colCl(c) + '"><b>' + fv(v.voto) + '</b><span>su ' + fv(v.votoMax || imp.votoMax) + '</span><em>' + (v.escluso ? 'escluso' : v.manuale != null ? 'voto del docente' : 'voto calcolato') + '</em></div></div>' +
       '<div class="kpi k6">' + [[r.inviate, 'risposte inviate'], [p.n ? perc(p.ok, p.n) + '%' : '—', 'esatte al 1° tentativo'], [r.errate, 'risposte errate'], [r.approvate + '/' + r.termini, 'approvate'], [x.ultimo ? durata(x.minuti) : '—', 'tempo totale in app'], [x.accessi || 0, 'accessi']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' +
-      riepilogoAlunno(r, v, x, ts) + agevolazioniAlunno(r, v) +
+      dimezzaAlunno(r) + riepilogoAlunno(r, v, x, ts) + agevolazioniAlunno(r, v) +
       '<div class="gr"><h3>Stato dei ' + ts.length + ' termini</h3>' + stati + '</div>' +
       (v.escluso ? '<div class="box no">Escluso dal compito: ' + esc(v.motivo || '') + (r.riassegnatoA ? ' I termini sono passati a ' + esc(nomeAlunno(r.riassegnatoA)) + '.' : '') + '</div>' : '') +
       (v.ereditati ? '<div class="box">' + donatori(r.id).map(function (d) { var n = ts.filter(function (t) { return t.alunnoOrig === d && t.ereditato; }), sc = n[0] && n[0].scadIt; return 'Ha ricevuto <b>' + n.length + ' termini da ' + esc(nomeAlunno(d)) + '</b> (classe ' + esc(classeAl(d)) + '), escluso per la scadenza' + (sc ? '; scadenza per questi termini: ' + esc(oraIt(sc)) : '') + '.'; }).join('<br>') +
@@ -4464,6 +4470,7 @@ function reportPdfScrivi(w, IMG) {
     'footer{position:absolute;left:12mm;right:12mm;bottom:7mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#5B6976;border-top:0.6pt solid #C3CED7;padding-top:1.5mm}' +
     'h1{font-size:17pt;margin:0;line-height:1.15}h3{font-size:9.5pt;margin:0 0 2mm;text-transform:uppercase;letter-spacing:.06em;color:#2C3A47}.sub{margin:1mm 0 4mm;color:#5B6976;font-size:9pt}.m{color:#5B6976}' +
     '.riep{margin-bottom:4mm}.riep td{padding:1.4mm 2mm;vertical-align:middle;font-size:8.5pt;line-height:1.3}' +
+    '.dimbox{display:flex;justify-content:flex-start;align-items:center;gap:4mm;border:.6mm solid #B9C3CC;border-radius:2.5mm;padding:2.5mm 4mm;margin:0 0 4mm;background:#F7F9FB}.dimbox b{display:block;font-size:11pt}.dimbox small{display:block;color:#5B6976;font-size:8.5pt;margin-top:.5mm}.dimbox .n{font-size:20pt;font-weight:800;color:#5B6976;white-space:nowrap;line-height:1;text-align:center;min-width:16mm}.dimbox .n i{display:block;font-style:normal;font-size:8pt;font-weight:600}.dimbox.usato{border-color:#C77700;background:#FFF6E8}.dimbox.usato .n{color:#A35F00}' +
     '.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm;margin-bottom:4mm}.kpi.k5{grid-template-columns:repeat(5,1fr)}.kpi.k6{grid-template-columns:repeat(6,1fr)}.kpi.k7{grid-template-columns:repeat(7,1fr);gap:2mm}.kpi.k7 b{font-size:13.5pt}.kpi div{background:#EEF2F5;border-radius:2mm;padding:2.5mm 3mm}.kpi b{display:block;font-size:15pt;line-height:1.1}.kpi span{font-size:7.5pt;color:#5B6976}' +
     '.g2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.gr{border:0.6pt solid #D3DCE3;border-radius:2mm;padding:3mm 3.5mm;margin-bottom:4mm;break-inside:avoid}' +
     '.lg{display:flex;flex-wrap:wrap;gap:2mm 4mm;margin-top:1.5mm;font-size:7.5pt;color:#2C3A47}.lg i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:.6mm;margin-right:1.2mm;vertical-align:-.3mm}' +
