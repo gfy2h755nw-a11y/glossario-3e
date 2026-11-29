@@ -1028,6 +1028,7 @@ function schedaStudente(id) {
   if (adm && PUO('studenti') && !q.superata && q.scadenzaClasse) az.push({ t: 'Proroga del quiz', f: function () { prorogaQuiz(id); } });
   if (adm && PUO('voti') && q.superata) az.push({ t: o ? 'Ripeti l\'interrogazione' : 'Interroga adesso', f: function () { vai('orale'); apriOrale(id); } });
   if (adm && PUO('voti')) az.push({ t: 'Modifica il giudizio', f: function () { modificaGiudizio(id); } });
+  if (adm && PUO('documenti') && !r.escluso) az.push({ t: 'Attestato di partecipazione (PDF)', f: function () { attestatoDi(id); } });
   finestra(r.nome, h, az, 'chiudi');
 }
 

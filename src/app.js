@@ -574,7 +574,7 @@ function bloccoAdmin(quale) {
   h += '</section>';
   if (quale === 'voti') return h;
   h = '';
-  if (PUO('documenti')) h += '<section class="card stack admin"><h2 style="margin:0;font-size:22px">Report, Word e slide</h2><div class="row"><button class="btn" onclick="reportPdf()">Report completo (PDF)</button>' + (RO() ? '<button class="btn" onclick="scaricaArchivio(\'' + esc(S.d.edizioneArchivio.id) + '\',\'word\',this)">Definizioni approvate (Word)</button>' : '<button class="btn" onclick="esportaWord(this)">Definizioni approvate (Word)</button>') + '<button class="btn sec" onclick="stampaTarga()">Targa introduttiva 50×70 (PDF)</button>' + (RO() ? '' : '<button class="btn" onclick="presentazione(this)">Presentazione PowerPoint (.pptx)</button>') + '<span class="muted" style="font-size:14px">Per ' + (S.filtro.classe && S.filtro.classe !== 'tutte' ? 'la ' + esc(S.filtro.classe) : 'tutte le classi') + ' (scegli la classe nella barra a sinistra). Il PDF si apre nella stampa (“Salva come PDF”); la presentazione si scarica, con grafici modificabili.</span></div></section>';
+  if (PUO('documenti')) h += '<section class="card stack admin"><h2 style="margin:0;font-size:22px">Report, Word e slide</h2><div class="row"><button class="btn" onclick="reportPdf()">Report completo (PDF)</button><button class="btn sec" onclick="finestraAttestati()">Attestati studenti (PDF)</button>' + (RO() ? '<button class="btn" onclick="scaricaArchivio(\'' + esc(S.d.edizioneArchivio.id) + '\',\'word\',this)">Definizioni approvate (Word)</button>' : '<button class="btn" onclick="esportaWord(this)">Definizioni approvate (Word)</button>') + '<button class="btn sec" onclick="stampaTarga()">Targa introduttiva 50×70 (PDF)</button>' + (RO() ? '' : '<button class="btn" onclick="presentazione(this)">Presentazione PowerPoint (.pptx)</button>') + '<span class="muted" style="font-size:14px">Per ' + (S.filtro.classe && S.filtro.classe !== 'tutte' ? 'la ' + esc(S.filtro.classe) : 'tutte le classi') + ' (scegli la classe nella barra a sinistra). Il PDF si apre nella stampa (“Salva come PDF”); la presentazione si scarica, con grafici modificabili.</span></div></section>';
   return h;
 }
 function presentazione(btn, azione, dati) {
@@ -1164,3 +1164,38 @@ document.addEventListener('visibilitychange', presenza);
   if (c) { $('app').innerHTML = '<div class="wrap"><div class="card login">Accesso in corso…</div></div>'; entra(c); } else vistaLogin();
 })();
 
+
+/* ---------- aggiornamento automatico (29/11/2026) ----------
+   Sul telefono l'app aggiunta alla Home resta aperta in sottofondo e non si ricarica da sola: a ogni ritorno in primo piano
+   (e ogni 10 minuti) controlla /versione.json; se c'è una versione nuova si ricarica subito, ma solo se non si sta scrivendo
+   niente e non c'è una finestra aperta. Altrimenti un avviso con «Aggiorna ora». Dopo il ricaricamento si rientra da soli
+   (codice e pagina sono ricordati). */
+// campi toccati da chi usa l'app (non quelli riempiti dall'app stessa): finché sono sulla pagina, c'è qualcosa di non salvato
+var _toccati = [];
+document.addEventListener('input', function (e) { if (e.target && _toccati.indexOf(e.target) < 0) _toccati.push(e.target); }, true);
+function staiScrivendo() {
+  var visibile = function (el) { return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  if (document.getElementById('riamm') || [].some.call(document.querySelectorAll('[role="dialog"]'), function (el) { return el.id !== 'intro' && visibile(el); })) return true; // l'introduzione animata non è lavoro in corso
+  var a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|submit|checkbox|radio)$/i.test(a.type)) || a.isContentEditable)) return true;
+  _toccati = _toccati.filter(function (el) { return document.contains(el); }); // dopo un salvataggio la pagina si ridisegna: i campi vecchi spariscono
+  return _toccati.length > 0;
+}
+function avvisoAggiornamento() {
+  if (document.getElementById('nuovaVer')) return;
+  var b = document.createElement('div'); b.id = 'nuovaVer'; b.setAttribute('role', 'status');
+  b.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:#15212B;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)');
+  b.innerHTML = '<span style="font-size:15px">C\'è una versione nuova dell\'app.</span><button class="btn" style="min-height:36px;padding:6px 14px;background:#fff;color:#15212B" onclick="location.reload()">Aggiorna ora</button>';
+  document.body.appendChild(b);
+}
+var _verCtrl = 0;
+function controllaVersione() {
+  if (Date.now() - _verCtrl < 20000 || !window.fetch) return; _verCtrl = Date.now();
+  fetch('/versione.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !j.v || j.v === VERSIONE) return;
+    if (staiScrivendo()) avvisoAggiornamento(); else location.reload();
+  }).catch(function () { /* senza rete: riprova al prossimo ritorno */ });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') controllaVersione(); });
+window.addEventListener('pageshow', function (e) { if (e.persisted) controllaVersione(); });
+setInterval(function () { if (document.visibilityState === 'visible') controllaVersione(); }, 600000);

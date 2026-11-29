@@ -56,6 +56,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/banca.js') + '''
 ''' + r('src/promo.js') + '''
 ''' + r('src/novita.js') + '''
+''' + r('src/attestato.js') + '''
 ''' + r('src/pubblica.js') + '''
 ''' + r('src/salute.js') + '''
 ''' + r('src/restyle.js') + '''
@@ -64,6 +65,10 @@ html = '''<!DOCTYPE html>
 </html>
 '''
 open(os.path.join(B, 'public/index.html'), 'w', encoding='utf-8').write(html)
+# versione corrente, per l'aggiornamento automatico dell'app (src/app.js, controllaVersione)
+import json as _json, re
+_v = re.search(r"var VERSIONE = '([^']*)'", open(os.path.join(B, 'src/app.js'), encoding='utf-8').read()).group(1)
+open(os.path.join(B, 'public/versione.json'), 'w', encoding='utf-8').write(_json.dumps({'v': _v}, ensure_ascii=False))
 print('public/index.html', len(html))
 
 # pagina pubblica di consultazione (/glossario): logo dal modello del cartellone

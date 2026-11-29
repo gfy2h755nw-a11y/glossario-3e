@@ -313,6 +313,7 @@ var PAGINA = {
     h += '<h2 class="dsez">Gli argomenti</h2>' + cardAree();
     if (S.d.admin && PUO('documenti')) h += '<section class="card stack" style="gap:10px"><h2 class="h2s">Documenti rapidi</h2><div class="row">' +
       '<button class="btn sec" onclick="reportPdf()">Report completo (PDF)</button>' +
+      '<button class="btn sec" onclick="finestraAttestati()">Attestati studenti (PDF)</button>' +
       (RO() ? '' : '<button class="btn sec" onclick="esportaWord(this)">Definizioni approvate (Word)</button>') +
       '<button class="btn sec" onclick="vai(\'cartelloni\')">Cartelloni 70×100</button>' +
       (RO() ? '' : '<button class="btn sec" onclick="presentazione(this)">Presentazione (.pptx)</button>') + '</div></section>';

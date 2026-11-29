@@ -1060,3 +1060,6 @@ module.exports = { messaggioEsclusione,
   traduzioni, salvaTraduzioni, revisioneCartelloni, salvaRevisione, salvaGiudizio, colleghi, nuoviColleghi, verificaPermesso, permesso, PERMESSI,
   anteprimaRiammissione, prorogaAlunno, bloccoRiassegnazione, trasferisciTermini, pubblicoDa, edizioneDi, impClasse, scadenzaAlunno, termPerAlunno,
   studioDi, identifica, soloAdmin, soloGestore, pacchetto, generaCodice, pad2, errore, isoValida, AZZERA, campo, elencoLeggero, PENALITA, adesso, nomePubblico, pubblico, testoDef, statoClasse, nomeClassi, etichettaAl, classeDi, riprovaMigrazione, migra, alunnoIniziale, alunniIniziali, partito, impostazioni, ratio, verificaAdmin, manutenzione, pianoRiassegnazione, login, scegli, revisiona, approvaCorrette, impostaChiusura, impostazioniAdmin, votoManuale, riammetti, setup, ErroreUtente, opzioni, terminiIniziali, valuta };
+
+// per le prove automatiche (test/): quale lettera è giusta per un termine
+module.exports.giusta = giusta; module.exports.LETTERE = LETTERE; module.exports.opzioniPerProva = opzioni;
