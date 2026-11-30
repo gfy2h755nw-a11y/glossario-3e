@@ -51,4 +51,19 @@ async function ritira(db, { codice }) {
   return riepilogo(meta, L.pubblicoDa(st));
 }
 
-module.exports = { pubblica, ritira, stato, differenze, contaDef };
+/* revisione dei cartelloni: i termini corretti si aggiornano subito anche nella versione già pubblicata
+   (solo quelli: le altre novità restano da pubblicare). m = [{ area, prima, it, def }] */
+async function ritocca(db, m) {
+  if (!db.leggiPubblicazione || !m.length) return 0;
+  const meta = await db.leggiPubblicazione();
+  if (!meta || meta.ritirato || !meta.dati || !meta.dati.aree) return 0;
+  let n = 0;
+  meta.dati.aree.forEach((a) => a.termini.forEach((t) => {
+    const x = m.find((y) => String(y.area) === String(a.n) && String(y.prima).toLowerCase() === String(t.termine).toLowerCase());
+    if (!x || !t.def) return;
+    t.termine = x.it; t.def = x.def; n++;
+  }));
+  if (n) await db.scriviPubblicazione(meta);
+  return n;
+}
+module.exports = { ritocca, pubblica, ritira, stato, differenze, contaDef };

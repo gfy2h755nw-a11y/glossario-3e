@@ -36,7 +36,7 @@ async function browser() { const { chromium } = require('playwright'); return ch
 async function entraApp(br, codice, opz) {
   const p = await (await br.newContext(Object.assign({ viewport: { width: 1300, height: 900 } }, opz || {}))).newPage();
   p._err = []; p.on('pageerror', (e) => p._err.push(e.message));
-  await p.goto(B + '/'); await p.fill('#cod', codice); await p.click('#bentra'); await p.waitForSelector('.dapp, .wrap .card', { timeout: 15000 });
+  await p.goto(B + '/'); await p.fill('#cod', codice); await p.click('#bentra'); await p.waitForFunction(() => window.S && S.d && S.d.utente, null, { timeout: 15000 }); await p.waitForTimeout(200);
   await p.evaluate(() => { const i = document.getElementById('intro'); if (i) i.remove(); });
   return p;
 }

@@ -634,7 +634,7 @@ function voceRevisione(t, nomi) {
   const k = indiceTermine(t), app = t.stato_it === 'approvata' && t.scelta_it != null, d = app ? t.scelta_it : k;
   return { id: t.id, area: Number(t.area), n: k + 1, approvata: app, stato: t.stato_it || '', it: t.termine_it, defIt: testoDef(t.area, d, 'it'),
     en: CAT.termineEn(t.area, k), defEn: testoDef(t.area, d, 'en'), alunno: nomi[t.alunno_orig || t.alunno_id] || '', classe: '',
-    rev: t.rev || null, orig: t.rev_orig || null };
+    rev: t.rev || null, orig: t.rev_orig || null, conf: t.conf || null };
 }
 async function revisioneCartelloni(db, { codice }) {
   const stato = await db.leggiTutto();
@@ -643,6 +643,17 @@ async function revisioneCartelloni(db, { codice }) {
   const aree = CAT.areeDi(stato.config).map((a) => ({ n: a.n, it: a.it, colore: a.colore, voci: stato.termini.filter((t) => String(t.area) === String(a.n))
     .sort((x, y) => indiceTermine(x) - indiceTermine(y)).map((t) => Object.assign(voceRevisione(t, nomi), { classe: classi[t.alunno_orig || t.alunno_id] || '' })) }));
   return { aree, inglese: conInglese(impostazioni(stato.config)) };
+}
+/* revisione: «va bene così» per i termini approvati che non servono correzioni */
+async function confermaRevisione(db, { codice, ids, annulla }) {
+  const stato = await db.leggiTutto();
+  const chi = identifica(stato, codice); permesso(chi, 'documenti');
+  if (!Array.isArray(ids) || !ids.length) errore('Nessun termine da confermare.');
+  if (ids.length > 400) errore('Troppi termini in una volta.');
+  const ok = ids.map((id) => stato.termini.find((x) => x.id === id)).filter((t) => t && t.stato_it === 'approvata' && t.scelta_it != null);
+  const ora = new Date().toISOString();
+  await db.transazione(async (tx) => { ok.forEach((t) => tx.scriviTermine(t.id, { conf: annulla ? null : { da: chi.nome, at: ora } })); });
+  return { confermate: ok.length };
 }
 async function salvaRevisione(db, { codice, voci, ripristina }) {
   const stato = await db.leggiTutto();
@@ -683,14 +694,24 @@ async function salvaRevisione(db, { codice, voci, ripristina }) {
     const mod = { termine_it: nuovo.it, termine_en: nuovo.en };
     if (ripristina) Object.assign(mod, { rev: null, rev_orig: null });
     else if (!uguale) Object.assign(mod, { rev: { da: chi.nome, at: ora }, rev_orig: t.rev_orig || prima });
-    mods.push([t.id, mod]);
+    // per la banca e la pagina pubblica: solo i termini approvati con la loro definizione (non una presa da un altro termine)
+    if (!uguale || ripristina) mods[mods.length] = [t.id, mod, { area: t.area, prima: prima.it, it: nuovo.it, def: nuovo.defIt, app, propria: d === k }];
+    else mods.push([t.id, mod]);
   });
   // doppioni tra le voci salvate insieme
   const visti = {};
   mods.forEach(([id, m]) => { const t = stato.termini.find((x) => x.id === id), key = t.area + '|' + norm(m.termine_it); if (visti[key]) errore('«' + m.termine_it + '» compare due volte nello stesso cartellone.'); visti[key] = 1; });
   await db.scriviConfig({ catalogo: cat, blocchi });
   await db.transazione(async (tx) => { mods.forEach(([id, m]) => tx.scriviTermine(id, m)); });
-  return { salvate: mods.length };
+  // una correzione vale ovunque: anche nella Banca termini e nella versione già online della pagina pubblica
+  const cambi = mods.map((x) => x[2]).filter(Boolean), dove = new Set();
+  let pubblicate = 0;
+  try { pubblicate = await require('./pubblicazione').ritocca(db, cambi.filter((c) => c.app)); } catch (e) { console.error('pagina pubblica:', e.message); }
+  if (!stato.config.concessione) {
+    const BANCA = require('./banca'), { db: apri } = require('./firestore');
+    for (const c of cambi.filter((x) => x.propria)) { try { (await BANCA.correggiDaRevisione(apri('main'), c.prima, c.def, c.it !== c.prima ? c.it : null)).forEach((x) => dove.add(x)); } catch (e) { console.error('banca:', e.message); } }
+  }
+  return { salvate: mods.length, pubblicate, banca: [...dove] };
 }
 
 /* giudizio scritto dal docente (vuoto = torna quello generato dai dati) */
@@ -1065,3 +1086,4 @@ module.exports = { messaggioEsclusione,
 
 // per le prove automatiche (test/): quale lettera è giusta per un termine
 module.exports.giusta = giusta; module.exports.LETTERE = LETTERE; module.exports.opzioniPerProva = opzioni;
+module.exports.confermaRevisione = confermaRevisione;

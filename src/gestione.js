@@ -910,8 +910,8 @@ function avviaRevCart() {
 }
 function paginaRevCart() {
   return '<section class="card stack"><h2 style="margin:0;font-size:22px">Revisione cartelloni</h2>' +
-    '<p class="muted" style="margin:0">Controllo finale prima della stampa. Per ogni termine vedi la definizione già data dall\'alunno: puoi correggere <b>il termine</b> e <b>la definizione</b>' + (EN() ? ', in italiano e in inglese' : '') + '. ' +
-    'La correzione vale ovunque: cartelloni, pagina pubblica, Word, quiz e interrogazione. I voti non cambiano. Il testo originale resta salvato e puoi ripristinarlo quando vuoi.</p></section>' +
+    '<p class="muted" style="margin:0">Dopo l\'approvazione dello scritto controlli ogni definizione che va sul cartellone: <b>Conferma</b> se va bene così, oppure correggi <b>il termine</b> e <b>la definizione</b>' + (EN() ? ', in italiano e in inglese' : '') + ' e salva. ' +
+    'La correzione vale subito ovunque: cartelloni, quiz, interrogazione, pagina pubblica (anche nella versione già online), glossario riservato e <b>Banca termini</b>. I voti non cambiano. Il testo originale resta salvato e puoi ripristinarlo quando vuoi.</p></section>' +
     '<div id="rcCorpo" class="stack"><section class="card"><p style="margin:0">Carico i termini…</p></section></div>';
 }
 function rcVal(v, campo) { var c = S.rc.cambiate[v.id]; return c && c[campo] != null ? c[campo] : v[campo]; }
@@ -928,35 +928,42 @@ function disegnaRevCart() {
     if (S.filtro.classe && S.filtro.classe !== 'tutte' && v.classe !== S.filtro.classe) return false;
     if (R.filtro === 'approvati' && !v.approvata) return false;
     if (R.filtro === 'corretti' && !v.rev) return false;
+    if (R.filtro === 'darivedere' && !(v.approvata && !v.rev && !v.conf)) return false;
+    if (R.filtro === 'confermati' && !v.conf) return false;
     if (R.filtro === 'mancanti' && v.approvata) return false;
     if (q && (v.it + ' ' + v.defIt + ' ' + v.alunno + ' ' + v.en).toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
   var app = A.voci.filter(function (v) { return v.approvata; }).length;
+  var daRiv = A.voci.filter(function (v) { return v.approvata && !v.rev && !v.conf; }), daVis = voci.filter(function (v) { return v.approvata && !v.rev && !v.conf && !R.cambiate[v.id]; });
   var n = Object.keys(R.cambiate).length;
   var righe = voci.map(function (v) {
     var st = v.approvata ? '<span class="chip s-approvata">approvata</span>' : v.stato === 'inviata' ? '<span class="chip s-inviata">da approvare</span>' : v.stato === 'correggere' ? '<span class="chip s-correggere">da correggere</span>' : '<span class="chip s-vuota">senza risposta</span>';
     var rev = v.rev ? ' <span class="chip s-inviata" title="Corretto da ' + esc(v.rev.da) + '">corretto ' + esc(quando(v.rev.at)) + '</span>' : '';
     var mod = R.cambiate[v.id] ? ' <span class="chip s-correggere">non salvato</span>' : '';
+    var conf = v.conf ? ' <span class="chip s-approvata" title="Confermato da ' + esc(v.conf.da) + '">confermato ' + esc(quando(v.conf.at)) + '</span>' : (v.approvata && !v.rev ? ' <span class="chip" style="background:#FFF4E5;color:#7A4B00">da rivedere</span>' : '');
     var area = function (id, campo, et, righe, max) {
       var val = rcVal(v, campo);
       return '<div><label for="' + id + '">' + et + '</label>' + (righe ? '<textarea id="' + id + '" rows="' + righe + '" maxlength="' + max + '" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px" oninput="rcCambia(\'' + v.id + '\',\'' + campo + '\',this.value)">' + esc(val) + '</textarea>'
         : '<input id="' + id + '" type="text" maxlength="' + max + '" value="' + esc(val) + '" oninput="rcCambia(\'' + v.id + '\',\'' + campo + '\',this.value)">') + '</div>';
     };
     return '<div class="stack" style="gap:8px;border-top:1px solid var(--line);padding-top:14px" id="rc_' + v.id + '">' +
-      '<div class="row" style="justify-content:space-between;gap:6px"><div><b class="disp" style="font-size:15px">N. ' + v.n + '</b> <span class="muted" style="font-size:14px">' + esc(v.alunno) + (CLASSI().length > 1 && v.classe ? ' · ' + esc(v.classe) : '') + '</span></div><div class="row" style="gap:4px">' + st + rev + mod + '</div></div>' +
+      '<div class="row" style="justify-content:space-between;gap:6px"><div><b class="disp" style="font-size:15px">N. ' + v.n + '</b> <span class="muted" style="font-size:14px">' + esc(v.alunno) + (CLASSI().length > 1 && v.classe ? ' · ' + esc(v.classe) : '') + '</span></div><div class="row" style="gap:4px">' + st + rev + conf + mod + '</div></div>' +
       '<div class="grid2">' + area('rcI' + v.id, 'it', 'Termine', 0, 80) + (EN2 ? area('rcE' + v.id, 'en', 'Termine in inglese', 0, 100) : '<div></div>') + '</div>' +
       area('rcD' + v.id, 'defIt', v.approvata ? 'Definizione data dall\'alunno' : 'Definizione corretta (non ancora approvata: sul cartellone non compare)', 3, 400) +
       (EN2 ? area('rcF' + v.id, 'defEn', 'Definizione in inglese', 2, 400) : '') +
       (v.orig ? '<div class="muted" style="font-size:13px">Originale: <b>' + esc(v.orig.it) + '</b> · ' + esc(v.orig.defIt) + '</div>' : '') +
-      '<div class="row" style="gap:6px">' + (R.cambiate[v.id] ? '<button class="btn sec" style="min-height:34px;padding:0 10px" onclick="rcAnnulla(\'' + v.id + '\')">Annulla le modifiche</button>' : '') +
+      '<div class="row" style="gap:6px">' + (v.approvata && !R.cambiate[v.id] && !v.conf ? '<button class="btn ok" style="min-height:34px;padding:0 12px" onclick="rcConferma([\'' + v.id + '\'],this)">Conferma: va bene così</button>' : '') +
+      (v.conf && !R.cambiate[v.id] ? '<button class="btn sec" style="min-height:34px;padding:0 10px" onclick="rcConferma([\'' + v.id + '\'],this,true)">Togli la conferma</button>' : '') +
+      (R.cambiate[v.id] ? '<button class="btn sec" style="min-height:34px;padding:0 10px" onclick="rcAnnulla(\'' + v.id + '\')">Annulla le modifiche</button>' : '') +
       (v.orig && !R.cambiate[v.id] ? '<button class="btn sec" style="min-height:34px;padding:0 10px" onclick="rcRipristina(\'' + v.id + '\',this)">Ripristina l\'originale</button>' : '') + '</div></div>';
   }).join('');
   box.innerHTML = '<section class="card stack"><div class="row" style="gap:6px">' + schede + '</div>' +
     '<div class="grid4"><div><label for="rcFil">Mostra</label><select id="rcFil" onchange="S.rc.filtro=this.value;disegnaRevCart()">' +
-    [['tutti', 'Tutti i termini'], ['approvati', 'Solo approvati (vanno in stampa)'], ['mancanti', 'Non ancora approvati'], ['corretti', 'Già corretti da te']].map(function (o) { return '<option value="' + o[0] + '"' + (R.filtro === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
+    [['tutti', 'Tutti i termini'], ['darivedere', 'Approvati da rivedere (né confermati né corretti)'], ['approvati', 'Solo approvati (vanno in stampa)'], ['confermati', 'Confermati da te'], ['corretti', 'Già corretti da te'], ['mancanti', 'Non ancora approvati']].map(function (o) { return '<option value="' + o[0] + '"' + (R.filtro === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
     '<div><label for="rcQ">Cerca</label><input id="rcQ" type="text" autocomplete="off" value="' + esc(R.cerca || '') + '" placeholder="termine, parola, alunno" oninput="S.rc.cerca=this.value;clearTimeout(S.rc.tq);S.rc.tq=setTimeout(function(){disegnaRevCart();var e=$(\'rcQ\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)"></div></div>' +
-    '<p style="margin:0">Cartellone ' + A.n + ' · ' + esc(A.it) + ': <b>' + app + ' su ' + A.voci.length + '</b> definizioni approvate (solo queste vanno in stampa) · ' + A.voci.filter(function (v) { return v.rev; }).length + ' corrette da te.</p>' +
+    '<p style="margin:0">Cartellone ' + A.n + ' · ' + esc(A.it) + ': <b>' + app + ' su ' + A.voci.length + '</b> definizioni approvate (solo queste vanno in stampa) · ' + A.voci.filter(function (v) { return v.conf; }).length + ' confermate · ' + A.voci.filter(function (v) { return v.rev; }).length + ' corrette da te · <b>' + daRiv.length + ' da rivedere</b>.</p>' +
+    (daVis.length > 1 ? '<div class="row"><button class="btn ok" onclick="rcConferma(' + esc(JSON.stringify(daVis.map(function (v) { return v.id; }))).replace(/"/g, '&quot;') + ',this)">Conferma tutte le ' + daVis.length + ' mostrate qui sotto</button></div>' : '') +
     '<div class="row"><button class="btn ok" id="rcSalva" onclick="rcSalva(this)"' + (n ? '' : ' disabled') + '>Salva le correzioni' + (n ? ' (' + n + ')' : '') + '</button><button class="btn sec" onclick="S.poster=' + Number(A.n) + ';vai(\'cartelloni\')">Vedi il cartellone</button></div></section>' +
     '<section class="card stack">' + (righe || '<p class="muted" style="margin:0">Nessun termine con questi filtri.</p>') + '</section>' +
     (n ? '<div class="row" style="position:sticky;bottom:12px;justify-content:flex-end"><button class="btn ok" onclick="rcSalva(this)">Salva le correzioni (' + n + ')</button></div>' : '');
@@ -971,6 +978,13 @@ function rcCambia(id, campo, val) {
   var n = Object.keys(S.rc.cambiate).length;
   [].forEach.call(document.querySelectorAll('#rcCorpo .btn.ok'), function (b) { b.disabled = !n; b.textContent = 'Salva le correzioni' + (n ? ' (' + n + ')' : ''); });
 }
+function rcConferma(ids, btn, annulla) {
+  btn.disabled = true;
+  api('confermarevisione', { ids: ids, annulla: !!annulla }).then(function (r) {
+    return api('revisionecartelloni', {}).then(function (x) { S.rc.dati = x.aree; var y = window.scrollY; disegnaRevCart(); window.scrollTo(0, y);
+      toast(annulla ? 'Conferma tolta' : r.confermate === 1 ? 'Confermata' : r.confermate + ' definizioni confermate'); });
+  }).catch(function (e) { btn.disabled = false; toast(errMsg(e), true); });
+}
 function rcAnnulla(id) { delete S.rc.cambiate[id]; disegnaRevCart(); }
 function rcDopo(r, msg) {
   return api('revisionecartelloni', {}).then(function (x) { S.rc.dati = x.aree; return api('login'); }).then(function (d) { S.d = d; toast(msg); var y = window.scrollY; vistaDocente(); window.scrollTo(0, y); });
@@ -979,7 +993,7 @@ function rcSalva(btn) {
   var voci = Object.keys(S.rc.cambiate).map(function (id) { var v = rcTrova(id); return { id: id, it: rcVal(v, 'it'), defIt: rcVal(v, 'defIt'), en: rcVal(v, 'en'), defEn: rcVal(v, 'defEn') }; });
   if (!voci.length) return;
   btn.disabled = true; btn.textContent = 'Salvo…';
-  api('salvarevisione', { voci: voci }).then(function (r) { S.rc.cambiate = {}; return rcDopo(r, r.salvate === 1 ? 'Correzione salvata' : r.salvate + ' correzioni salvate'); })
+  api('salvarevisione', { voci: voci }).then(function (r) { S.rc.cambiate = {}; return rcDopo(r, (r.salvate === 1 ? 'Correzione salvata' : r.salvate + ' correzioni salvate') + ': cartelloni, quiz' + (r.pubblicate ? ', pagina pubblica' : '') + (r.banca && r.banca.length ? ' e Banca termini' : '') + ' aggiornati'); })
     .catch(function (e) { btn.disabled = false; btn.textContent = 'Salva le correzioni'; toast(errMsg(e), true); });
 }
 function rcRipristina(id, btn) {

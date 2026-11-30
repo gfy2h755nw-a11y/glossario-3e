@@ -45,6 +45,7 @@ const AZIONI = {
   // revisione dei cartelloni prima della stampa: termine e definizione corretti dal docente
   revisionecartelloni: (d, p) => logica.revisioneCartelloni(d, p),
   salvarevisione: (d, p) => logica.salvaRevisione(d, p),
+  confermarevisione: (d, p) => logica.confermaRevisione(d, p),
   giudizio: (d, p) => logica.salvaGiudizio(d, p),
   colleghi: (d, p) => logica.colleghi(d, p),
   archivioconsulta: (d, p) => ED.consultaArchivio(d, p),

@@ -16,7 +16,12 @@ const CACHE_MS = 60000;
 
 function fontiBase() {
   const out = [];
-  DATI.AREE.forEach((a) => out.push({ f: 'banca:' + a.n, gruppo: 'Banca del laboratorio (3ª)', it: a.it, colore: a.colore, base: BASE[a.n] || [] }));
+  // banca del laboratorio (3ª): i termini del glossario 2026/27 di 3E e 3F (dati.js) e quelli di riserva (banca-termini.js), una sola fonte (30/11/2026)
+  DATI.AREE.forEach((a) => {
+    const usati = (DATI.TERMINI[a.n] || []).map((t, k) => [t[0], ((DATI.DEFINIZIONI[a.n] || [])[k] || [''])[0]]);
+    const chiavi = new Set(usati.map((x) => K(x[0])));
+    out.push({ f: 'banca:' + a.n, gruppo: 'Banca del laboratorio (3ª)', it: a.it, colore: a.colore, base: usati.concat((BASE[a.n] || []).filter((x) => !chiavi.has(K(x[0])))) });
+  });
   Object.keys(PK).forEach((id) => PK[id].aree.forEach((a, i) => { const k = String(i + 1); out.push({ f: 'pk:' + id + ':' + k, gruppo: 'Elenco pronto: ' + PK[id].nome, it: a.it, colore: a.colore, base: PK[id].termini[k] || [] }); }));
   return out;
 }
@@ -77,7 +82,7 @@ function pulisci(t, d) {
 function doppione(mod, t, d, salta) {
   const elenco = [];
   fontiBase().forEach((F) => applica(F.base, mod[F.f]).forEach((x) => { if (!(salta && salta.f === F.f && salta.k === x[3])) elenco.push({ termine: x[0], def: x[1], dove: F.it + ' (' + F.gruppo + ')' }); }));
-  DATI.AREE.forEach((a) => (DATI.TERMINI[a.n] || []).forEach((x, k) => elenco.push({ termine: x[0], def: ((DATI.DEFINIZIONI[a.n] || [])[k] || [''])[0], dove: 'glossario 2026/27 (3E e 3F)' })));
+  // (i termini del glossario 2026/27 di 3E e 3F sono già nella banca del laboratorio)
   return SIM.trovaSimile(t, d, elenco);
 }
 async function salva(db, { codice, op, fonte, k, t, d, righe, forza }) {
@@ -120,4 +125,20 @@ async function salva(db, { codice, op, fonte, k, t, d, righe, forza }) {
   cache = mod; cacheT = Date.now();
   return out;
 }
-module.exports = { soloCerrato, elenchi, conteggi, banca, salva, fontiBase, applica, K };
+/* revisione dei cartelloni: la definizione corretta dal docente diventa quella della banca, in ogni elenco dove c'è il termine.
+   Restituisce dove è stata aggiornata (nomi delle aree della banca), o [] se il termine non è in banca. */
+async function correggiDaRevisione(db, termine, def, nuovoNome) {
+  const k = K(termine), nome = nuovoNome || null, mod = JSON.parse(JSON.stringify(await leggiMod(db, true))), dove = [];
+  fontiBase().forEach((F) => {
+    const m = mod[F.f] || {}, i = (m.agg || []).findIndex((x) => K(x[0]) === k);
+    if (i >= 0) { m.agg[i] = [nome || m.agg[i][0], def]; mod[F.f] = m; dove.push(F.it + ' (' + F.gruppo + ')'); return; }
+    // la voce della banca: per nome originale, o per il nome già corretto in precedenza
+    const x = F.base.find((y) => K(y[0]) === k || (m.cor && m.cor[K(y[0])] && K(m.cor[K(y[0])][0]) === k));
+    if (!x) return;
+    const kb = K(x[0]); if ((m.via || []).indexOf(kb) >= 0) return;
+    const t = nome || (m.cor && m.cor[kb] && m.cor[kb][0]) || x[0]; m.cor = m.cor || {}; m.cor[kb] = [t, def]; mod[F.f] = m; dove.push(F.it + ' (' + F.gruppo + ')');
+  });
+  if (dove.length) { await db.scriviBanca({ mod, aggiornata: new Date().toISOString() }); cache = mod; cacheT = Date.now(); }
+  return dove;
+}
+module.exports = { soloCerrato, elenchi, conteggi, banca, salva, fontiBase, applica, K, correggiDaRevisione };
