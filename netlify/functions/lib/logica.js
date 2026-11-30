@@ -319,6 +319,8 @@ function pacchetto(stato, chi) {
   }
   const out = {
     utente: chi,
+    // modulo privacy dello studente: 'si', 'no' o null (mai firmato) — per ricordarglielo all'accesso
+    privacy: chi.ruolo === 'alunno' ? (chi._a && chi._a.consenso ? (chi._a.consenso.si ? 'si' : 'no') : null) : undefined,
     config: { concessione: stato.config.concessione || null, bozza: !!stato.config.bozza, chiusa: !!stato.config.chiusa, tappe: tappe(imp, chi.ruolo === 'alunno' ? chi.classe : null), lingue: imp.lingue, classi: imp.classi, partenza: imp.partenza,
       terminiPerAlunno: chi.ruolo === 'alunno' ? (stato.termini.filter((t) => t.alunno_id === chi.id && !t.ereditato).length || termPerAlunno(imp0, chi.classe)) : DATI.TERMINI_PER_ALUNNO,
       scadenzaIt: imp.scadenzaIt, scadenzaEn: imp.scadenzaEn, proroga: chi.ruolo === 'alunno' ? !!(chi._a && chi._a.proroga) : undefined, edizione: imp.edizione,

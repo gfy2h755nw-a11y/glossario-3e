@@ -319,6 +319,29 @@ body.or-pieno .dmain{grid-column:1/-1}
 html.visore-aperto,html.visore-aperto body{overflow:hidden}
 .conc{margin:8px 0 0;text-align:center;font:italic 15px/1.4 Georgia,serif;color:var(--muted,#5B6976)}
 .sconc{font:italic 12.5px/1.35 Georgia,serif;color:#5F6E7A;padding:2px 4px}
+
+/* «Il punto della situazione» per lo studente (30/11/2026) */
+#puntoSit{position:fixed;inset:0;z-index:70;background:rgba(21,33,43,.6);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:640px){#puntoSit{align-items:center;padding:16px}}
+.pt-card{background:#fff;width:100%;max-width:520px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.pt-card{border-radius:20px}}
+.pt-card h2{margin:0;font:900 30px/1.05 Archivo,system-ui,sans-serif;color:#15212B}
+.pt-su{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5B6976}
+.pt-tappe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pt-tappe li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#8A97A3;text-align:center}
+.pt-tappe li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid #CFD8DF;font-weight:800;font-size:14px;background:#fff}
+.pt-tappe li.fatta{color:#2E7D32}.pt-tappe li.fatta span{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.pt-tappe li.ora{color:#15212B;font-weight:700}.pt-tappe li.ora span{background:#15212B;border-color:#15212B;color:#fff}
+.pt-voto{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F8;border-radius:14px;padding:12px 16px}
+.pt-n{font:900 44px/1 Archivo,system-ui,sans-serif;color:#15212B}.pt-n small{font-size:18px;color:#5B6976;font-weight:700}
+.pt-vn{font-size:14px;color:#5B6976;text-align:right;max-width:55%}
+.pt-r{display:flex;flex-direction:column;gap:5px}
+.pt-rt{display:flex;justify-content:space-between;gap:10px;font-size:16px}.pt-rt span{color:#2C3A47}
+.pt-rs{font-size:13px;color:#5B6976}
+.pt-barra{height:8px;border-radius:5px;background:#E6EBEF;overflow:hidden}.pt-barra i{display:block;height:100%;border-radius:5px}
+.pt-fare{border-left:4px solid #B4511A;background:#FFF6EE;border-radius:10px;padding:10px 14px}.pt-fare p{margin:4px 0 0;font-size:17px;line-height:1.45}
+.pt-bott{display:flex;flex-direction:column;gap:8px}.pt-bott .btn{justify-content:center;min-height:52px;font-size:18px;text-decoration:none}
+.pt-priv{border:1.5px solid #C77700;background:#FFF8EC;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.pt-priv p{margin:0;font-size:15px;line-height:1.45}.pt-priv .btn{justify-content:center;text-decoration:none}
 /* ==========================================================================
    Restyling dell'area docenti (21/11/2026) — solo dentro .dapp e nella procedura guidata:
    l'app degli alunni, il quiz e la pagina pubblica non cambiano.
@@ -3641,14 +3664,23 @@ function cambiaAttivita(id, classe) {
   }).catch(function (e) { S.att = prec; toast(errMsg(e), true); vistaDocente(); });
 }
 function nomeAttivita() { var x = (S.d.spazi || []).filter(function (y) { return y.id === (S.d.att || 'main'); })[0]; return x ? x.nome : ''; }
-function esci() { memo(KEY_COD, null); S.codice = null; S.att = null; S.d = null; S.poster = null; S.pag = null; ricordaPag(null); document.body.classList.remove('menu-on'); vistaLogin(); }
+function esci() { S._puntoVisto = false; memo(KEY_COD, null); S.codice = null; S.att = null; S.d = null; S.poster = null; S.pag = null; ricordaPag(null); document.body.classList.remove('menu-on'); vistaLogin(); }
 function ricarica() { api('login').then(function (d) { S.d = d; render(); toast('Dati aggiornati'); }).catch(function (e) { toast(errMsg(e), true); }); }
 function render() {
   clearInterval(S.timer);
   if (!S.d) return vistaLogin();
   if (S.d.escluso) return vistaEscluso();
   if (S.d.nonPartito) return vistaAttesa();
-  if (S.d.utente.ruolo === 'alunno') vistaAlunno(); else vistaDocente();
+  if (S.d.utente.ruolo === 'alunno') {
+    vistaAlunno();
+    // a ogni apertura dell'app (una volta per accesso): il punto della situazione
+    if (!S._puntoVisto) {
+      S._puntoVisto = true;
+      // dopo l'animazione d'ingresso, se c'è
+      var prova = function (n) { if (document.getElementById('intro') && n < 60) return setTimeout(function () { prova(n + 1); }, 250); try { if (S.d && S.d.utente && S.d.utente.ruolo === 'alunno' && !document.getElementById('puntoSit')) puntoSituazione(); } catch (e) { console.error(e); } };
+      setTimeout(function () { prova(0); }, 50); // l'animazione d'ingresso parte subito dopo il primo disegno
+    }
+  } else vistaDocente();
 }
 function vistaEscluso() {
   $('app').innerHTML = testata(S.d.utente.nome) + '<main class="wrap"><section class="card stack escluso" role="alert">' +
@@ -7990,6 +8022,72 @@ function attestatiPdf(ids, opz) {
   w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + esc(titolo) + '</title><style>' + css + '</style></head><body>' + pagine +
     '<scr' + 'ipt>window.onload=function(){document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)}</scr' + 'ipt></body></html>');
   w.document.close();
+}
+
+/* ---------- «Il punto della situazione» per lo studente (30/11/2026) ----------
+   A ogni apertura dell'app, prima di tutto il resto: in che fase è (scritto → quiz → interrogazione → voto finale),
+   il voto a cui è arrivato, quanto manca e cosa deve fare adesso. Un tocco su «Continua» e si va all'app di sempre. */
+function puntoSituazione() {
+  var u = S.d.utente, v = S.d.voto || {}, q = v.quiz || null, EN_ = EN();
+  var miei = S.d.termini.filter(function (t) { return t.alunno === u.id; }), n = miei.length;
+  var conta = function (l, st) { return miei.filter(function (t) { return (st === '' ? !T(t, l, 'stato') : T(t, l, 'stato') === st); }).length; };
+  var appr = conta('it', 'approvata'), rived = conta('it', 'correggere'), attesa = conta('it', 'inviata'), mancano = conta('it', '');
+  var apprEn = EN_ ? conta('en', 'approvata') : 0, rivedEn = EN_ ? conta('en', 'correggere') : 0, mancEn = EN_ ? miei.filter(function (t) { return t.statoIt === 'approvata' && !t.statoEn; }).length : 0;
+  var c = S.d.config, ora = Date.now(), scadIt = c.scadenzaIt ? Date.parse(c.scadenzaIt) : null;
+  var scrittoAperto = !c.chiusa && (!scadIt || scadIt > ora);
+  var quizSup = q && q.stato === 'superato';
+  // fase attuale: 1 scritto, 2 quiz, 3 interrogazione, 4 concluso
+  var fase = v.orale ? 4 : quizSup ? 3 : (q && q.stato !== 'chiuso') ? 2 : 1;
+  var nome = esc(nomeProprio(u.nome));
+  // il voto da mostrare
+  var vt, vtLab, vtNota;
+  if (v.finale != null) { vt = v.finale; vtLab = 'Voto finale'; vtNota = 'scritto ' + fv(v.voto) + ' · interrogazione ' + fv(v.orale && v.orale.voto); }
+  else if (v.orale) { vt = v.orale.voto; vtLab = 'Interrogazione'; vtNota = 'il voto finale è sul registro'; }
+  else { vt = v.voto; vtLab = v.manuale ? 'Voto dello scritto' : 'Voto dello scritto (per ora)'; vtNota = vt == null ? 'compare dalla prima risposta inviata' : 'massimo possibile: ' + fv(v.votoMax || 8) + (v.errIt ? ' · ' + (v.errIt === 1 ? '1 errore' : v.errIt + ' errori') + ' finora' : ' · nessun errore finora'); }
+  // cosa fare adesso
+  var fare, bott = '';
+  if (fase === 4) fare = 'Hai concluso il percorso del glossario. Complimenti!';
+  else if (fase === 3) fare = q.piano ? 'Preparati all\'interrogazione di <b>' + esc(giornoOrale(q.piano)) + '</b>: ripassa termini e definizioni sulla pagina del glossario.' : 'Hai superato il quiz. Il prof. fisserà la data dell\'interrogazione: la troverai qui.';
+  else if (rived || rivedEn) fare = 'Rivedi <b>' + (rived + rivedEn) + (rived + rivedEn === 1 ? ' definizione rimandata' : ' definizioni rimandate') + '</b> dal prof.: scegline un\'altra.';
+  else if (scrittoAperto && mancano) fare = 'Scegli la definizione per <b>' + mancano + (mancano === 1 ? ' termine' : ' termini') + '</b> che ' + (mancano === 1 ? 'manca' : 'mancano') + (scadIt ? ', entro ' + esc(oraIt(c.scadenzaIt)) : '') + '.';
+  else if (scrittoAperto && mancEn) fare = 'Ora l\'inglese: scegli la definizione per <b>' + mancEn + (mancEn === 1 ? ' termine' : ' termini') + '</b>.';
+  else if (fase === 2 && q.stato !== 'scaduto') { fare = 'Fai il quiz: ti mancano <b>' + Math.max(0, q.soglia - q.indovinati) + ' termini</b> su ' + q.soglia + (q.scadenza ? ', entro ' + esc(oraIt(q.scadenza)) : '') + '.'; bott = '<a class="btn" href="/quiz" target="_blank" rel="noopener" style="justify-content:center">Apri il quiz</a>'; }
+  else if (fase === 2) fare = 'Il quiz è scaduto senza raggiungere la soglia: parlane con il prof.';
+  else if (attesa) fare = 'Hai risposto a tutto: aspetta che il prof. approvi le <b>' + attesa + '</b> ' + (attesa === 1 ? 'scelta inviata' : 'scelte inviate') + '.';
+  else if (q && q.stato === 'chiuso' && q.partenza) fare = 'Scritto fatto. Il quiz si apre <b>' + esc(oraIt(q.partenza)) + '</b>.';
+  else fare = 'Scritto completato: il prof. ti dirà quando si apre il quiz.';
+  var tappe = [['Scritto', 1], ['Quiz', 2], ['Interrogazione', 3], ['Voto finale', 4]].map(function (x) {
+    var st = fase > x[1] ? 'fatta' : fase === x[1] ? 'ora' : '';
+    return '<li class="' + st + '"><span>' + (fase > x[1] ? '✓' : x[1]) + '</span>' + x[0] + '</li>';
+  }).join('');
+  var barra = function (val, tot, col) { var p = tot ? Math.round(val / tot * 100) : 0; return '<div class="pt-barra"><i style="width:' + p + '%;background:' + col + '"></i></div>'; };
+  var righe = '';
+  righe += '<div class="pt-r"><div class="pt-rt"><b>Scritto</b><span>' + appr + ' su ' + n + ' approvate' + (EN_ ? ' · inglese ' + apprEn + '/' + n : '') + '</span></div>' + barra(appr, n, '#2E7D32') +
+    '<div class="pt-rs">' + [rived ? rived + ' da rivedere' : '', attesa ? attesa + ' in attesa del prof.' : '', mancano ? mancano + ' senza risposta' : ''].filter(Boolean).join(' · ') + (scrittoAperto && scadIt ? (rived || attesa || mancano ? ' · ' : '') + 'scade ' + esc(oraIt(c.scadenzaIt)) : '') + '</div></div>';
+  if (q && q.stato !== 'chiuso') righe += '<div class="pt-r"><div class="pt-rt"><b>Quiz</b><span>' + (quizSup ? 'superato ✓' : q.indovinati + ' su ' + q.soglia + ' termini') + '</span></div>' + barra(quizSup ? 1 : q.indovinati, quizSup ? 1 : q.soglia, '#1F5F8B') +
+    (!quizSup && q.scadenza ? '<div class="pt-rs">scade ' + esc(oraIt(q.scadenza)) + '</div>' : '') + '</div>';
+  else if (q && q.partenza) righe += '<div class="pt-r"><div class="pt-rt"><b>Quiz</b><span>si apre ' + esc(oraIt(q.partenza)) + '</span></div></div>';
+  if (q && q.piano && !v.orale) righe += '<div class="pt-r"><div class="pt-rt"><b>Interrogazione</b><span>' + esc(giornoOrale(q.piano)) + '</span></div></div>';
+  if (v.orale) righe += '<div class="pt-r"><div class="pt-rt"><b>Interrogazione</b><span>voto ' + fv(v.orale.voto) + '</span></div></div>';
+  // modulo privacy: se non l'ha ancora firmato, glielo ricorda con il link diretto (il suo codice è già dentro)
+  var priv = '';
+  if (S.d.privacy == null) priv = '<div class="pt-priv"><div class="pt-su">Modulo privacy da firmare</div><p>Non hai ancora consegnato il <b>modulo privacy</b>. Senza modulo il tuo nome non compare sui cartelloni e sulla pagina del glossario. Se sei minorenne lo firmano i tuoi genitori.</p>' +
+    '<a class="btn sec" href="/consenso?c=' + encodeURIComponent(S.codice || '') + '" target="_blank" rel="noopener">Compila e firma il modulo</a></div>';
+  var o = document.createElement('div'); o.id = 'puntoSit';
+  o.innerHTML = '<div class="pt-card" role="dialog" aria-modal="true" aria-labelledby="ptT">' +
+    '<div class="pt-su">Il punto della situazione</div><h2 id="ptT">Ciao ' + nome + '!</h2>' +
+    '<ol class="pt-tappe">' + tappe + '</ol>' +
+    '<div class="pt-voto"><div><div class="pt-su">' + vtLab + '</div><div class="pt-n">' + fv(vt) + (vt != null && v.finale == null && !v.orale ? '<small>/' + fv(v.votoMax || 8) + '</small>' : '') + '</div></div><div class="pt-vn">' + vtNota + '</div></div>' +
+    righe +
+    '<div class="pt-fare"><div class="pt-su">Cosa fare adesso</div><p>' + fare + '</p></div>' +
+    priv + '<div class="pt-bott">' + bott + '<button class="btn' + (bott ? ' sec' : '') + '" id="ptOk">Continua</button></div></div>';
+  document.body.appendChild(o);
+  var chiudi = function () { o.remove(); document.removeEventListener('keydown', esc_); };
+  var esc_ = function (e) { if (e.key === 'Escape') chiudi(); };
+  document.addEventListener('keydown', esc_);
+  o.querySelector('#ptOk').onclick = chiudi;
+  var a = o.querySelector('a.btn'); if (a) a.addEventListener('click', function () { setTimeout(chiudi, 300); });
+  setTimeout(function () { var b = o.querySelector('#ptOk'); if (b) b.focus(); }, 50);
 }
 
 /* ---------- pagina pubblica: pubblicazione decisa dal docente e statistiche delle visite ---------- */

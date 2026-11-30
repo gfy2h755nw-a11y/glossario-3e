@@ -129,14 +129,23 @@ function cambiaAttivita(id, classe) {
   }).catch(function (e) { S.att = prec; toast(errMsg(e), true); vistaDocente(); });
 }
 function nomeAttivita() { var x = (S.d.spazi || []).filter(function (y) { return y.id === (S.d.att || 'main'); })[0]; return x ? x.nome : ''; }
-function esci() { memo(KEY_COD, null); S.codice = null; S.att = null; S.d = null; S.poster = null; S.pag = null; ricordaPag(null); document.body.classList.remove('menu-on'); vistaLogin(); }
+function esci() { S._puntoVisto = false; memo(KEY_COD, null); S.codice = null; S.att = null; S.d = null; S.poster = null; S.pag = null; ricordaPag(null); document.body.classList.remove('menu-on'); vistaLogin(); }
 function ricarica() { api('login').then(function (d) { S.d = d; render(); toast('Dati aggiornati'); }).catch(function (e) { toast(errMsg(e), true); }); }
 function render() {
   clearInterval(S.timer);
   if (!S.d) return vistaLogin();
   if (S.d.escluso) return vistaEscluso();
   if (S.d.nonPartito) return vistaAttesa();
-  if (S.d.utente.ruolo === 'alunno') vistaAlunno(); else vistaDocente();
+  if (S.d.utente.ruolo === 'alunno') {
+    vistaAlunno();
+    // a ogni apertura dell'app (una volta per accesso): il punto della situazione
+    if (!S._puntoVisto) {
+      S._puntoVisto = true;
+      // dopo l'animazione d'ingresso, se c'è
+      var prova = function (n) { if (document.getElementById('intro') && n < 60) return setTimeout(function () { prova(n + 1); }, 250); try { if (S.d && S.d.utente && S.d.utente.ruolo === 'alunno' && !document.getElementById('puntoSit')) puntoSituazione(); } catch (e) { console.error(e); } };
+      setTimeout(function () { prova(0); }, 50); // l'animazione d'ingresso parte subito dopo il primo disegno
+    }
+  } else vistaDocente();
 }
 function vistaEscluso() {
   $('app').innerHTML = testata(S.d.utente.nome) + '<main class="wrap"><section class="card stack escluso" role="alert">' +

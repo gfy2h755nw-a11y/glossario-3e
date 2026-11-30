@@ -304,3 +304,26 @@ body.or-pieno .dmain{grid-column:1/-1}
 html.visore-aperto,html.visore-aperto body{overflow:hidden}
 .conc{margin:8px 0 0;text-align:center;font:italic 15px/1.4 Georgia,serif;color:var(--muted,#5B6976)}
 .sconc{font:italic 12.5px/1.35 Georgia,serif;color:#5F6E7A;padding:2px 4px}
+
+/* «Il punto della situazione» per lo studente (30/11/2026) */
+#puntoSit{position:fixed;inset:0;z-index:70;background:rgba(21,33,43,.6);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:640px){#puntoSit{align-items:center;padding:16px}}
+.pt-card{background:#fff;width:100%;max-width:520px;max-height:94dvh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.pt-card{border-radius:20px}}
+.pt-card h2{margin:0;font:900 30px/1.05 Archivo,system-ui,sans-serif;color:#15212B}
+.pt-su{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5B6976}
+.pt-tappe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pt-tappe li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#8A97A3;text-align:center}
+.pt-tappe li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid #CFD8DF;font-weight:800;font-size:14px;background:#fff}
+.pt-tappe li.fatta{color:#2E7D32}.pt-tappe li.fatta span{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.pt-tappe li.ora{color:#15212B;font-weight:700}.pt-tappe li.ora span{background:#15212B;border-color:#15212B;color:#fff}
+.pt-voto{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F6F8;border-radius:14px;padding:12px 16px}
+.pt-n{font:900 44px/1 Archivo,system-ui,sans-serif;color:#15212B}.pt-n small{font-size:18px;color:#5B6976;font-weight:700}
+.pt-vn{font-size:14px;color:#5B6976;text-align:right;max-width:55%}
+.pt-r{display:flex;flex-direction:column;gap:5px}
+.pt-rt{display:flex;justify-content:space-between;gap:10px;font-size:16px}.pt-rt span{color:#2C3A47}
+.pt-rs{font-size:13px;color:#5B6976}
+.pt-barra{height:8px;border-radius:5px;background:#E6EBEF;overflow:hidden}.pt-barra i{display:block;height:100%;border-radius:5px}
+.pt-fare{border-left:4px solid #B4511A;background:#FFF6EE;border-radius:10px;padding:10px 14px}.pt-fare p{margin:4px 0 0;font-size:17px;line-height:1.45}
+.pt-bott{display:flex;flex-direction:column;gap:8px}.pt-bott .btn{justify-content:center;min-height:52px;font-size:18px;text-decoration:none}
+.pt-priv{border:1.5px solid #C77700;background:#FFF8EC;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.pt-priv p{margin:0;font-size:15px;line-height:1.45}.pt-priv .btn{justify-content:center;text-decoration:none}

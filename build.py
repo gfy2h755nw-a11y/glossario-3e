@@ -57,6 +57,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/promo.js') + '''
 ''' + r('src/novita.js') + '''
 ''' + r('src/attestato.js') + '''
+''' + r('src/punto.js') + '''
 ''' + r('src/pubblica.js') + '''
 ''' + r('src/salute.js') + '''
 ''' + r('src/restyle.js') + '''
