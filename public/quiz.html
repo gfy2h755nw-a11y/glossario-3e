@@ -676,7 +676,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 try { document.getElementById('logo').innerHTML = Poster.logo(11); } catch (e) { /* logo non disponibile */ }
 /* ---------- quiz, seconda parte della prova (pagina a sé, con il codice personale) ---------- */
 var Quiz = (function () {
-  var KEY = 'glossario3e_codice', cod = '', st = null, ses = null, dom = null, tot = 0, nome = '', timer = null, scad = 0, finePrec = 0, attesa = false;
+  var KEY = 'glossario3e_codice', cod = '', st = null, ses = null, dom = null, tot = 0, nome = '', timer = null, scad = 0, finePrec = 0, attesa = false, avantiT = null;
   var box = function () { return document.getElementById('qz'); };
   // prova del docente (/quiz?prova=1, &bes=1 per provare le misure personalizzate): niente viene salvato tra i dati della classe
   var PROVA = /[?&]prova=1/.test(location.search), PMIS = PROVA && /[?&]bes=1/.test(location.search), provaAvviata = false;
@@ -697,7 +697,7 @@ var Quiz = (function () {
     var pc = Math.min(100, Math.round(st.indovinati / st.soglia * 100));
     return (st.superata ? '<div class="qz-su">Quiz superato: sei ammesso all\'interrogazione. Puoi continuare ad allenarti: ora gli errori non tolgono più nulla.</div>' : '') +
       '<div class="qz-mini qz-num"><span>' + esc(nome) + '</span><span><b id="qzInd">' + st.indovinati + ' / ' + st.soglia + '</b> termini indovinati</span>' +
-      (ses.r ? '<span>oggi ' + ses.c + (ses.c === 1 ? ' giusta' : ' giuste') + ', ' + (ses.e || 0) + ((ses.e || 0) === 1 ? ' errore' : ' errori') + '</span>' : '') + '</div>' +
+      (ses && ses.r ? '<span>oggi ' + ses.c + (ses.c === 1 ? ' giusta' : ' giuste') + ', ' + (ses.e || 0) + ((ses.e || 0) === 1 ? ' errore' : ' errori') + '</span>' : '') + '</div>' +
       '<div class="qz-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + st.soglia + '" aria-valuenow="' + Math.min(st.indovinati, st.soglia) + '" aria-label="Termini indovinati"><i style="width:' + pc + '%"></i></div>' +
       (st.scadenza && !st.superata ? '<p class="qz-area" id="qzScad" style="margin:-8px 0 10px">Da completare entro ' + esc(new Date(st.scadenza).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</p>' : '');
   }
@@ -753,6 +753,7 @@ var Quiz = (function () {
   }
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
+    if (avantiT && !attesa) { clearTimeout(avantiT); avantiT = null; }
     var b = document.getElementById('qzTi'); if (b && b.style.transition && b.style.transition !== 'none') { var w = getComputedStyle(b).width; b.style.transition = 'none'; b.style.width = w; }
   }
   function domanda(d, tieniTempo) {
@@ -807,8 +808,8 @@ var Quiz = (function () {
       document.getElementById('qzEs').innerHTML = '<div class="qz-es" style="color:' + (e.corretta ? '#1F7A3D' : '#B3261E') + '">' + (e.corretta ? 'Giusto!' : (e.scaduta ? 'Tempo scaduto' : 'Sbagliato') + (!e.persi ? '.' : st.indovinati === 0 ? ': perdi ' + (e.persi === 1 ? 'l\'unico termine indovinato' : 'i ' + e.persi + ' termini indovinati') + ' e torni a zero.' : ': torni indietro di ' + e.persi + ' termini. Ora sei a ' + st.indovinati + ' su ' + st.soglia + '.')) + '</div>' +
         (!e.corretta && !st.superata ? '<p class="qz-area" style="margin:0 0 10px">La risposta giusta non viene mostrata: ripassa «' + esc(e.termine) + '», tornerà.</p>' : '') +
         '<button class="qz-btn" id="qzAvanti">Prossimo termine</button>';
-      var avanti = function () { if (!prossima) return; var p = prossima; prossima = null; clearTimeout(auto); Quiz._pausa = Math.min(Date.now() - t0, 15000); domanda(p); };
-      var auto = setTimeout(avanti, 15000); // oltre 15 secondi di pausa il tempo della domanda successiva partirebbe comunque
+      var avanti = function () { if (!prossima || !dom) return; var p = prossima; prossima = null; clearTimeout(auto); avantiT = null; Quiz._pausa = Math.min(Date.now() - t0, 15000); domanda(p); };
+      var auto = avantiT = setTimeout(avanti, 15000); // oltre 15 secondi di pausa il tempo della domanda successiva partirebbe comunque
       var b = document.getElementById('qzAvanti'); b.onclick = avanti; b.focus();
       var nm = document.getElementById('qzNum'); if (nm) nm.innerHTML = numeri();
     }).catch(function (e) { accesso(e.message); });
