@@ -7,6 +7,7 @@ const PptxGenJS = require('pptxgenjs');
 const logica = require('./logica');
 const ATT = require('./attivita');
 const INT = require('./intestazione');
+const CAT = require('./catalogo');
 
 const TZ = 'Europe/Rome';
 const K = { navy: '15212B', ink: '2B3A47', grey: '5B6976', line: 'DDE4EA', light: 'EEF2F5', red: 'EA3628', ok: '2E7D32', okbg: 'E3F1E4',
@@ -27,7 +28,18 @@ function datiStudente(stato, a, attivita, imp, now) {
     const st = (t) => campo(t, l, 'stato') || '';
     const risp = miei.filter((t) => campo(t, l, 'tent') > 0);
     const nome = (t) => (l === 'en' ? t.termine_en : t.termine_it) || t.termine_it;
+    // risposte sbagliate: ogni definizione errata scelta (dalla storia delle scelte, o dalle scartate)
+    const sbagliate = [];
+    miei.forEach((t) => {
+      const storia = campo(t, l, 'storia') || [];
+      const idx = storia.length ? storia.filter((h) => !h.ok).map((h) => h.i) : (campo(t, l, 'scartate') || []);
+      const uniche = idx.filter((x, i) => idx.indexOf(x) === i);
+      if (!uniche.length && !(campo(t, l, 'errori') > 0)) return;
+      const ultima = storia.length ? storia[storia.length - 1] : null;
+      sbagliate.push({ termine: nome(t), defs: uniche.map((i) => logica.testoDef(t.area, i, l)).filter(Boolean), poi: !!(ultima && ultima.ok) || st(t) === 'approvata' });
+    });
     return {
+      sbagliate,
       assegnati: miei.length,
       risposte: risp.length,
       mancano: miei.filter((t) => !(campo(t, l, 'tent') > 0)).map(nome),
@@ -54,7 +66,7 @@ async function creaStatoStudenti(stato, attivita, now) {
   const EN = imp.lingue.indexOf('en') >= 0;
   const CL = logica.nomeClassi(stato), CLS = CL.indexOf(' e ') > 0 ? 'Classi ' + CL : 'Classe ' + CL;
   const CFG = stato.config, TITOLO = INT.titolo(CFG);
-  const righe = stato.alunni.slice().sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'it')).map((a) => datiStudente(stato, a, attivita, imp, now));
+  const righe = CAT.con(CFG, () => stato.alunni.slice().sort((x, y) => String(x.nome).localeCompare(String(y.nome), 'it')).map((a) => datiStudente(stato, a, attivita, imp, now)));
 
   const pres = new PptxGenJS();
   pres.layout = 'LAYOUT_16x9';
@@ -90,8 +102,8 @@ async function creaStatoStudenti(stato, attivita, now) {
   /* 2. quadro della classe (a pagine da 12 righe) */
   const H = (t) => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: K.navy }, align: 'center', valign: 'middle' } });
   const C = (t, o) => ({ text: String(t), options: Object.assign({ align: 'center', valign: 'middle' }, o || {}) });
-  const intest = [H('Studente'), H('Risposte'), H('Mancano'), H('Da correggere'), H('In attesa'), H('Approvate'), H('Voto scritto'), H('Quiz'), H('Privacy')];
-  const larg = [2.2, 0.85, 0.8, 0.95, 0.8, 0.9, 0.85, 0.85, 0.8];
+  const intest = [H('Studente'), H('Risposte'), H('Mancano'), H('Da correggere'), H('Sbagliate'), H('In attesa'), H('Approvate'), H('Voto scritto'), H('Quiz'), H('Privacy')];
+  const larg = [1.9, 0.8, 0.75, 0.9, 0.75, 0.75, 0.85, 0.8, 0.85, 0.65];
   const PAG = 12, pagine = Math.max(1, Math.ceil(righe.length / PAG));
   for (let p = 0; p < pagine; p++) {
     s = pres.addSlide({ masterName: 'Contenuto' });
@@ -105,6 +117,7 @@ async function creaStatoStudenti(stato, attivita, now) {
         C(risp + '/' + tot, { fill }),
         L(x.it.mancano.length + (EN ? x.en.mancano.length : 0)),
         L(x.it.correggere.length + (EN ? x.en.correggere.length : 0)),
+        L(x.it.errori + (EN ? x.en.errori : 0)),
         C(x.it.attesa + (EN ? x.en.attesa : 0), { fill, color: K.ink }),
         L(x.it.approvate + (EN ? x.en.approvate : 0), true),
         C(x.v.escluso ? 'escluso' : num(x.v.voto), { fill, bold: true, color: x.v.escluso ? K.bad : K.navy }),
@@ -115,14 +128,15 @@ async function creaStatoStudenti(stato, attivita, now) {
     if (EN) s.addText('Con l\'inglese i numeri sommano italiano e inglese (es. «12+8/40»: 12 risposte in italiano e 8 in inglese su 40).', { x: 0.5, y: 4.95, w: 8.3, h: 0.25, fontSize: 9, italic: true, color: K.grey, margin: 0 });
   }
 
-  /* 3. una slide per studente */
+  /* 3. una slide per studente (ogni riquadro è una sola forma con il testo dentro: si legge anche nelle anteprime del telefono) */
+  const box = (sl, testo, o) => sl.addText(testo, Object.assign({ shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.08, margin: 6, valign: 'top', fontFace: BF, color: K.ink }, o));
+  const taglia = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t;
   righe.forEach((x) => {
     s = pres.addSlide({ masterName: 'Contenuto' });
-    s.addText(x.a.nome, { x: 0.5, y: 0.22, w: 6.0, h: 0.55, fontFace: HF, fontSize: 26, bold: true, color: K.navy, margin: 0, fit: 'shrink' });
+    s.addText(x.a.nome, { x: 0.5, y: 0.22, w: 6.0, h: 0.55, fontFace: HF, fontSize: 26, bold: true, color: K.navy, margin: 0 });
     s.addText(logica.classeDi(x.a) + ' · ' + x.it.assegnati + ' termini assegnati' + (x.v.ereditati ? ' (di cui ' + x.v.ereditati + ' ricevuti da un compagno)' : '') + ' · scadenza ' + dataBreve(new Date(x.scad).toISOString()),
       { x: 0.5, y: 0.75, w: 8.3, h: 0.3, fontSize: 12, color: K.grey, margin: 0 });
-    card(s, 6.6, 0.3, 2.25, 0.42, x.bg, 'Stato');
-    s.addText(x.statoTxt, { x: 6.6, y: 0.3, w: 2.25, h: 0.42, fontSize: 13, bold: true, color: x.col, align: 'center', valign: 'middle', margin: 0 });
+    box(s, x.statoTxt, { x: 6.6, y: 0.3, w: 2.25, h: 0.42, fill: { color: x.bg }, line: { color: x.bg }, fontSize: 13, bold: true, color: x.col, align: 'center', valign: 'middle', margin: 2 });
 
     // riquadri dei numeri, una riga per lingua
     const voci = (L) => [
@@ -131,52 +145,63 @@ async function creaStatoStudenti(stato, attivita, now) {
       [String(L.correggere.length), 'da correggere', L.correggere.length ? K.warn : K.ok, L.correggere.length ? K.warnbg : K.okbg],
       [String(L.attesa), 'in attesa di approvazione', K.info, K.infobg],
       [String(L.approvate), 'approvate', K.ok, K.okbg],
-      [String(L.errori), 'errori (penalità)', L.errori ? K.bad : K.grey, K.light]
+      [String(L.errori), 'risposte sbagliate', L.errori ? K.bad : K.grey, L.errori ? K.badbg : K.light]
     ];
     const linee = EN ? [['Italiano', x.it], ['Inglese', x.en]] : [['', x.it]];
-    const hC = EN ? 0.78 : 1.15, w6 = (9 - (EN ? 0.9 : 0) - 5 * 0.12) / 6;
+    const hC = EN ? 0.7 : 0.95, w6 = (9 - (EN ? 0.9 : 0) - 5 * 0.12) / 6;
     linee.forEach(([nomeL, L], j) => {
-      const y = 1.2 + j * (hC + 0.12), x0 = 0.5 + (EN ? 0.9 : 0);
+      const y = 1.15 + j * (hC + 0.1), x0 = 0.5 + (EN ? 0.9 : 0);
       if (EN) s.addText(nomeL, { x: 0.5, y, w: 0.85, h: hC, fontSize: 12, bold: true, color: K.navy, valign: 'middle', margin: 0 });
       voci(L).forEach((vv, i) => {
-        const cx = x0 + i * (w6 + 0.12);
-        card(s, cx, y, w6, hC, vv[3], nomeL + ' ' + vv[1]);
-        s.addText(vv[0], { x: cx + 0.08, y: y + 0.06, w: w6 - 0.16, h: hC * 0.55, fontFace: HF, fontSize: EN ? 22 : 28, bold: true, color: vv[2], margin: 0, valign: 'middle', fit: 'shrink' });
-        s.addText(vv[1], { x: cx + 0.08, y: y + hC * 0.58, w: w6 - 0.16, h: hC * 0.4, fontSize: 10, color: K.ink, margin: 0, valign: 'top' });
+        box(s, [
+          { text: vv[0], options: { fontFace: HF, fontSize: EN ? 20 : 26, bold: true, color: vv[2], breakLine: true } },
+          { text: vv[1], options: { fontSize: 10, color: K.ink } }
+        ], { x: x0 + i * (w6 + 0.12), y, w: w6, h: hC, fill: { color: vv[3] }, line: { color: vv[3] }, objectName: (nomeL + ' ' + vv[1]).trim() });
       });
     });
 
-    // in basso: elenchi dei termini da sistemare | voto, quiz, privacy, accessi
-    const y2 = EN ? 3.1 : 2.55, h2 = 5.1 - y2;
-    card(s, 0.5, y2, 4.9, h2, 'FFFFFF', 'Termini da sistemare');
-    s.addShape(pres.shapes.RECTANGLE, { x: 0.5, y: y2, w: 4.9, h: h2, fill: { type: 'none' }, line: { color: K.line, width: 0.75 } });
+    // in basso a sinistra: risposte sbagliate (con la definizione scelta), da correggere, senza risposta
+    const y2 = 1.15 + linee.length * (hC + 0.1) + 0.05, h2 = 5.12 - y2, wL = 5.55;
     const testi = [];
-    const lista = (tit, arr, col) => { if (!arr.length) return; testi.push({ text: tit, options: { bold: true, color: col, breakLine: true, fontSize: 11 } }); testi.push({ text: elenco(arr, 8), options: { breakLine: true, fontSize: 11, color: K.ink, paraSpaceAfter: 6 } }); };
-    lista('Da correggere' + (EN ? ' (italiano)' : ''), x.it.correggere, K.warn);
-    if (EN) lista('Da correggere (inglese)', x.en.correggere, K.warn);
-    lista('Senza risposta' + (EN ? ' (italiano)' : ''), x.it.mancano, K.bad);
-    if (EN) lista('Senza risposta (inglese)', x.en.mancano, K.bad);
-    if (!testi.length) testi.push({ text: x.it.assegnati ? 'Nessun termine da correggere o senza risposta.' : 'Nessun termine assegnato.', options: { color: K.ok, bold: true, fontSize: 12 } });
-    s.addText(testi, { x: 0.62, y: y2 + 0.08, w: 4.66, h: h2 - 0.16, valign: 'top', margin: 0, fit: 'shrink' });
+    const tit = (t, col) => testi.push({ text: t, options: { bold: true, color: col, fontSize: 11, breakLine: true } });
+    const riga = (t, o) => testi.push({ text: t, options: Object.assign({ fontSize: 10, color: K.ink, breakLine: true }, o || {}) });
+    const sbagliate = linee.map(([nomeL, L]) => [nomeL, L.sbagliate]).filter((z) => z[1].length);
+    const maxDef = EN ? 2 : 4;
+    sbagliate.forEach(([nomeL, arr]) => {
+      tit('Risposte sbagliate' + (nomeL ? ' (' + nomeL.toLowerCase() + ')' : '') + ' · ' + arr.length, K.bad);
+      arr.slice(0, maxDef).forEach((z) => {
+        testi.push({ text: z.termine + (z.poi ? ' (poi corretta)' : '') + ': ', options: { bold: true, fontSize: 10, color: K.ink } });
+        riga(z.defs.length ? z.defs.map((d) => '«' + taglia(d, z.defs.length > 1 ? 70 : 120) + '»').join(' · ') : 'definizione non registrata');
+      });
+      if (arr.length > maxDef) riga('e anche: ' + arr.slice(maxDef).map((z) => z.termine).join(', '), { italic: true });
+    });
+    const lista = (t, arr, col) => { if (!arr.length) return; tit(t + ' · ' + arr.length, col); riga(elenco(arr, 10)); };
+    linee.forEach(([nomeL, L]) => lista('Da correggere' + (nomeL ? ' (' + nomeL.toLowerCase() + ')' : ''), L.correggere, K.warn));
+    linee.forEach(([nomeL, L]) => lista('Senza risposta' + (nomeL ? ' (' + nomeL.toLowerCase() + ')' : ''), L.mancano, K.bad));
+    if (!testi.length) tit(x.it.assegnati ? 'Nessuna risposta sbagliata, nessun termine da correggere o senza risposta.' : 'Nessun termine assegnato.', K.ok);
+    box(s, testi, { x: 0.5, y: y2, w: wL, h: h2, fill: { color: 'FFFFFF' }, line: { color: K.line, width: 0.75 }, rectRadius: 0.05, margin: 7, paraSpaceAfter: 2, objectName: 'Termini da sistemare' });
 
+    // in basso a destra: voto, quiz, privacy, accessi
     const r = x.r || {};
     const qz = x.v.quizStato;
     const info = [
-      ['Voto scritto', x.v.escluso ? 'escluso (' + x.v.motivo + ')' : x.v.voto != null ? num(x.v.voto) + (x.v.manuale != null ? ' (inserito a mano)' : x.v.tetto ? ' (tetto ' + imp.tetto + ')' : '') : 'non ancora', x.v.escluso ? K.bad : K.navy],
+      ['Voto scritto', x.v.escluso ? 'escluso' : x.v.voto != null ? num(x.v.voto) + (x.v.manuale != null ? ' (a mano)' : x.v.tetto ? ' (tetto ' + imp.tetto + ')' : '') : 'non ancora', x.v.escluso ? K.bad : K.navy],
       ['Quiz', qz === 'chiuso' ? 'non ancora aperto' : qz || '–', qz === 'superato' ? K.ok : qz === 'scaduto' ? K.bad : K.ink],
-      ['Orale · finale', x.v.orale ? num(x.v.orale.voto) + ' · ' + (x.v.finale != null ? num(x.v.finale) : '–') : 'non ancora interrogato', x.v.orale ? K.navy : K.grey],
+      ['Orale · finale', x.v.orale ? num(x.v.orale.voto) + ' · ' + (x.v.finale != null ? num(x.v.finale) : '–') : 'non ancora', x.v.orale ? K.navy : K.grey],
       ['Privacy', x.privacy.t, x.privacy.col],
       ['Ultimo accesso', r.ultimo ? dataBreve(r.ultimo) + (r.giorniDaUltimo >= 1 ? ' (' + r.giorniDaUltimo + ' g fa)' : '') : 'mai entrato', r.ultimo ? K.ink : K.bad],
       ['Tempo in app', ore(r.minuti || 0) + (r.accessi ? ' · ' + r.accessi + (r.accessi === 1 ? ' accesso' : ' accessi') : ''), K.ink]
     ];
-    const xi = 5.55, wi = 3.95, hi = h2 / info.length;
+    const xi = 0.5 + wL + 0.15, wi = 9.5 - xi, hi = h2 / info.length;
     info.forEach((it, i) => {
-      const yy = y2 + i * hi;
-      if (i) s.addShape(pres.shapes.LINE, { x: xi, y: yy, w: wi, h: 0, line: { color: K.line, width: 0.5 } });
-      s.addText(it[0], { x: xi, y: yy, w: 1.45, h: hi, fontSize: 11, color: K.grey, valign: 'middle', margin: 0 });
-      s.addText(it[1], { x: xi + 1.45, y: yy, w: wi - 1.45, h: hi, fontSize: 12, bold: true, color: it[2], valign: 'middle', margin: 0, fit: 'shrink' });
+      s.addText([
+        { text: it[0] + '   ', options: { fontSize: 10, color: K.grey } },
+        { text: it[1], options: { fontSize: 11.5, bold: true, color: it[2] } }
+      ], { x: xi, y: y2 + i * hi, w: wi, h: hi, valign: 'middle', margin: 0, fontFace: BF });
+      if (i) s.addShape(pres.shapes.LINE, { x: xi, y: y2 + i * hi, w: wi, h: 0, line: { color: K.line, width: 0.5 } });
     });
-    s.addNotes(x.a.nome + ': ' + x.it.risposte + ' risposte su ' + x.it.assegnati + ', ' + x.it.mancano.length + ' mancanti, ' + x.it.correggere.length + ' da correggere, ' + x.it.attesa + ' in attesa, ' + x.it.approvate + ' approvate.');
+    if (x.v.escluso) s.addNotes('Motivo dell\'esclusione: ' + x.v.motivo);
+    s.addNotes(x.a.nome + ': ' + x.it.risposte + ' risposte su ' + x.it.assegnati + ', ' + x.it.mancano.length + ' mancanti, ' + x.it.correggere.length + ' da correggere, ' + x.it.attesa + ' in attesa, ' + x.it.approvate + ' approvate, ' + x.it.errori + ' risposte sbagliate.');
   });
 
   const buf = await pres.write({ outputType: 'nodebuffer' });

@@ -39,6 +39,9 @@ const INVENTATI = ['Rossi Marco', 'Bianchi Sara', 'Verdi Luca', 'Neri Giulia', '
   ck('slide di A: 5 risposte, 1 da correggere, 2 approvate', /5\/\d+/.test(sA) && /da correggere/.test(sA) && sA.indexOf(INVENTATI[0]) >= 0, sA.slice(0, 200));
   const posB = ordine.findIndex((x) => x[1].id === B.id), sB = await testo(2 + pagine + posB);
   ck('slide di B: ha risposto a tutto, privacy firmata', /Ha risposto a tutto/.test(sB) && /Firmata/.test(sB));
+  const L = require('../netlify/functions/lib/logica'), stF = await store(), t4 = Object.assign({ id: tA[4] }, stF.termini[tA[4]]);
+  const sbagliata = L.testoDef(t4.area, t4.storia_it.find((h) => !h.ok).i, 'it').slice(0, 30);
+  ck('slide di A: la risposta sbagliata con la definizione scelta', /Risposte sbagliate/.test(sA) && sA.indexOf(sbagliata.replace(/&/g, '&amp;').slice(0, 20)) >= 0, sbagliata);
   ck('nessuna etichetta BES', !/BES/.test(await testo(2)) && !/BES/.test(sA));
   C.fine();
 })().catch(C.errore);
