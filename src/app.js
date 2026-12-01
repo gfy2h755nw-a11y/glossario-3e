@@ -130,7 +130,12 @@ function cambiaAttivita(id, classe) {
 }
 function nomeAttivita() { var x = (S.d.spazi || []).filter(function (y) { return y.id === (S.d.att || 'main'); })[0]; return x ? x.nome : ''; }
 function esci() { S._puntoVisto = false; memo(KEY_COD, null); S.codice = null; S.att = null; S.d = null; S.poster = null; S.pag = null; ricordaPag(null); document.body.classList.remove('menu-on'); vistaLogin(); }
-function ricarica() { api('login').then(function (d) { S.d = d; render(); toast('Dati aggiornati'); }).catch(function (e) { toast(errMsg(e), true); }); }
+// «Aggiorna» della testata: per lo studente ridisegna la sua vista (prima chiamava per errore il ricarica() del docente,
+// definito più sotto con lo stesso nome, e allo studente compariva il quadro del docente)
+function aggiornaTestata() {
+  if (S.d && S.d.utente && S.d.utente.ruolo !== 'alunno') return ricarica('Dati aggiornati');
+  api('login').then(function (d) { S.d = d; render(); toast('Dati aggiornati'); }).catch(function (e) { toast(errMsg(e), true); });
+}
 function render() {
   clearInterval(S.timer);
   if (!S.d) return vistaLogin();
@@ -223,7 +228,7 @@ function bloccoVoto() {
 
 function testata(sotto) {
   return '<header class="top"><div class="wrap"><div class="brand">Glossario ' + esc(CLASSI().join(' · ')) + '<small>' + esc(sotto) + '</small></div>' +
-    '<div class="row"><button class="btn ghost" onclick="ricarica()">Aggiorna</button><button class="btn ghost" onclick="esci()">Esci</button></div></div></header>';
+    '<div class="row"><button class="btn ghost" onclick="aggiornaTestata()">Aggiorna</button><button class="btn ghost" onclick="esci()">Esci</button></div></div></header>';
 }
 
 /* ---------- tappe ---------- */
