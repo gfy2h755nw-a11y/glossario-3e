@@ -140,6 +140,14 @@ const AZIONI = {
     const buf = await require('./lib/presentazione').creaPresentazione(stato, tutto.attivita, Date.now());
     return { nome: 'Glossario_' + logica.nomeClassi(stato).replace(/ e /g, '-') + '_report_attivita_' + new Date().toISOString().slice(0, 10) + '.pptx', base64: buf.toString('base64') };
   },
+  // stato per studente: quadro della classe e una slide per ogni studente, con i dati del momento
+  statostudenti: async (d, p) => {
+    await logica.verificaPermesso(d, p.codice, 'documenti');
+    const tutto = auto.statoDa(await d.backupGrezzo());
+    const stato = logica.statoClasse(tutto.stato, p.classe);
+    const buf = await require('./lib/stato-studenti').creaStatoStudenti(stato, tutto.attivita, Date.now());
+    return { nome: 'Glossario_' + logica.nomeClassi(stato).replace(/ e /g, '-') + '_stato_studenti_' + new Date().toISOString().slice(0, 10) + '.pptx', base64: buf.toString('base64') };
+  },
   // presentazione per gli studenti di una classe, con partenza e scadenza prese dalle impostazioni
   presentazionestudenti: async (d, p) => {
     await logica.verificaPermesso(d, p.codice, 'documenti');
