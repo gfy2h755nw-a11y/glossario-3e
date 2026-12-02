@@ -153,22 +153,18 @@ var Quiz = (function () {
       if (d.conc) { var so = document.getElementById('qzSott'); if (so) so.textContent = 'IIS «E. Barsanti»' + (d.conc.materia ? ' · ' + d.conc.materia : '') + ' · Per gentile concessione del Prof. Danilo Cerrato'; }
       st = d.stato; ses = d.sessione; tot = d.totale; nome = d.nome; finePrec = 0;
       if (d.abbandono) Quiz._avviso = '<b>La domanda lasciata a metà conta come non data.</b> ' + (d.abbandono.persi ? 'Torni indietro di ' + d.abbandono.persi + (d.abbandono.persi === 1 ? ' termine' : ' termini') + ': ora sei a ' + d.abbandono.indovinati + ' su ' + st.soglia + '.' : '');
-      if (st.superata && !PROVA && !d.abbandono) return fatto(d.domanda);
+      if (st.superata && !PROVA) return fatto();
       domanda(d.domanda);
     }).catch(function (e) { accesso(e.message); });
   }
   // quiz già superato: non si riparte con una domanda, si dice com'è andata; allenarsi è facoltativo
-  var URL_APP = '/';
-  function fatto(prossima, appena) {
-    stop(); dom = null; Quiz._prossima = prossima || null;
-    box().innerHTML = testa() + '<div class="qz-card" id="qzFatto"><div class="qz-term" style="font-size:26px">' + (appena ? 'Quiz superato!' : 'Hai già superato il quiz') + '</div>' +
-      '<p>Hai indovinato <b>' + st.indovinati + '</b> termini su ' + st.soglia + (st.superata ? ' (superato ' + esc(quandoIt(st.superata)) + ')' : '') + '. <b>Sei ammesso all\'interrogazione</b>: il prof. fisserà la data e la troverai nell\'app del glossario.</p>' +
-      '<p class="qz-area" style="margin:0 0 12px">Non devi fare altro qui. Se vuoi, puoi allenarti ancora: gli errori non tolgono più nulla.</p>' +
-      '<div class="qz-riga"><a class="qz-btn" href="' + URL_APP + '" style="text-decoration:none;display:inline-block">Torna all\'app</a>' +
-      (prossima ? '<button class="qz-btn" style="background:#fff;color:#15212B;border:2px solid #15212B" onclick="Quiz.allenati()">Allenati ancora (facoltativo)</button>' : '') + '</div></div>';
+  function fatto() {
+    stop(); dom = null; ses = null;
+    box().innerHTML = testa() + '<div class="qz-card" id="qzFatto"><div class="qz-term" style="font-size:28px">Quiz terminato</div>' +
+      '<p>Hai superato il quiz: sei ammesso all\'interrogazione.</p>' +
+      '<p style="margin-bottom:0"><b>Il professore ti comunicherà le date dell\'interrogazione.</b></p></div>';
     window.scrollTo(0, 0);
   }
-  function allenati() { var p = Quiz._prossima; Quiz._prossima = null; if (p) domanda(p); else apri(cod); }
   function stop() {
     if (timer) { clearInterval(timer); timer = null; }
     if (avantiT && !attesa) { clearTimeout(avantiT); avantiT = null; }
@@ -221,7 +217,7 @@ var Quiz = (function () {
     var giaSuperato = !!(st && st.superata);
     chiama({ azione: 'quizrisposta', codice: cod, scelta: l, pausa: Quiz._pausa || 0, tok: tok }).then(function (d) {
       Quiz._pausa = 0; st = d.stato; ses = d.sessione;
-      if (!giaSuperato && st.superata && !PROVA) { [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { if (b.getAttribute('data-l') === d.esito.giusta) b.className = 'qz-op ok'; }); return setTimeout(function () { fatto(d.domanda, true); }, 900); }
+      if (!giaSuperato && st.superata && !PROVA) { [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { if (b.getAttribute('data-l') === d.esito.giusta) b.className = 'qz-op ok'; }); return setTimeout(fatto, 900); }
       var e = d.esito;
       [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { var x = b.getAttribute('data-l'); if (e.corretta && x === e.giusta) b.className = 'qz-op ok'; else if (!e.corretta && x === l) b.className = 'qz-op no'; });
       var t0 = Date.now(), prossima = d.domanda;
@@ -247,11 +243,12 @@ var Quiz = (function () {
       }).catch(function (e) { accesso(e.message); });
       return;
     }
+    if (dom && st && st.superata && !PROVA) return fatto();
     if (dom && ses && ses.r) {
       dom = null;
       var tx = ses._termina; box().innerHTML = testa() + '<div class="qz-card"><div class="qz-term" style="font-size:24px">Sessione terminata</div>' + (tx ? '<p class="qz-avviso"><b>La domanda in corso conta come non data</b>' + (tx.persi ? ': ' + (tx.persi === 1 ? '1 termine perso.' : tx.persi + ' termini persi.') : '.') + '</p>' : '') + '<p>Hai risposto a <b>' + ses.r + '</b> domande: <b>' + ses.c + '</b> corrette e <b>' + (ses.e || 0) + '</b> ' + ((ses.e || 0) === 1 ? 'errore' : 'errori') + ' (' + (ses.p || 0) + ' termini persi), in <b>' + tempo(ses.ms) + '</b>.</p>' +
         '<p>Sei a <b>' + st.indovinati + '</b> termini indovinati su ' + st.soglia + (st.superata ? ': <b>quiz superato</b>, sei ammesso all\'interrogazione.' : '. Te ne mancano <b>' + Math.max(0, st.soglia - st.indovinati) + '</b>. I progressi restano salvati' + (st.scadenza ? ': hai tempo fino a ' + esc(quandoIt(st.scadenza)) + '.' : '.')) + '</p>' +
-        (st.superata ? '<div class="qz-riga"><a class="qz-btn" href="' + URL_APP + '" style="text-decoration:none;display:inline-block">Torna all\'app</a></div></div>' : '<div class="qz-riga"><button class="qz-btn" onclick="Quiz.riprendi()">Riprendi il quiz</button></div></div>');
+        '<div class="qz-riga"><button class="qz-btn" onclick="Quiz.riprendi()">Riprendi il quiz</button></div></div>';
       ses = null; window.scrollTo(0, 0); return;
     }
     accesso();
@@ -268,7 +265,7 @@ var Quiz = (function () {
     MIS[k] = v ? 1 : 0; provaAvviata = false;
     chiama({ azione: 'quizregole', codice: String((document.getElementById('qzCod') || {}).value || 'X').trim().toUpperCase() }).then(function (r) { if (r && r.opzioni) { R = r; var u = document.getElementById('qzReg'); if (u) u.innerHTML = regole(R); } }).catch(function () {});
   }
-  return { riprendi: riprendi, allenati: allenati, avvio: avvio, apri: apri, chiudi: chiudi, via: via, rispondi: rispondi, dimezza: dimezza, misura: misura, _pausa: 0 };
+  return { riprendi: riprendi, avvio: avvio, apri: apri, chiudi: chiudi, via: via, rispondi: rispondi, dimezza: dimezza, misura: misura, _pausa: 0 };
 })();
 Quiz.avvio();
 
