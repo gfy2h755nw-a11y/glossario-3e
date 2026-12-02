@@ -15,6 +15,10 @@ FONTI = [('Archivo', 400, 'normal', 'archivo-latin-400-normal'), ('Archivo', 600
 FONTI_PUB = FONTI + [('Source Serif 4', 500, 'normal', 'source-serif-4-latin-500-normal'), ('Source Serif 4', 600, 'normal', 'source-serif-4-latin-600-normal'), ('Source Serif 4', 700, 'normal', 'source-serif-4-latin-700-normal'),
          ('Source Serif 4', 500, 'italic', 'source-serif-4-latin-500-italic'), ('Source Serif 4', 600, 'italic', 'source-serif-4-latin-600-italic')]
 for f in FONTI_PUB: assert os.path.exists(os.path.join(B, 'public/fonts', f[3] + '.woff2')), f
+# area docenti (nuovo stile 02/12/2026): Inter per il testo, Space Grotesk per titoli e numeri; si scaricano solo dove servono (.dapp)
+FONTI_DOC = [('Inter', 400, 'normal', 'inter-latin-400-normal'), ('Inter', 500, 'normal', 'inter-latin-500-normal'), ('Inter', 600, 'normal', 'inter-latin-600-normal'), ('Inter', 700, 'normal', 'inter-latin-700-normal'),
+             ('Space Grotesk', 500, 'normal', 'space-grotesk-latin-500-normal'), ('Space Grotesk', 600, 'normal', 'space-grotesk-latin-600-normal'), ('Space Grotesk', 700, 'normal', 'space-grotesk-latin-700-normal')]
+for f in FONTI_DOC: assert os.path.exists(os.path.join(B, 'public/fonts', f[3] + '.woff2')), f
 FONTCSS = lambda L: ''.join("@font-face{font-family:'%s';font-style:%s;font-weight:%d;font-display:swap;src:url(/fonts/%s.woff2) format('woff2')}" % (f[0], f[2], f[1], f[3]) for f in L)
 FONT_CSS = FONTCSS(FONTI)
 html = '''<!DOCTYPE html>
@@ -31,7 +35,7 @@ html = '''<!DOCTYPE html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Glossario">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>''' + FONTCSS(FONTI_PUB) + '''</style>
+<style>''' + FONTCSS(FONTI_PUB + FONTI_DOC) + '''</style>
 <style>''' + r('src/stile.css') + r('src/docente.css') + '''</style>
 </head>
 <body>
@@ -52,6 +56,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/gestione.js') + '''
 ''' + r('src/layout.js') + '''
 ''' + r('src/orale.js') + '''
+''' + r('src/studenti-quiz.js') + '''
 ''' + r('src/wizard.js') + '''
 ''' + r('src/banca.js') + '''
 ''' + r('src/promo.js') + '''

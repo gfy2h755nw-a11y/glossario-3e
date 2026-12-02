@@ -1025,7 +1025,7 @@ function schedaStudente(id) {
         riga('Scadenza', esc(oraIt(r.scadenza)), r.ereditati ? 'ha ricevuto ' + r.ereditati + ' termini' : '') + '</section>' +
       '<section><h4 class="sk-h f2">2 · Quiz</h4>' +
         riga('Stato', chipQuiz(q), q.scadenza ? 'scadenza ' + esc(oraIt(q.scadenza)) : '') +
-        riga('Termini indovinati', q.indovinati + ' / ' + q.soglia, q.sessioni ? q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + ' · ' + tempoMs(q.ms) : 'nessuna sessione') +
+        riga('Termini indovinati', q.indovinati + ' / ' + q.soglia + '<span class="sk-bar"><span style="width:' + pc(q.indovinati, q.soglia) + '%;background:' + statoQuizBreve(q).col + '"></span></span>', q.sessioni ? q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + ' · ' + tempoMs(q.ms) : 'nessuna sessione') +
         (q.superata ? riga('Fino al superamento', tempoMs(q.msFine), q.giorniSup + (q.giorniSup === 1 ? ' giorno' : ' giorni')) : '') +
         (q.dimezzate || (q.bes && q.bes.dimezza) ? riga('«Dimezza opzioni»', q.dimezzate ? q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte') : 'mai usato', 'domande in cui ha tolto metà delle definizioni') : '') +
         (q.dispositivi > 1 || q.subentri || q.abbandoni ? riga('Segnali', (q.dispositivi || 0) + ' dispositivi', (q.subentri || 0) + ' cambi a quiz aperto' + (q.abbandoni ? ' · ' + q.abbandoni + ' domande abbandonate' : '')) : '') + '</section>' +

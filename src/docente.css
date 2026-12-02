@@ -285,3 +285,82 @@
 .novtx{display:flex;flex-direction:column;min-width:0;flex:1}
 .novtx span{color:#2C3A47;font-size:14px;overflow-wrap:anywhere}
 .novo em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+
+/* ==========================================================================
+   Nuovo stile dell'area docenti (02/12/2026, dal mockup approvato) — solo dentro .dapp:
+   blu notte come i cartelloni, grigio-azzurro di fondo, Inter per il testo, Space Grotesk per titoli e numeri,
+   schede arrotondate, il rosso della scuola solo per gli avvisi. L'app degli studenti non cambia.
+   ========================================================================== */
+.dapp{
+  --ink:#15212B; --ink2:#2B3A47; --muted:#5B6976; --line:#E1E6EB; --bg:#F4F6F8;
+  --serif:'Space Grotesk','Inter',system-ui,sans-serif;
+  --acc:#15212B; --acc-d:#0B141B; --acc-l:#E8EDF2; --acc-ll:#F2F5F8; --lnk:#1F5FA8;
+  --om:0 1px 2px rgba(21,33,43,.04);
+  font-family:'Inter',system-ui,sans-serif; font-size:16px; letter-spacing:-.005em;
+}
+.dapp h1,.dapp h2,.dapp h3,.dapp h4,.dapp .disp,.dapp .kv,.dapp .ttit h1,.dapp .dpasso h2,.dapp .vl-n,.dapp .voto-n{font-family:'Space Grotesk','Inter',system-ui,sans-serif;letter-spacing:-.015em}
+.dapp .btn,.dapp .chip,.dapp .ptab,.dapp .sit,.dapp .ssub,.dapp .dsez,.dapp .tbl th,.dapp .dbasso button,.dapp .dpasso .ey,.dapp .kl,.dapp .sgr{font-family:'Inter',system-ui,sans-serif}
+.dapp .dsez{font-family:'Space Grotesk','Inter',system-ui,sans-serif;font-size:18px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:var(--ink);margin:18px 0 0}
+.dapp .card,.dapp .ocosa{border-radius:18px;box-shadow:none}
+.dapp .btn{border-radius:12px;font-weight:600}
+.dapp .btn.sec{border:1px solid #D5DCE3}
+.dapp .btn.sec:hover{background:var(--acc-ll);border-color:#AEB9C4;color:var(--ink)}
+.dapp .lnk{color:var(--lnk)}
+.dapp input:focus,.dapp textarea:focus,.dapp select:focus{border-color:#1F5FA8;box-shadow:0 0 0 3px rgba(31,95,168,.18)}
+.dapp .slogo{background:#15212B;box-shadow:none}
+.dapp .sit:focus-visible,.dapp .seg button:focus-visible,.dapp .ssub:focus-visible,.dapp .btn:focus-visible,.dapp .orow:focus-visible{outline:3px solid #8DB4E2;outline-offset:1px}
+.dapp .ptab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.dapp .ssub.on{background:var(--acc-l);color:var(--ink)}
+.dapp .tbar{background:rgba(244,246,248,.92)}
+.dapp .dpasso{background:#15212B}
+.dapp .ocosa{cursor:pointer}
+.dapp .ocosa:hover{border-color:#C9D3DC}
+.dapp .olista{border-radius:18px}
+@media (max-width:980px){
+  .dapp .dbasso button{font:600 11px 'Inter',system-ui,sans-serif;color:#5B6976;gap:4px}
+  .dapp .dbasso svg{box-sizing:content-box;padding:5px 16px;border-radius:15px}
+  .dapp .dbasso button.on{color:var(--ink)}
+  .dapp .dbasso button.on svg{background:#15212B;stroke:#fff}
+}
+
+/* «Oggi»: riquadro del quiz (scuro, cliccabile) */
+.dapp .oquiz{display:block;width:100%;text-align:left;border:0;cursor:pointer;background:#15212B;color:#fff;border-radius:20px;padding:18px 20px 16px;font:inherit}
+.dapp .oquiz:hover{background:#1B2A36}
+.dapp .oquiz .oq-ey{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9FB0BF}
+.dapp .oquiz .oq-ey em{font-style:normal;color:#F2B544;letter-spacing:0;text-transform:none}
+.dapp .oquiz .oq-n{display:flex;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dapp .oquiz .oq-n b{font:700 40px/1 'Space Grotesk','Inter',sans-serif}
+.dapp .oquiz .oq-n span{font-size:15px;color:#C9D3DB}
+.dapp .oq-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:14px;gap:2px;background:#3A4B5A}
+.dapp .oq-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:#C9D3DB}
+.dapp .oq-leg i,.dapp .ost-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.dapp .oq-vai{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #2C3B48;font-size:14px;font-weight:600}
+
+/* elenco degli studenti con le barre di scritto e quiz (Oggi e pagina del quiz) */
+.dapp .ost{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.dapp .orow{display:block;width:100%;text-align:left;border:0;border-top:1px solid #EEF1F4;background:#fff;padding:13px 16px;cursor:pointer;font:inherit;color:inherit}
+.dapp .orow:first-child{border-top:0}
+.dapp .orow:hover{background:#F7F9FB}
+.dapp .orow-t{display:flex;align-items:center;gap:12px}
+.dapp .orow-av{width:36px;height:36px;border-radius:50%;background:#EEF2F5;color:#2B3A47;font:700 13px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.dapp .orow-n{flex:1;min-width:0;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dapp .orow-v{font:700 17px 'Space Grotesk','Inter',sans-serif;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.dapp .qchip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.dapp .qc-sup{color:#2E7D32;background:#E3F1E4}.dapp .qc-cor{color:#9A4A00;background:#FCEBD9}.dapp .qc-fer{color:#B0304A;background:#F8E1E6}
+.dapp .qc-mai{color:#2B3A47;background:#EEF2F5}.dapp .qc-sca{color:#B0304A;background:#F8E1E6}.dapp .qc-chi{color:#5B6976;background:#EEF2F5}
+.dapp .orow-b{display:grid;grid-template-columns:50px minmax(0,1fr) 66px;align-items:center;gap:5px 8px;margin:10px 0 0 48px;font-size:11.5px;color:#5B6976}
+.dapp .orow-b .n{text-align:right;font-variant-numeric:tabular-nums;color:#2B3A47;font-weight:600}
+.dapp .obr{display:block;height:6px;border-radius:3px;background:#EEF1F4;overflow:hidden}
+.dapp .obr>span{display:block;height:6px;border-radius:3px}
+.dapp .orow-i{margin:6px 0 0 48px;font-size:12.5px;color:#5B6976}
+.dapp .ost-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.dapp .ofil{display:flex;gap:6px;flex-wrap:wrap}
+.dapp .ofil button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #D5DCE3;background:#fff;color:#2B3A47;font:600 13px 'Inter',sans-serif;cursor:pointer}
+.dapp .ofil button.on{background:#15212B;border-color:#15212B;color:#fff}
+.sk-bar{display:block;height:8px;border-radius:4px;background:#EEF1F4;margin-top:6px;overflow:hidden}
+.sk-bar>span{display:block;height:8px;border-radius:4px}
+@media (max-width:520px){.dapp .orow-b{margin-left:0}.dapp .orow-i{margin-left:0}}
+.sk-r b .sk-bar{width:150px;margin-left:auto}
+/* finestre aperte dall'area docenti (scheda studente, conferme): stesso carattere dell'area docenti */
+body:has(.dapp) [role=dialog]{font-family:'Inter',system-ui,sans-serif}
+body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif}

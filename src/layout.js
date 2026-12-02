@@ -235,7 +235,7 @@ function bloccoOggi() {
   if (rig) cose.push([rig, rig === 1 ? 'Risposta rimandata da correggere' : 'Risposte rimandate da correggere', 'gli alunni le possono correggere fino alla chiusura dell\'app', 'Vedi', "S.filtro.stato='correggere';vai('revisione')", 'w']);
   if (senzaQuiz.length) cose.push(['!', 'Date del quiz da fissare', 'classe ' + senzaQuiz.join(' e ') + ': apertura e scadenza', 'Imposta', "vai('impostazioni')", 'q']);
   var lista = cose.length ? cose.map(function (k) {
-    return '<div class="ocosa"><span class="on-' + k[5] + '">' + k[0] + '</span><div><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small></div><button class="btn" onclick="' + k[4] + '">' + k[3] + '</button></div>';
+    return '<div class="ocosa" onclick="' + k[4] + '"><span class="on-' + k[5] + '">' + k[0] + '</span><div><b>' + esc(k[1]) + '</b><small>' + esc(k[2]) + '</small></div><button class="btn">' + k[3] + '</button></div>';
   }).join('') : '<div class="ocosa vuota"><span class="on-o">✓</span><div><b>Niente da fare adesso</b><small>nessuna risposta in attesa e nessuno da sollecitare</small></div></div>';
   return { fasi: '<h2 class="dsez">Il percorso delle classi</h2><section class="ogrid">' + fasi + '</section>', dafare: '<section id="dafare" aria-label="Da fare"><div class="olista">' + lista + '</div></section>',
     passo: prossimoPasso({ riv: riv, sol: sol, rig: rig, senzaQuiz: senzaQuiz }) };
@@ -281,13 +281,14 @@ var PAGINA = {
       ['Approvate', app + '<small> / ' + ts.length + '</small>', Math.round(app / n * 100) + '% definitive', app / n, 'var(--ok)'],
       sol ? ['Da sollecitare', sol.length, escl ? escl + (escl === 1 ? ' escluso' : ' esclusi') : 'nessun escluso', null, 'var(--err)', 'sollecito'] : ['Alunni', al.length, escl ? escl + ' esclusi' : 'nessun escluso', null, 'var(--ink)']
     ];
-    var h = og.passo + og.fasi + '<h2 class="dsez">A colpo d\'occhio</h2><section class="kpis">' + kpi.map(function (k) {
+    var h = og.passo + riquadroQuizOggi() + og.fasi + '<h2 class="dsez">A colpo d\'occhio</h2><section class="kpis">' + kpi.map(function (k) {
       var tag = k[5] ? 'button' : 'div';
       return '<' + tag + ' class="card kcard"' + (k[5] ? ' onclick="vai(\'' + k[5] + '\')"' : '') + '><div class="kl">' + k[0] + '</div><div class="kv">' + k[1] + '</div><div class="muted ks">' + k[2] + '</div>' +
         (k[3] != null ? '<div class="bar" style="margin-top:8px"><span style="width:' + Math.round(k[3] * 100) + '%;background:' + k[4] + '"></span></div>' : '') + '</' + tag + '>';
     }).join('') + '</section>';
     if (og.dafare) h += '<h2 class="dsez">Da fare</h2><div class="dgrid2' + (S.d.pubblicazione && LOC() ? '' : ' uno') + '">' + og.dafare + bloccoPubblica() + '</div>';
     else if (bloccoPubblica()) h += '<h2 class="dsez">Pagina pubblica</h2>' + bloccoPubblica(); // anche senza nulla «da fare» il comando per pubblicare resta qui
+    h += elencoStudentiOggi();
     h += bloccoStatCruscotto();
     h += bloccoSalute();
     h += bloccoAnello();
@@ -341,7 +342,7 @@ var PAGINA = {
   situazione: function () { return panoramica() + bloccoSituazione(); },
   gestione: function () { return bloccoGestione(); },
   voti: function () { return bloccoAdmin('voti') + bloccoArgo(); },
-  quiz: function () { return paginaQuiz(); },
+  quiz: function () { return elencoQuizStudenti((S.d.panoramica || []).filter(function (r) { return inClasse(r.id); })) + paginaQuiz(); },
   orale: function () { return paginaOrale(); },
   codici: function () {
     return '<section class="card" id="codici"><h2 style="margin:0 0 6px;font-size:22px">Codici personali degli alunni (riservato)</h2>' +
