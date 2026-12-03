@@ -61,7 +61,7 @@ const ATT = require('../netlify/functions/lib/attivita');
   w.on('pageerror', (e) => err.push('report: ' + e.message)); await w.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const rep = await w.evaluate((ids) => {
     const tutte = [...document.querySelectorAll('section.pg')], i = tutte.findIndex((s) => s.dataset.studio === ids[0]);
-    const prima = tutte.slice(0, i).reverse().find((s) => s.classList.contains('al'));
+    const prima = tutte[i - 1] && tutte[i - 1].classList.contains('al') ? tutte[i - 1] : null; // subito dopo, prima del modulo privacy
     const sB = document.querySelector('section.pg[data-studio="' + ids[1] + '"]');
     const al = [...document.querySelectorAll('section.pg.al')].find((s) => s.querySelector('h1').textContent === ids[2]);
     return { n: document.querySelectorAll('section.pg[data-studio]').length, nAl: document.querySelectorAll('section.pg.al').length, dopo: prima && prima.querySelector('h1').textContent, testo: i >= 0 ? tutte[i].innerText.replace(/\s+/g, ' ') : '', b: sB ? sB.innerText.replace(/\s+/g, ' ') : '', riep: al ? al.innerText.replace(/\s+/g, ' ') : '', piede: tutte[tutte.length - 1].querySelector('footer') ? tutte[tutte.length - 1].querySelector('footer').innerText : '' };

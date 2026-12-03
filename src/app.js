@@ -935,7 +935,7 @@ function reportPdfScrivi(w, IMG) {
       '</tbody></table>';
   }
 
-  /* --- «Studio di allenamento»: dopo la pagina di ogni studente (e il suo modulo privacy), solo se l'allenamento è stato aperto almeno una volta --- */
+  /* --- «Studio di allenamento»: subito dopo la pagina di ogni studente (prima del suo modulo privacy), solo se l'allenamento è stato aperto almeno una volta --- */
   var AL = A.allena || {}, conAllena = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
   var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'], GGB = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
   var dG = function (g) { var p = String(g).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
@@ -1017,9 +1017,9 @@ function reportPdfScrivi(w, IMG) {
       '<p style="margin:2mm 0 0;font-size:8.5pt">Punti persi: <b>' + punti(r.errate) + '</b> (' + r.errate + ' risposte errate × ' + fv(PEN) + ') · si parte da ' + fv(v.votoMax || imp.votoMax) + ', voto minimo ' + fv(imp.votoMin) + '.</p>' +
       '<p class="m" style="margin-top:1mm">Tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + (function () { var dc = []; if (x.minutiPubblica) dc.push(durata(x.minutiPubblica) + ' di ripasso sulla pagina pubblica'); if (x.minutiAllena) dc.push(durata(x.minutiAllena) + ' di allenamento per l\'orale'); return dc.length ? ' (di cui ' + dc.join(' e ') + ')' : ''; })() + ' · primo accesso ' + esc(quando(x.primo)) + ' · ultimo accesso ' + esc(quando(x.ultimo)) + ' · giorni attivi ' + (x.giorni || 0) + '</p></div>' +
       piede() + '</section>' +
-      // modulo di consenso privacy firmato: subito dopo la pagina dello studente, così com'è arrivato
-      (IMG[r.id] ? '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>' : '') +
-      (conAllena ? studioAllenamento(r, x) : '');
+      // «Studio di allenamento» subito dopo la pagina dello studente, poi il modulo di consenso privacy firmato, così com'è arrivato
+      (conAllena ? studioAllenamento(r, x) : '') +
+      (IMG[r.id] ? '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>' : '');
   }).join('');
   /* riepilogo dei consensi privacy */
   var CNS = (A.consensi || {}), nC = { si: 0, no: 0, manca: 0 }; PAN.forEach(function (r) { nC[statoConsenso(CNS[r.id])]++; });
