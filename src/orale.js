@@ -4,7 +4,7 @@ function quizDi(id) { return (S.d.quiz || []).filter(function (q) { return q.id 
 function votiDi(id) { return ((S.d.admin && S.d.admin.voti) || []).filter(function (v) { return v.id === id; })[0] || {}; }
 function dataBreve(iso) { var d = new Date(iso); return d.getDate() + ' ' + MESI[d.getMonth()] + ', ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 // n = domande dell'interrogazione (gli studenti BES ne hanno la metà: ogni punto vale in proporzione)
-function votoOraleDa(punti, escluso, n) { var o = RG().orale, k = n && n !== o.domande ? o.domande / n : 1; return Math.round((o.base + (escluso ? o.passoEsclusi : o.passo) * punti * k) * 1000) / 1000; }
+function votoOraleDa(punti, escluso, n) { var o = RG().orale, k = n && n !== o.domande ? o.domande / n : 1; return votoOraleRegola(o, punti * k, escluso); }
 
 /* stato del quiz di un alunno, come etichetta: da esso dipende l'ammissione all'interrogazione */
 function chipQuiz(q) {
@@ -189,7 +189,7 @@ function schedaOrale() {
     '<div><span class="kl">Termini indovinati</span><b>' + q.indovinati + ' / ' + q.soglia + '</b><small>' + (q.superata ? 'quiz superato il ' + esc(dataBreve(q.superata)) : 'quiz non superato') + '</small></div></div>' +
     (r.escluso ? '<div class="note warn"><b>Alunno escluso dallo scritto:</b> all\'orale può arrivare al massimo a ' + fv(RG().orale.maxEsclusi) + ' (' + fv(RG().orale.base) + ' + ' + frz(RG().orale.passoEsclusi) + ' per punto).</div>' : '')) +
     '</section><div class="or-punti" id="orPunti" aria-live="polite"><div><span class="kl">Risposte segnate</span><b>' + fatti + ' / ' + o.esiti.length + '</b></div><div><span class="kl">Punti</span><b>' + fv(punti) + ' / ' + o.esiti.length + '</b>' + (o.esiti.length !== RG().orale.domande ? '<small>' + (o.bozza.scelti ? o.esiti.length + ' termini scelti da te' : 'studente BES: ' + o.esiti.length + ' termini') + ', ogni punto vale ' + (RG().orale.domande / o.esiti.length === 2 ? 'doppio' : 'come ' + fv(Math.round(RG().orale.domande / o.esiti.length * 100) / 100) + ' punti') + '</small>' : '') + '</div>' +
-    '<div><span class="kl">Voto orale</span><b>' + (tutti ? fv(votoOraleDa(punti, r.escluso, o.esiti.length)) : '—') + '</b></div></div>';
+    '<div><span class="kl">Voto orale</span><b>' + (tutti ? fv(votoOraleDa(punti, r.escluso, o.esiti.length)) : '—') + '</b>' + (tutti && RG().orale.soglia != null && !r.escluso ? (function () { var pk = punti * RG().orale.domande / o.esiti.length, ok = pk >= RG().orale.soglia; return '<small style="color:' + (ok ? 'var(--ok,#2E7D32)' : 'var(--ko,#B0304A)') + ';font-weight:600" id="orEsito">' + (ok ? 'superata' : 'non superata: servono ' + fv(RG().orale.soglia) + ' punti') + '</small>'; })() : '') + '</div></div>';
   o.bozza.termini.forEach(function (t, i) {
     var a = area(t.area) || {}, e = o.esiti[i];
     h += '<section class="card or-voce" data-pos="' + i + '" style="border-left:8px solid ' + esc(a.colore || '#15212B') + '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-size:13px">' + (i + 1) + ' di ' + o.bozza.termini.length + ' · ' + esc(a.it || '') + '</div>' +

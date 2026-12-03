@@ -9,8 +9,8 @@
  * Per ogni sessione si registrano inizio, tempo, risposte, corrette, errori, scadute, termini nuovi e termini persi.
  *
  * Orale: il docente pesca 10 termini (bilanciati sulle aree, mai quelli dell'alunno, di preferenza i meno usciti nella classe)
- * e segna ogni risposta come corretta (1), parziale (½) o sbagliata (0). Voto = 3 + ½ per punto (massimo 8);
- * per gli esclusi 3 + ¼ per punto (massimo 5,5). Il voto finale (media con lo scritto) si calcola in logica.valuta.
+ * e segna ogni risposta come corretta (1), parziale (½) o sbagliata (0). Si supera con 6 punti, che valgono 6; ogni punto in più
+ * vale ½ (massimo 8); sotto 6 il voto è uguale ai punti (regole.votoOrale). Per gli esclusi 3 + ¼ per punto (massimo 5,5). Il voto finale (media con lo scritto) si calcola in logica.valuta.
  *
  * Tutto è salvato nel documento dell'alunno (campi quiz, orale, orale_bozza, orale_storico): entra da solo nei backup e nell'archivio.
  */
@@ -273,7 +273,7 @@ function tabelloneQuiz(stato) {
 
 /* ---------------- interrogazione orale ---------------- */
 // con meno domande (studenti BES: la metà) ogni punto vale in proporzione, così il massimo resta lo stesso
-function votoOrale(punti, escluso, config, n) { const O = REG.di(config).orale, k = n && n !== O.domande ? O.domande / n : 1; return Math.round((O.base + (escluso ? O.passoEsclusi : O.passo) * punti * k) * 1000) / 1000; }
+function votoOrale(punti, escluso, config, n) { const O = REG.di(config).orale, k = n && n !== O.domande ? O.domande / n : 1; return REG.votoOrale(O, punti * k, escluso); }
 function domandeDi(a, config) { const ND = REG.di(config).orale.domande; return a && (a.bes && a.bes.etichetta !== false) ? Math.max(1, Math.round(ND / 2)) : ND; }
 function docenteVoti(stato, codice) { const chi = L.identifica(stato, codice); L.permesso(chi, 'voti'); return chi; }
 function alunno(stato, id) { const a = stato.alunni.find((x) => x.id === id); if (!a) L.errore('Alunno non trovato.'); return a; }

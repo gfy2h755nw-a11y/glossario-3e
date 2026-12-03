@@ -23,10 +23,12 @@ function urlPubblico(da) { return location.origin + '/glossario?att=' + encodeUR
 /* QR dei cartelloni (tuoi e dei colleghi): portano alla home dei glossari */
 function urlCartellone() { return location.origin + '/glossario?da=qr'; }
 /* regole dell'attività aperta (scritto, quiz, interrogazione, voto finale): per la 3E e la 3F quelle di sempre */
-function RG() { var r = (S.d && S.d.regole) || {}; return { quiz: r.quiz || { secondi: 60, opzioni: 4, passo: 5 }, orale: r.orale || { domande: 10, base: 3, passo: 0.5, passoEsclusi: 0.25, max: 8, maxEsclusi: 5.5 }, finale: r.finale || { pesoScritto: 50 }, scritto: r.scritto || {} }; }
+function RG() { var r = (S.d && S.d.regole) || {}; return { quiz: r.quiz || { secondi: 60, opzioni: 4, passo: 5 }, orale: r.orale || { domande: 10, base: 3, passo: 0.5, passoEsclusi: 0.25, soglia: 6, max: 8, maxEsclusi: 5.5 }, finale: r.finale || { pesoScritto: 50 }, scritto: r.scritto || {} }; }
 function frz(x) { return x === 0.5 ? '½' : x === 0.25 ? '¼' : fv(x); }
 function nDef(n) { return n === 4 ? 'quattro definizioni' : n + ' definizioni'; }
-function regolaOrale() { var o = RG().orale; return 'Voto orale = ' + fv(o.base) + ' + ' + frz(o.passo) + ' per punto'; }
+// regola dell'orale in parole (uguale a regole.testoOrale sul server) e voto (uguale a regole.votoOrale)
+function regolaOrale() { var o = RG().orale; return o.soglia != null ? 'Si supera con ' + fv(o.soglia) + ' punti su ' + o.domande + ', che valgono ' + fv(o.soglia) + '; ogni punto in più vale ' + frz(o.passo) + '; sotto ' + fv(o.soglia) + ' punti il voto è uguale ai punti (minimo ' + fv(o.base) + ')' : 'Voto orale = ' + fv(o.base) + ' + ' + frz(o.passo) + ' per punto'; }
+function votoOraleRegola(o, pk, escluso) { var v = escluso ? o.base + o.passoEsclusi * pk : o.soglia != null ? (pk >= o.soglia ? o.soglia + o.passo * (pk - o.soglia) : Math.max(o.base, pk)) : o.base + o.passo * pk; return Math.round(v * 1000) / 1000; }
 function mediaTxt() { var p = RG().finale.pesoScritto; return p === 50 ? 'media tra scritto e orale' : 'media pesata tra scritto (' + p + ' %) e orale (' + (100 - p) + ' %)'; }
 function errMsg(e) { return e && e.message ? e.message : String(e); }
 var STATO_TXT = { '': 'Da scegliere', inviata: 'Inviata', correggere: 'Da rivedere', approvata: 'Approvata' };
