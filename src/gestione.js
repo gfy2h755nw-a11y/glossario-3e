@@ -1031,7 +1031,7 @@ function schedaStudente(id) {
         (q.dispositivi > 1 || q.subentri || q.abbandoni ? riga('Segnali', (q.dispositivi || 0) + ' dispositivi', (q.subentri || 0) + ' cambi a quiz aperto' + (q.abbandoni ? ' · ' + q.abbandoni + ' domande abbandonate' : '')) : '') + '</section>' +
       '<section><h4 class="sk-h f3">3 · Orale</h4>' +
         (o ? riga('Voto orale', fv(o.voto) + (o.manuale ? ' (tuo)' : ''), fv(o.punti) + ' punti su ' + ((o.termini && o.termini.length) || RG().orale.domande) + ' · ' + esc(dataBreve(o.data))) :
-          riga('Interrogazione', q.superata ? (q.piano ? esc(giornoIt(q.piano.data)) + (q.piano.ora ? ', ' + q.piano.ora + 'ª ora' : '') : 'da programmare') : 'non ancora ammesso', '')) + '</section>' +
+          riga('Interrogazione', q.superata ? (q.piano ? esc(giornoIt(q.piano.data)) + (q.piano.ora ? ', ' + q.piano.ora + 'ª ora' : '') : 'da programmare') : 'non ancora ammesso', '')) + rigaAllenaScheda(id) + '</section>' +
       '<section><h4 class="sk-h f4">4 · Voto finale</h4>' + riga('Finale', v.finale != null ? '<span style="font-size:22px">' + fv(v.finale) + '</span>' : '—', v.finale == null ? (q.stato === 'scaduto' ? 'senza voto: quiz non completato' : 'manca l\'orale') : '') +
         riga('Giudizio', '', esc(giudizioDi(id))) + '</section>' +
     '</div>' +
@@ -1174,4 +1174,12 @@ function stampaStrisciaConsenso() {
     '<p>Firma lo studente se è maggiorenne, un genitore se è minorenne. Bastano due minuti.</p>' +
     '<div class="f">' + esc(((S.d.config || {}).concessione || {}).docente || 'Prof. Danilo Cerrato') + ', referente dell\'attività · ' + (CLASSI().length > 1 ? 'classi ' : 'classe ') + esc(cl) + (as ? ' · a.s. ' + esc(as) : '') + '</div></section></body></html>';
   w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* niente */ } }, 500);
+}
+
+/* allenamento per l'orale nella scheda studente: tempo, probabilità stimata, ultima simulazione */
+function rigaAllenaScheda(id) {
+  var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
+  var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
+  var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora allenato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
+  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · ' : '') + esc(dc) + '</small></div>';
 }

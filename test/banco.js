@@ -4,7 +4,7 @@ process.env.SETUP_KEY = 'chiave-prova'; process.env.URL = 'http://localhost:8899
 const http = require('http'), fs = require('fs'), path = require('path');
 const api = require('../netlify/functions/api.js');
 const PUB = path.join(__dirname, '..', 'public');
-const RED = { '/glossario': '/glossario.html', '/consenso': '/consenso.html', '/quiz': '/quiz.html', '/scopri': '/scopri.html', '/': '/index.html' };
+const RED = { '/glossario': '/glossario.html', '/consenso': '/consenso.html', '/quiz': '/quiz.html', '/allena': '/allena.html', '/scopri': '/scopri.html', '/': '/index.html' };
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 http.createServer(async (q, r) => {
   const u = new URL(q.url, 'http://x'); let p = u.pathname;

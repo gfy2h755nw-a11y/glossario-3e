@@ -345,6 +345,7 @@ function pacchetto(stato, chi) {
       tetto: v.tetto, tettoValore: v.tettoValore, calcolato: v.calcolato, orale: v.orale ? { voto: v.orale.voto, punti: v.orale.punti, data: v.orale.data } : null, finale: v.finale,
       quiz: (function () { const o = require('./orale'), aa = chi._a || stato.alunni.find((a) => a.id === chi.id), r = o.riepilogoQuiz(aa.quiz, o.cfgQuiz(stato.config, classeDi(aa), null, aa)); return { stato: r.stato, indovinati: r.indovinati, soglia: r.soglia, scadenza: r.scadenza, superata: r.superata, piano: r.superata && !aa.orale ? aa.orale_piano || null : null }; })(),
       errIt: v.it.errate, errEn: v.en.errate, invIt: v.it.inviate, invEn: v.en.inviate, errate: v.errate, corrette: v.corrette, inviate: v.inviate, ratio: ratio(imp) };
+    if (stato.config.allenamento && stato.config.allenamento.aperto) out.allenamento = { aperto: true };
   }
   if (chi.ruolo === 'docente') {
     const val = stato.alunni.map((a) => valuta(stato, a, now));
@@ -371,6 +372,9 @@ function pacchetto(stato, chi) {
         // giudizio breve per alunno: quello generato dai dati e, se c'è, quello scritto dal docente
         giudizi: Object.fromEntries(val.map((v) => { const a = stato.alunni.find((x) => x.id === v.id), q = out.quiz.find((x) => x.id === v.id); return [v.id, { auto: require('./giudizi').auto(v, q), mio: (a && a.giudizio) || '' }]; })),
         attivita: stato.attivita && (chi.admin || P.documenti) ? Object.fromEntries(stato.alunni.map((a) => [a.id, Object.assign(ATT.riepilogo(stato.attivita[a.id], now, a.quiz), studioDi(stato, a, now))])) : null,
+        // allenamento per l'interrogazione (/allena): apertura e riepilogo per studente (solo chi ha aperto la pagina almeno una volta)
+        allenamento: { aperto: !!(stato.config.allenamento && stato.config.allenamento.aperto), dal: (stato.config.allenamento || {}).dal || null },
+        allena: (chi.admin || P.documenti) ? (function () { const AL = require('./allenamento'), o = {}; stato.alunni.forEach((a) => { const r = a.allena ? AL.riepilogo(a.allena, now, stato.config) : null; if (r) o[a.id] = r; }); return o; })() : null,
         // consensi privacy: ultimo modulo firmato da ogni studente (o dai genitori) dalla pagina /consenso; l'immagine A4 si chiede a parte
         consensi: Object.fromEntries(stato.alunni.map((a) => [a.id, a.consenso ? Object.assign({}, a.consenso, { storico: (a.consensi_storico || []).length }) : null])),
         dropbox: chi.admin ? stato.dropbox || null : null,

@@ -342,7 +342,15 @@ function schermataAmmesso(h, qv) {
       par('Hai superato il quiz: ora ti aspetta l\'interrogazione, la verifica finale.') +
       par('Il docente a breve fisserà la data dell\'interrogazione: la troverai qui, appena entri nell\'app.') + '</section>';
   }
-  $('app').innerHTML = h + card + rigaConcessione() + '</main>';
+  $('app').innerHTML = h + card + (v.orale ? '' : cardAllena()) + rigaConcessione() + '</main>';
+}
+// allenamento per l'interrogazione (/allena): la scheda compare solo quando il docente lo apre
+function cardAllena() {
+  if (!S.d || !S.d.allenamento || !S.d.allenamento.aperto) return '';
+  var link = location.origin + '/allena?c=' + encodeURIComponent(S.codice || '');
+  return '<section class="card stack" id="cardAllena" style="border-top:8px solid #0E7C66;gap:10px"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:#0E7C66">Allenamento per l\'interrogazione</div>' +
+    '<p style="margin:0;font-size:17px;line-height:1.5">Allenati sui termini che ti possono uscire all\'interrogazione: abbinamenti, scrivi il termine, parole chiave, carte e simulazioni. L\'app ti dice quanto sei pronto.</p>' +
+    '<a class="btn" id="vaiAllena" href="' + esc(link) + '" style="justify-content:center;min-height:52px;font-size:18px;text-decoration:none;background:#0E7C66;border-color:#0E7C66">Allenati ora →</a></section>';
 }
 function vistaAlunno() {
   var u = S.d.utente, a = area(u.gruppo);
@@ -355,6 +363,7 @@ function vistaAlunno() {
   // quiz superato: da qui lo studente vede solo la sua tappa (complimenti → data dell'interrogazione → esito), mai più i dati precedenti
   var qv = S.d.voto && S.d.voto.quiz;
   if (qv && qv.stato === 'superato') return schermataAmmesso(h, qv);
+  h += cardAllena();
   h += '<section class="card" style="border-top:8px solid ' + a.colore + '"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">' + (a.tutte ? 'Classe ' + esc(u.classe) : 'Area ' + a.n) + '</div>' +
     '<h1 style="margin:2px 0 0;font-size:30px;line-height:1.1">' + esc(a.it) + '</h1>' + (EN() ? '<div class="term-en" style="color:' + a.colore + '">' + esc(a.en) + '</div>' : '') +
     '<p style="margin:12px 0 0">Ciao <b>' + esc(u.nome) + '</b>. Per ognuno dei tuoi <b>' + miei.length + ' termini</b> scegli la definizione giusta tra 8 alternative' + (EN() ? '. Prima in italiano: quando il prof. Cerrato la approva, si sblocca la scelta in inglese, rivista dalla prof.ssa Aliboni.' : ': il prof. Cerrato le controlla e le approva.') + '</p>' +
@@ -822,8 +831,8 @@ function reportPdfScrivi(w, IMG) {
     return '<header><div class="lg0">' + logo(17) + '<div><b>IIS «E. Barsanti» · sede Salvetti</b><span>Massa' + (Poster.materia() ? ' · ' + esc(Poster.materia()) : '') + ' · a.s. ' + esc((S.d.config.edizione || {}).as || '2026/27') + '</span></div></div>' +
       '<div class="dx"><b>' + esc(Poster.titolo()) + '</b><span>' + esc(sotto) + '</span></div></header>';
   }
-  var npag = 0, totPag = 2 + PAN.length;
-  function piede() { npag++; return '<footer><span>Report del glossario · ' + esc(titoloCl) + ' · generato il ' + esc(oggi) + ' · ' + esc(Poster.conc() ? Poster.conc().docente + ' · Per gentile concessione del Prof. Danilo Cerrato' : 'Prof. Danilo Cerrato') + '</span><span>' + npag + ' / ' + totPag + '</span></footer>'; }
+  var npag = 0; // il totale delle pagine si scrive alla fine (__TOTPAG__)
+  function piede() { npag++; return '<footer><span>Report del glossario · ' + esc(titoloCl) + ' · generato il ' + esc(oggi) + ' · ' + esc(Poster.conc() ? Poster.conc().docente + ' · Per gentile concessione del Prof. Danilo Cerrato' : 'Prof. Danilo Cerrato') + '</span><span>' + npag + ' / __TOTPAG__</span></footer>'; }
 
   var pag1 = '<section class="pg">' + testata(titoloCl) +
     '<h1>Report del lavoro · ' + esc(titoloCl) + '</h1><p class="sub">' + (imp.partenza ? 'Partenza ' + esc(oraIt(imp.partenza)) + ' · ' : '') + 'Scadenza ' + esc(oraIt(imp.scadenzaIt)) + ' · situazione al ' + esc(oggi) + '</p>' +
@@ -911,6 +920,7 @@ function reportPdfScrivi(w, IMG) {
     return '<table class="tab riep"><thead><tr><th style="width:19%">Riepilogo</th><th class="c" style="width:13%">Valore</th><th style="width:34%">Dettaglio</th><th>Date</th></tr></thead><tbody>' +
       riga('Tempo in app', x.ultimo ? durata(x.minuti) : '—', 'tutte le sessioni con il suo codice (app, quiz, ripasso) · ' + (x.accessi || 0) + ' accessi · ' + (x.giorni || 0) + ' giorni attivi' + (x.ultimo && x.minutiAlGiorno != null ? '<br><b>' + durata(x.minutiAlGiorno) + ' al giorno</b> su ' + x.giorniAttivita + (x.giorniAttivita === 1 ? ' giorno' : ' giorni') + ' (dall\'inizio dello scritto ' + (o ? 'all\'interrogazione' : 'a oggi') + ')' : ''), x.ultimo ? 'primo accesso ' + ggmm(x.primo) + '<br>ultimo accesso ' + ggmm(x.ultimo) : '<span class="m">nessun accesso</span>') +
       (x.minutiPubblica ? riga('Ripasso sulla pagina pubblica', durata(x.minutiPubblica), (x.sessioniPubblica || 0) + (x.sessioniPubblica === 1 ? ' sessione' : ' sessioni') + ' · già compreso nel tempo in app' + (x.ripassoPrep != null ? '<br><b>per l\'interrogazione: ' + durata(x.ripassoPrep) + '</b> (' + durata(x.ripassoPrepAlGiorno) + ' al giorno su ' + x.giorniPrep + (x.giorniPrep === 1 ? ' giorno' : ' giorni') + ', dalla programmazione ' + (o ? 'all\'interrogazione' : 'a oggi') + ')' : ''), x.ultimoPubblica ? 'ultimo ripasso ' + ggmm(x.ultimoPubblica) : '') : '') +
+      (x.minutiAllena ? riga('Allenamento per l\'orale', durata(x.minutiAllena), (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + ' · già compreso nel tempo in app' + ((S.d.admin.allena || {})[r.id] ? '<br><b>probabilità stimata di superare l\'orale: ' + S.d.admin.allena[r.id].stima.prob + '%</b>' : ''), x.ultimoAllena ? 'ultimo allenamento ' + ggmm(x.ultimoAllena) : '—') : '') +
       riga('Tempo sul quiz', q.sessioni ? tq(q.ms) : '—', q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + ' · ' + q.corrette + ' corrette e ' + (q.errori || 0) + ' errori su ' + q.risposte + ' risposte · ' + (q.persi || 0) + ' termini persi · ' + q.indovinati + ' / ' + q.soglia + ' indovinati' + (q.massimo > q.indovinati ? ' (massimo ' + q.massimo + ')' : ''),
         (q.sessioni ? 'prima sessione ' + ggmm(q.prima) + '<br>ultima sessione ' + ggmm(q.ultima) : '<span class="m">nessuna sessione</span>') + (q.scadenza ? '<br>scadenza ' + ggmm(q.scadenza) + (q.proroga ? ' (proroga individuale)' : '') : '')) +
       riga('Tempo fino al termine', q.sessioni ? tq(q.msFine) : '—', q.stato === 'superato' ? 'tempo passato sul quiz fino al superamento (il ripasso successivo non conta)' : q.stato === 'scaduto' ? 'tutto il tempo passato sul quiz fino alla scadenza' : q.sessioni ? 'quiz ancora in corso: tempo finora' : '<span class="m">nessuna sessione</span>',
@@ -923,6 +933,61 @@ function reportPdfScrivi(w, IMG) {
       riga('Voto orale', o ? fv(o.voto) : '—', o ? fv(o.punti) + ' punti su ' + RG().orale.domande + (o.escluso ? ' · massimo ' + fv(RG().orale.maxEsclusi) : '') + (o.docente ? ' · ' + esc(o.docente) : '') : '<span class="m">non ancora interrogato</span>', o ? 'interrogazione del ' + ggmm(o.data) : '—') +
       riga('Voto finale', v.finale != null ? fv(v.finale) : '—', v.finale == null ? (q.stato === 'scaduto' ? '<span class="no">senza voto: quiz non completato</span>' : '<span class="m">manca l\'orale</span>') : v.escluso ? 'solo orale (escluso dallo scritto)' : (RG().finale.pesoScritto === 50 ? 'media tra scritto ' + fv(v.voto) + ' e orale ' + fv(o.voto) + ' = ' + fv((v.voto + o.voto) / 2) : mediaTxt() + ': ' + fv(Math.round((v.voto * RG().finale.pesoScritto + o.voto * (100 - RG().finale.pesoScritto)) / 100 * 1000) / 1000)), v.finale != null ? 'definito il ' + ggmm(o.data) : '—') +
       '</tbody></table>';
+  }
+
+  /* --- «Studio di allenamento»: dopo la pagina di ogni studente (e il suo modulo privacy), solo se l'allenamento è stato aperto almeno una volta --- */
+  var AL = A.allena || {}, conAllena = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
+  var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'], GGB = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+  var dG = function (g) { var p = String(g).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  var elencoGiorni = function (gs) {
+    var ds = gs.map(dG), out = [], i = 0;
+    while (i < ds.length) { var m = ds[i].getMonth(), y = ds[i].getFullYear(), nn = []; while (i < ds.length && ds[i].getMonth() === m && ds[i].getFullYear() === y) { nn.push(ds[i].getDate()); i++; } out.push((nn.length > 1 ? nn.slice(0, -1).join(', ') + ' e ' + nn[nn.length - 1] : nn[0]) + ' ' + MESI[m]); }
+    return out.length > 1 ? out.slice(0, -1).join(', ') + ' e ' + out[out.length - 1] : out[0];
+  };
+  var vg = function (n) { return String(Math.round(n * 10) / 10).replace('.', ','); };
+  function studioAllenamento(r, x) {
+    var c = r.classe || '3E', z = AL[r.id], gs = (x.giorniAllena || []).filter(function (g) { return g.min > 0; });
+    var h = '<section class="pg" data-studio="' + esc(r.id) + '"><div class="in">' + testata(titoloCl) +
+      '<div class="ah"><div><h1>Studio di allenamento · ' + esc(r.nome) + '</h1><p class="sub"><i class="dot" style="background:' + colCl(c) + '"></i>Classe ' + esc(c) + ' · allenamento per l\'interrogazione orale' + (gs.length ? ' · dati dal ' + dG(gs[0].g).getDate() + ' ' + MESI[dG(gs[0].g).getMonth()] + ' al ' + dG(gs[gs.length - 1].g).getDate() + ' ' + MESI[dG(gs[gs.length - 1].g).getMonth()] + ' ' + dG(gs[gs.length - 1].g).getFullYear() : '') + '</p></div>';
+    if (!z && !x.minutiAllena) {
+      return h + '</div><div class="box" style="font-size:10pt;line-height:1.5;margin-top:4mm"><b>Non ha usato l\'allenamento.</b> Nessun accesso alla pagina di allenamento per l\'interrogazione' + (A.allenamento.dal ? ' (aperta dal ' + esc(quando(A.allenamento.dal)) + ')' : '') + '.</div></div>' + piede() + '</section>';
+    }
+    z = z || { stima: { prob: 0, media: 0, pronti: 0, sicuri: 0, fragili: 0, allenati: 0, pool: 0, obiettivo: 0 }, modi: {}, prove: 0, giuste: 0, sim: [], storia: {}, difficili: [], perArea: {} };
+    var st = z.stima, ok = st.prob >= 60, ult = z.sim.length ? z.sim[z.sim.length - 1] : null, nG = gs.length;
+    var arco = gs.length ? Math.round((dG(gs[gs.length - 1].g) - dG(gs[0].g)) / 86400000) + 1 : 0;
+    h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale</em></div></div>' +
+      '<div class="box" style="font-size:9.5pt;line-height:1.45"><b>' + (nG ? 'Si è collegato ' + (nG === 1 ? 'il giorno ' : 'nei giorni ') + elencoGiorni(gs.map(function (g) { return g.g; })) + ' per un totale di ' + durataLunga(x.minutiAllena || 0) : 'Tempo di allenamento non ancora registrato') + '</b>' +
+      (nG ? ' (' + nG + (nG === 1 ? ' giorno' : ' giorni') + (arco > nG ? ' su ' + arco : '') + ', ' + (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ', in media ' + durata(Math.round((x.minutiAllena || 0) / nG)) + ' al giorno di allenamento)' : '') + '.' +
+      (x.ultimoAllena ? ' Ultimo allenamento: ' + esc(quando(x.ultimoAllena)) + '.' : '') + '</div>' +
+      '<div class="kpi k6">' + [[durata(x.minutiAllena || 0), 'tempo di allenamento'], [nG, 'giorni di allenamento'], [z.prove, 'prove controllate dall\'app'], [z.prove ? perc(z.giuste, z.prove) + '%' : '—', 'risposte giuste'], [st.pronti + ' / ' + st.pool, 'termini pronti (obiettivo ' + st.obiettivo + ')'], [ult ? vg(ult.punti) + ' / ' + ult.n : '—', 'ultima simulazione']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+    // minuti per giorno (dal primo all'ultimo giorno, al massimo gli ultimi 14) e probabilità giorno per giorno
+    var giorni = []; if (gs.length) { var d0 = dG(gs[0].g), d1 = dG(gs[gs.length - 1].g); if ((d1 - d0) / 86400000 > 13) d0 = new Date(d1.getTime() - 13 * 86400000); for (var d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) giorni.push(new Date(d)); }
+    var minDi = {}; gs.forEach(function (g) { minDi[g.g] = g.min; });
+    var chiaveG = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var mx = Math.max.apply(null, [1].concat(gs.map(function (g) { return g.min; })));
+    var bar1 = giorni.map(function (d) { var m = minDi[chiaveG(d)] || 0; return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1mm"><div style="height:22mm;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:' + (m ? Math.max(4, Math.round(m / mx * 100)) : 2) + '%;background:' + (m ? '#1F5FA8' : '#D3DCE3') + ';border-radius:1mm 1mm 0 0"></div></div><b style="font-size:8pt">' + (m ? m + '′' : '—') + '</b><span class="m" style="font-size:7pt">' + GGB[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '</span></div>'; }).join('');
+    var sg = Object.keys(z.storia || {}).sort().slice(-10);
+    var bar2 = sg.map(function (g) { var p = z.storia[g].prob || 0, d = dG(g); return '<div style="flex:1;text-align:center"><div style="height:16mm;display:flex;align-items:flex-end"><div style="width:100%;height:' + Math.max(2, p) + '%;background:' + (p >= 60 ? '#2E7D32' : '#F2B544') + ';border-radius:1mm 1mm 0 0"></div></div><b style="font-size:8pt">' + p + '%</b><span class="m" style="display:block;font-size:7pt">' + d.getDate() + '/' + (d.getMonth() + 1) + '</span></div>'; }).join('');
+    h += '<div class="g2"><div class="gr"><h3>Minuti di allenamento per giorno</h3>' + (bar1 ? '<div style="display:flex;gap:2mm">' + bar1 + '</div>' : '<p class="m" style="margin:0">—</p>') + '</div>' +
+      '<div class="gr"><h3>Probabilità stimata di superare l\'orale</h3>' + (bar2 ? '<div style="display:flex;gap:2mm">' + bar2 + '</div>' : '<p class="m" style="margin:0">—</p>') +
+      '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">Calcolata solo sulle prove controllate dall\'app; su ' + RG().orale.domande + ' termini a caso oggi ne saprebbe in media ' + vg(st.media) + '. Si supera con ' + (RG().orale.soglia != null ? RG().orale.soglia : 6) + '.</p></div></div>';
+    var M = z.modi || {}, mm = function (k) { return M[k] || {}; };
+    var righeM = [['Abbinamenti', mm('abbina'), function (o) { return o.prove ? o.giuste + ' al primo colpo (' + perc(o.giuste, o.prove) + '%)' : '—'; }, function (o) { return (o.prove || 0) + ' coppie'; }, '½ peso'],
+      ['Scrivi il termine', mm('scrivi'), function (o) { return o.prove ? o.giuste + ' giuste · ' + (o.parziali || 0) + ' incomplete · ' + (o.prove - o.giuste - (o.parziali || 0)) + ' sbagliate' + (o.aiuti ? ' · ' + o.aiuti + (o.aiuti === 1 ? ' aiutino' : ' aiutini') : '') : '—'; }, function (o) { return (o.prove || 0) + ' risposte'; }, 'conta'],
+      ['Parole chiave', mm('chiave'), function (o) { return o.prove ? o.giuste + ' ricostruiti (' + perc(o.giuste, o.prove) + '%)' : '—'; }, function (o) { return (o.prove || 0) + ' termini'; }, 'conta'],
+      ['Carte', mm('carte'), function (o) { return o.prove ? 'sapevo ' + (o.sapevo || 0) + ' · quasi ' + (o.quasi || 0) + ' · non sapevo ' + (o.nonSapevo || 0) : '—'; }, function (o) { return (o.prove || 0) + ' carte'; }, 'non conta (autovalutazione)'],
+      ['Simulazione', mm('simula'), function () { return z.sim.length ? 'vedi sotto' : '—'; }, function () { return z.sim.length + (z.sim.length === 1 ? ' simulazione' : ' simulazioni'); }, 'conta']];
+    h += '<table class="tab" style="margin-bottom:4mm"><thead><tr><th style="width:20%">Modalità</th><th class="c" style="width:9%">Sessioni</th><th class="c" style="width:13%">Prove</th><th>Risultati</th><th style="width:20%">Per la stima</th></tr></thead><tbody>' +
+      righeM.map(function (q) { return '<tr><td><b>' + q[0] + '</b></td><td class="c">' + (q[1].sessioni || 0) + '</td><td class="c">' + q[3](q[1]) + '</td><td>' + q[2](q[1]) + '</td><td class="m">' + q[4] + '</td></tr>'; }).join('') + '</tbody></table>';
+    var sims = z.sim.slice(-8);
+    h += '<div class="g2"><div class="gr"><h3>Simulazioni d\'interrogazione</h3>' + (sims.length ? '<table class="mini" style="margin:0"><thead><tr><th>Data</th><th class="c">Punti</th><th class="c">Esito</th></tr></thead><tbody>' +
+      sims.map(function (q) { var sup = q.punti >= (RG().orale.soglia != null ? RG().orale.soglia : 6) * q.n / 10; return '<tr><td>' + esc(quando(q.at)) + '</td><td class="c"><b>' + vg(q.punti) + '/' + q.n + '</b></td><td class="c">' + (sup ? '<span class="ok">superata</span>' : '<span class="no">non superata</span>') + '</td></tr>'; }).join('') + '</tbody></table>' + (z.sim.length > sims.length ? '<p class="m" style="margin:1mm 0 0;font-size:7.5pt">Ultime ' + sims.length + ' di ' + z.sim.length + '.</p>' : '') : '<p class="m" style="margin:0">Nessuna simulazione.</p>') +
+      '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">10 termini a caso, esclusi quelli del suo scritto; risposte controllate dall\'app (mezzo punto per una risposta incompleta).</p></div>' +
+      '<div class="gr"><h3>Termini pronti per area</h3><table class="mini" style="margin:0"><tbody>' + S.d.aree.filter(function (a) { return (z.perArea || {})[a.n]; }).map(function (a) { var q = z.perArea[a.n], w = q.tot ? Math.round(q.pronti / q.tot * 100) : 0; return '<tr><td><i class="dot" style="background:' + esc(a.colore) + '"></i>' + esc(a.it) + '</td><td class="c"><b>' + q.pronti + '</b> / ' + q.tot + '</td><td class="vb" style="width:38%"><div class="bv"><i style="width:' + w + '%;background:' + esc(a.colore) + '"></i></div></td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">Termini allenati: ' + st.allenati + ' su ' + st.pool + ' · sicuri: ' + st.sicuri + ' · fragili: ' + st.fragili + ' · mai allenati: ' + Math.max(0, st.pool - st.allenati) + '.</p></div></div>' +
+      '<div class="gr"><h3>Termini più difficili</h3><p style="margin:0;line-height:1.6">' + (z.difficili.length ? z.difficili.map(function (d, i) { return esc(d.t) + (i ? ' (' + d.n + ')' : ' (' + d.n + (d.n === 1 ? ' errore' : ' errori') + ')'); }).join(' · ') : '<span class="m">nessun errore</span>') + '</p></div>' +
+      '<p class="m" style="margin:0;font-size:7.5pt">Un termine è «pronto» quando l\'app stima almeno il 65% di probabilità che lo sappia, in base alle risposte giuste e a quanto tempo è passato dall\'ultimo ripasso. Le carte (autovalutazione) servono solo a scegliere cosa riproporre e non entrano nella stima. Il tempo di allenamento è già compreso nel «tempo totale in app».</p>';
+    return h + '</div>' + piede() + '</section>';
   }
 
   /* --- una pagina per alunno --- */
@@ -950,10 +1015,11 @@ function reportPdfScrivi(w, IMG) {
       (v.manuale != null ? '<div class="box">Voto inserito dal docente; voto calcolato dall\'app: ' + fv(v.calcolato) + '.</div>' : '') +
       '<table class="tab' + (lungo ? ' fitto' : '') + '"><thead><tr><th class="c" style="width:5%">N.</th><th style="width:24%">Termine</th><th class="c" style="width:10%">Tentativi</th><th class="c" style="width:8%">Punti</th><th>Definizione scelta</th><th class="c" style="width:13%">Stato</th></tr></thead><tbody>' + righe + '</tbody></table>' +
       '<p style="margin:2mm 0 0;font-size:8.5pt">Punti persi: <b>' + punti(r.errate) + '</b> (' + r.errate + ' risposte errate × ' + fv(PEN) + ') · si parte da ' + fv(v.votoMax || imp.votoMax) + ', voto minimo ' + fv(imp.votoMin) + '.</p>' +
-      '<p class="m" style="margin-top:1mm">Tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + (x.minutiPubblica ? ' (di cui ' + durata(x.minutiPubblica) + ' di ripasso sulla pagina pubblica)' : '') + ' · primo accesso ' + esc(quando(x.primo)) + ' · ultimo accesso ' + esc(quando(x.ultimo)) + ' · giorni attivi ' + (x.giorni || 0) + '</p></div>' +
+      '<p class="m" style="margin-top:1mm">Tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + (function () { var dc = []; if (x.minutiPubblica) dc.push(durata(x.minutiPubblica) + ' di ripasso sulla pagina pubblica'); if (x.minutiAllena) dc.push(durata(x.minutiAllena) + ' di allenamento per l\'orale'); return dc.length ? ' (di cui ' + dc.join(' e ') + ')' : ''; })() + ' · primo accesso ' + esc(quando(x.primo)) + ' · ultimo accesso ' + esc(quando(x.ultimo)) + ' · giorni attivi ' + (x.giorni || 0) + '</p></div>' +
       piede() + '</section>' +
       // modulo di consenso privacy firmato: subito dopo la pagina dello studente, così com'è arrivato
-      (IMG[r.id] ? '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>' : '');
+      (IMG[r.id] ? '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>' : '') +
+      (conAllena ? studioAllenamento(r, x) : '');
   }).join('');
   /* riepilogo dei consensi privacy */
   var CNS = (A.consensi || {}), nC = { si: 0, no: 0, manca: 0 }; PAN.forEach(function (r) { nC[statoConsenso(CNS[r.id])]++; });
@@ -988,7 +1054,7 @@ function reportPdfScrivi(w, IMG) {
     '.sb{display:flex;gap:2px;height:5mm}.sb i{border-radius:1mm}.st{font-size:7.5pt;font-weight:700;border-radius:1mm;padding:.3mm 1.5mm;white-space:nowrap}.sapprovata{background:#E3F1E4;color:#1B6E20}.sinviata{background:#E2ECF7;color:#1F5FA8}.scorreggere{background:#FCEBD9;color:#9A4A00}.sv{color:#5B6976}' +
     '.box{background:#EEF2F5;padding:2.5mm 3.5mm;border-radius:2mm;margin-bottom:3mm;font-size:8.5pt;line-height:1.35}.box.no{background:#F8E1E6;color:#7A1F31;font-weight:400}' +
     '@media screen{body{background:#C9D2DA}.pg{background:#fff;margin:6mm auto;box-shadow:0 1mm 4mm rgba(0,0,0,.2)}}';
-  var html = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report Glossario ' + esc(titoloCl) + '</title><style>' + css + '</style></head><body>' + pag1 + pag2 + pag3 + stud + pagCons +
+  var html = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report Glossario ' + esc(titoloCl) + '</title><style>' + css + '</style></head><body>' + (pag1 + pag2 + pag3 + stud + pagCons).split('__TOTPAG__').join(String(npag)) +
     // ogni scheda alunno occupa esattamente un foglio A4: il contenuto viene ingrandito o rimpicciolito (in proporzione, larghezza compresa) fino a riempire la pagina
     '<scr' + 'ipt>function adattaSchede(){[].forEach.call(document.querySelectorAll(".pg.al"),function(s){var q=s.querySelector(".in");if(!q)return;var cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=1;' +
     'q.style.transform="none";for(var i=0;i<8;i++){q.style.width=(100/z)+"%";var h=q.offsetHeight,n=Math.max(.5,Math.min(1.35,av/h*z>0?av/h:1));if(Math.abs(n-z)<.004){z=Math.min(z,n);break}z=n}' +

@@ -35,6 +35,12 @@
   force = true
 
 [[redirects]]
+  from = "/allena"
+  to = "/allena.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/quiz"
   to = "/quiz.html"
   status = 200

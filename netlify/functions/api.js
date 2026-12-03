@@ -73,6 +73,11 @@ const AZIONI = {
   oraleimposta: (d, p) => OR.oraleImposta(d, p),
   oralesceglieuno: (d, p) => OR.oraleScegliUno(d, p),
   oralesalva: (d, p) => OR.oraleSalva(d, p),
+  // allenamento per l'interrogazione (pagina /allena, con il codice personale) e apertura da parte del docente
+  allenaentra: (d, p) => require('./lib/allenamento').allenaEntra(d, p),
+  allenaesito: (d, p) => require('./lib/allenamento').allenaEsito(d, p),
+  allenaping: async (d, p) => { const a = p.codice ? await d.alunnoDaCodice(p.codice) : null; return a ? { ok: 1 } : {}; },
+  allenamentoimposta: (d, p) => require('./lib/allenamento').allenamentoImposta(d, p),
   oraleannulla: (d, p) => OR.oraleAnnulla(d, p),
   setup: (d, p) => logica.setup(d, p, process.env.SETUP_KEY),
   // segnale di presenza (ogni minuto, app aperta in primo piano): serve solo al registro attività
@@ -181,7 +186,7 @@ const AZIONI = {
     return Object.assign(r, { stato: await DBX.statoPubblico(d) });
   }
 };
-const TRACCIA = { login: 'login', scegli: 'scegli', presenza: 'presenza', presenzapubblica: 'pubblica', quizinizio: 'presenza' }; // anche il quiz conta nel tempo totale
+const TRACCIA = { login: 'login', scegli: 'scegli', presenza: 'presenza', presenzapubblica: 'pubblica', quizinizio: 'presenza', allenaping: 'allena', allenaentra: 'allena' }; // anche il quiz conta nel tempo totale
 async function traccia(d, p, event) {
   try {
     const a = await d.alunnoDaCodice(p.codice);
@@ -219,7 +224,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;

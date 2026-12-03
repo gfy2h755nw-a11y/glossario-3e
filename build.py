@@ -85,6 +85,10 @@ print('public/glossario.html', len(con))
 qz = r('src/quiz.html').replace('/*POSTER*/', r('src/poster.js')).replace('/*FONTI*/', FONT_CSS)
 open(os.path.join(B, 'public/quiz.html'), 'w', encoding='utf-8').write(qz)
 print('public/quiz.html', len(qz))
+# allenamento per l'interrogazione (/allena): si entra con il codice personale, solo quando il docente lo apre
+al = r('src/allena.html').replace('/*FONTI*/', FONTCSS(FONTI_DOC))
+open(os.path.join(B, 'public/allena.html'), 'w', encoding='utf-8').write(al)
+print('public/allena.html', len(al))
 # pagina del consenso privacy (/consenso): modulo da compilare e firmare sul telefono
 cs = r('src/consenso.html').replace('/*POSTER*/', r('src/poster.js')).replace('/*FONTI*/', FONT_CSS)
 open(os.path.join(B, 'public/consenso.html'), 'w', encoding='utf-8').write(cs)

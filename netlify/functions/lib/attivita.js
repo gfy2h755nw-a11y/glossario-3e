@@ -20,6 +20,7 @@ function dispositivo(ua) {
 /* aggiorna il documento con un nuovo segnale; tipo: login | presenza | scegli | pubblica (ripasso sulla pagina pubblica) */
 function aggiorna(cur, now, disp, tipo) {
   if (tipo === 'pubblica') return aggiornaPubblica(cur, now, disp);
+  if (tipo === 'allena') return aggiornaPubblica(cur, now, disp, 'allena');
   const a = Object.assign({ sessioni: [], accessi: 0, risposte: 0 }, cur || {});
   a.sessioni = (a.sessioni || []).slice();
   const ult = a.sessioni[a.sessioni.length - 1];
@@ -37,13 +38,14 @@ function aggiorna(cur, now, disp, tipo) {
 }
 
 /* tempo sulla pagina pubblica (ripasso): sessioni a parte, contate anche nel tempo totale */
-function aggiornaPubblica(cur, now, disp) {
+function aggiornaPubblica(cur, now, disp, campo) {
+  campo = campo || 'pubblica'; // anche l'allenamento per l'orale («allena»): sessioni a parte, contate nel tempo totale
   const a = Object.assign({ sessioni: [], accessi: 0, risposte: 0 }, cur || {});
-  const s = (a.pubblica || []).slice(), ult = s[s.length - 1];
+  const s = (a[campo] || []).slice(), ult = s[s.length - 1];
   if (ult && now - Date.parse(ult.fine) <= PAUSA && now >= Date.parse(ult.inizio)) s[s.length - 1] = Object.assign({}, ult, { fine: iso(now), n: (ult.n || 1) + 1 });
   else s.push({ inizio: iso(now), fine: iso(now), n: 1, disp: disp || '' });
-  a.pubblica = s.length > MAX_SESSIONI ? s.slice(-MAX_SESSIONI) : s;
-  a.ultimoPubblica = iso(now);
+  a[campo] = s.length > MAX_SESSIONI ? s.slice(-MAX_SESSIONI) : s;
+  if (campo === 'pubblica') a.ultimoPubblica = iso(now); else a.ultimoAllena = iso(now);
   return a;
 }
 const giornoRoma = (ms) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
@@ -73,8 +75,10 @@ function riepilogo(a, now, quiz) {
   });
   let msPub = 0;
   (a.pubblica || []).forEach((x) => { const i = Date.parse(x.inizio), f = Date.parse(x.fine); msPub += Math.max(0, f - i); ivPub.push([i, f]); giorni.add(giornoRoma(i)); });
+  let msAll = 0; const ivAll = [], perGiornoAll = {};
+  (a.allena || []).forEach((x) => { const i = Date.parse(x.inizio), f = Date.parse(x.fine), g = giornoRoma(i); msAll += Math.max(0, f - i); ivAll.push([i, f]); giorni.add(g); perGiornoAll[g] = (perGiornoAll[g] || 0) + Math.max(0, f - i); });
   ((quiz && quiz.sessioni) || []).forEach((y) => { const i = ist(y.i), f = Math.max(y.f ? ist(y.f) : i, i + (y.ms || 0)); if (i) { ivQuiz.push([i, f]); giorni.add(giornoRoma(i)); } });
-  const msTot = unione(ivApp.concat(ivPub, ivQuiz)), msQuiz = unione(ivQuiz);
+  const msTot = unione(ivApp.concat(ivPub, ivQuiz, ivAll)), msQuiz = unione(ivQuiz);
   // primo e ultimo accesso: anche dal quiz (chi ha fatto solo il quiz non risulta «mai entrato»)
   const qFine = ivQuiz.length ? Math.max.apply(null, ivQuiz.map((x) => x[1])) : null, qInizio = ivQuiz.length ? Math.min.apply(null, ivQuiz.map((x) => x[0])) : null;
   const ultimoIso = [a.ultimo ? Date.parse(a.ultimo) : null, qFine].filter((x) => x != null), primoIso = [a.primo ? Date.parse(a.primo) : null, qInizio].filter((x) => x != null);
@@ -86,6 +90,11 @@ function riepilogo(a, now, quiz) {
     minutiApp: Math.round(ms / 60000),
     minutiPubblica: Math.round(msPub / 60000),
     sessioniPubblica: (a.pubblica || []).length,
+    // allenamento per l'orale: minuti, sessioni, giorni (con i minuti di ciascun giorno)
+    minutiAllena: Math.round(msAll / 60000),
+    sessioniAllena: (a.allena || []).length,
+    giorniAllena: Object.keys(perGiornoAll).sort().map((g) => ({ g, min: Math.max(1, Math.round(perGiornoAll[g] / 60000)) })),
+    ultimoAllena: a.ultimoAllena || null,
     ultimoPubblica: a.ultimoPubblica || null,
     giorni: giorni.size,
     primo: primoIso.length ? new Date(Math.min.apply(null, primoIso)).toISOString() : null,

@@ -146,6 +146,8 @@ function db(spazio) {
       await batch.commit();
     },
     /* ---- registro attività ---- */
+    /* termini di un alunno (per l'allenamento: quelli del suo scritto non escono all'orale) */
+    async terminiAlunno(id) { return docs(await f.collection(COL.termini).where('alunno_id', '==', String(id)).get()); },
     async alunnoDaCodice(codice) {
       const q = await f.collection(COL.alunni).where('codice', '==', String(codice || '').trim().toUpperCase()).limit(1).get();
       return q.docs.length ? Object.assign({ id: q.docs[0].id }, q.docs[0].data()) : null;
