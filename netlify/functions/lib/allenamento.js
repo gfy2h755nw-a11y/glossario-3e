@@ -42,9 +42,9 @@ function stima(al, now, regole) {
 
 /* il catalogo per lo studente: termini con definizione, quelli del suo scritto segnati (non escono all'orale) */
 function catalogoPer(config, miei) {
-  const cat = CAT.materializza(config).cat, aree = CAT.aree(), out = [];
+  const cat = CAT.materializza(config).cat, aree = CAT.areeDi(config), out = []; // catalogo e aree dell'attività dello studente (3E/3F o 4E)
   Object.keys(cat).forEach((a) => cat[a].forEach((x, k) => { if (x && x[0] && x[1]) out.push({ k: a + '-' + k, a: Number(a), t: x[0], d: x[1], own: !!miei[a + '-' + k] }); }));
-  return { termini: out, aree: aree.map((x) => ({ n: x.n, it: x.it, c: x.colore })) };
+  return { termini: out, aree: aree.map((x, i) => ({ n: x.n != null ? x.n : i + 1, it: x.it, c: x.colore || ['#1F5FA8', '#6B4FA0', '#B4511A', '#2E7D32', '#0E7C7B', '#9A3B6B'][i % 6] })) };
 }
 const aperto = (config) => !!(config && config.allenamento && config.allenamento.aperto);
 

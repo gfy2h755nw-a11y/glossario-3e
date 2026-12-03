@@ -104,7 +104,9 @@ function prova(id, ok, modo, aiuto) {
 }
 /* invio al server: in coda; se la rete manca riprova */
 let CODA = [], inVolo = false;
-const api = p => fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true }).then(r => r.json().catch(() => ({})));
+// attività (solo per la prova del docente: lo studente viene riconosciuto dal codice, 3E/3F o 4E)
+let ATT = null; try { ATT = new URLSearchParams(location.search).get('att'); } catch (e) {}
+const api = p => fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ATT && ATT !== 'main' && !p.att ? Object.assign({ att: ATT }, p) : p), keepalive: true }).then(r => r.json().catch(() => ({})));
 /* ogni risposta parte subito; finché il server non la conferma resta anche sul telefono (localStorage) e si rimanda
    al prossimo accesso. Ogni lotto ha un id: se arriva due volte il server lo conta una volta sola. */
 let PEND = [], corsoCambiato = false;
@@ -403,7 +405,7 @@ function fineSerie(nome, p, n, ancora) {
   document.getElementById('ri').onclick = ancora; document.getElementById('ho').onclick = home;
 }
 window._termini = () => T; // per le prove automatiche
-(function () { let c = null; try { c = new URLSearchParams(location.search).get('c'); if (c) history.replaceState(null, '', location.pathname); } catch (e) {} if (!c) { try { c = localStorage.getItem('glossario3e_allena'); } catch (e) {} } if (c) entra(c); else login(); })();
+(function () { let c = null; try { c = new URLSearchParams(location.search).get('c'); if (c) history.replaceState(null, '', location.pathname + (ATT ? '?att=' + encodeURIComponent(ATT) : '')); } catch (e) {} if (!c) { try { c = localStorage.getItem('glossario3e_allena'); } catch (e) {} } if (c) entra(c); else login(); })();
 }
 </script>
 </body>
