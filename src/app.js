@@ -40,7 +40,7 @@ function EN() { return !!(S.d && S.d.config && (S.d.config.lingue || ['it', 'en'
 function LINGUE() { return EN() ? ['it', 'en'] : ['it']; }
 function TPA() { return (S.d && S.d.config && S.d.config.terminiPerAlunno) || 10; }
 /* caratteri ospitati dall'app (cartella /fonts): stessi caratteri a schermo, nelle finestre di stampa e nei PDF */
-var FONTI = [['Archivo', 400, 'normal', 'archivo-latin-400-normal'], ['Archivo', 600, 'normal', 'archivo-latin-600-normal'], ['Archivo', 600, 'italic', 'archivo-latin-600-italic'], ['Archivo', 700, 'normal', 'archivo-latin-700-normal'],
+var FONTI = [['Source Serif 4', 700, 'normal', 'source-serif-4-latin-700-normal'], ['Archivo', 400, 'normal', 'archivo-latin-400-normal'], ['Archivo', 600, 'normal', 'archivo-latin-600-normal'], ['Archivo', 600, 'italic', 'archivo-latin-600-italic'], ['Archivo', 700, 'normal', 'archivo-latin-700-normal'],
   ['Archivo', 800, 'normal', 'archivo-latin-800-normal'], ['Archivo', 900, 'normal', 'archivo-latin-900-normal'], ['Cormorant Garamond', 500, 'italic', 'cormorant-garamond-latin-500-italic'], ['Cormorant Garamond', 600, 'italic', 'cormorant-garamond-latin-600-italic'],
   ['Atkinson Hyperlegible', 400, 'normal', 'atkinson-hyperlegible-latin-400-normal'], ['Atkinson Hyperlegible', 700, 'normal', 'atkinson-hyperlegible-latin-700-normal'], ['Atkinson Hyperlegible', 400, 'italic', 'atkinson-hyperlegible-latin-400-italic'], ['Atkinson Hyperlegible', 700, 'italic', 'atkinson-hyperlegible-latin-700-italic']];
 function cssFonti(base) { return FONTI.map(function (f) { return "@font-face{font-family:'" + f[0] + "';font-style:" + f[2] + ';font-weight:' + f[1] + ';font-display:block;src:url(' + (base || '') + '/fonts/' + f[3] + ".woff2) format('woff2')}"; }).join(''); }
