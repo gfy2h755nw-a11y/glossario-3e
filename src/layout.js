@@ -33,6 +33,7 @@ var SEZIONI = [
   { id: 'ris', t: 'Glossario riservato', gr: '', ico: 'riservata', pag: ['riservata'] },
   { id: 'scritto', t: 'Scritto', gr: 'La prova', ico: 'revisione', fase: 1, pag: ['revisione'] },
   { id: 'quizs', t: 'Quiz', gr: 'La prova', ico: 'quiz', fase: 2, pag: ['quiz'] },
+  { id: 'allenas', t: 'Allenamento per l\'orale', gr: 'La prova', ico: 'orale', pag: ['allena'] },
   { id: 'orales', t: 'Orale', gr: 'La prova', ico: 'orale', fase: 3, pag: ['orale'] },
   { id: 'votis', t: 'Voti', gr: 'La prova', ico: 'voti', fase: 4, pag: ['voti'] },
   { id: 'studenti', t: 'Studenti', gr: 'Classe', ico: 'situazione', pag: ['situazione', 'gestione', 'codici', 'consensi'] },
@@ -66,6 +67,7 @@ function PAGINE() {
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
     { id: 'quiz', gr: 'Studenti', t: 'Quiz (seconda prova)', vis: !!S.d.quiz },
+    { id: 'allena', gr: 'Studenti', t: 'Allenamento per l\'orale', vis: adm && !ro && !!(A && A.allenamento) },
     { id: 'orale', gr: 'Studenti', t: 'Interrogazioni', vis: !!A && (PUO('voti') || adm) },
     { id: 'voti', gr: 'Studenti', t: 'Voti e tabellone', vis: !!A && (PUO('voti') || PUO('studenti') || PUO('documenti')) },
     { id: 'codici', gr: 'Studenti', t: 'Codici e schede QR', vis: !!S.d.codiciAlunni && !ro },
@@ -343,6 +345,7 @@ var PAGINA = {
   gestione: function () { return bloccoGestione(); },
   voti: function () { return bloccoAdmin('voti') + bloccoArgo(); },
   quiz: function () { return elencoQuizStudenti((S.d.panoramica || []).filter(function (r) { return inClasse(r.id); })) + paginaQuiz(); },
+  allena: function () { return cardAllenamentoDoc((S.d.panoramica || []).filter(function (r) { return inClasse(r.id); })); },
   orale: function () { return paginaOrale(); },
   codici: function () {
     return '<section class="card" id="codici"><h2 style="margin:0 0 6px;font-size:22px">Codici personali degli alunni (riservato)</h2>' +
