@@ -597,6 +597,7 @@ function cardAllenamentoDoc(righe) {
     '<div class="row" style="gap:8px;align-items:center"><span class="chip ' + (ap ? 's-approvata' : 's-vuota') + '" id="allenaStato">' + (ap ? 'Aperto agli studenti' : 'Chiuso: gli studenti non lo vedono') + '</span>' +
     '<button class="btn' + (ap ? ' sec' : '') + '" id="allenaApri" onclick="impostaAllenamento(' + (ap ? 'false' : 'true') + ', this)">' + (ap ? 'Chiudi l\'allenamento' : 'Apri l\'allenamento agli studenti') + '</button>' +
     '<a class="btn sec" id="allenaProva" href="/allena?c=' + encodeURIComponent(S.codice || '') + '" target="_blank" rel="noopener">Prova come uno studente</a></div>' +
+    (S.d.codiciAlunni ? '<div class="row" id="accessiAllena">' + CLASSI().map(function (c) { return '<button class="btn sec" onclick="stampaAccessiAllena(\'' + c + '\')">Fogli accessi allenamento · ' + c + '</button>'; }).join('') + '</div>' : '') +
     '<p class="muted" style="margin:0;font-size:14px">Nella prova entri con il tuo codice da docente: vedi tutti i termini e niente viene salvato. Quando è aperto, nell\'app di ogni studente compare la scheda «Allenati ora».</p>';
   var conDati = righe.filter(function (r) { return AL[r.id] || (att[r.id] || {}).minutiAllena; });
   if (conDati.length) {
@@ -610,4 +611,36 @@ function impostaAllenamento(ap, btn) {
   if (btn) btn.disabled = true;
   api('allenamentoimposta', { aperto: !!ap }).then(function () { return ricarica(ap ? 'Allenamento aperto: gli studenti lo trovano nell\'app.' : 'Allenamento chiuso.'); })
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e)); });
+}
+/* fogli di accesso all'allenamento: una pagina A4 per studente con QR, indirizzo e codice personale (si stampa o si salva in PDF) */
+function stampaAccessiAllena(classe) {
+  var host = location.origin.replace(/^https?:\/\//, ''), ed = (S.d.config && S.d.config.edizione) || {};
+  var lista = (S.d.codiciAlunni || []).filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
+  if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
+  var pagine = lista.map(function (a) {
+    var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
+    return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.logo(17) + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
+      '<div class="tit">Allenamento per l\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
+      '<div class="qr">' + qrSvg(link, 70) + '</div>' +
+      '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +
+      '<div class="come"><b>Come funziona.</b> Inquadra il QR: entri direttamente. Ti alleni sui termini che possono uscire all\'interrogazione (esclusi quelli del tuo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni d\'interrogazione. L\'app ti dice quanti termini sono pronti e quanto è probabile che tu superi l\'orale. Allenati un po\' ogni giorno: i termini tornano quando stai per dimenticarli.</div>' +
+      '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +
+      '<footer>' + esc(docenteAtt()) + '</footer></section>';
+  }).join('');
+  var css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#15212B;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{width:210mm;height:297mm;padding:11mm 15mm 9mm;display:flex;flex-direction:column;page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}' +
+    'header{display:flex;gap:5mm;align-items:center;border-bottom:1.2pt solid #15212B;padding-bottom:2.5mm}.sc{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:14pt}.pr{font-size:10pt;color:#5B6976;margin-top:1mm}' +
+    '.tit{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:12.5pt;letter-spacing:.14em;text-transform:uppercase;margin-top:6mm;color:#0E7C66}' +
+    '.nome{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:28pt;line-height:1.1;margin-top:1mm}.gr{align-self:flex-start;border-left:3mm solid #0E7C66;padding:1mm 3mm;font-size:12pt;margin-top:2mm;background:#E6F3EF}' +
+    '.qr{align-self:center;margin-top:10mm;padding:4mm;border:1.4pt solid #0E7C66;border-radius:4mm}.qr svg{display:block;width:70mm;height:70mm}' +
+    '.dati{align-self:center;text-align:center;margin-top:7mm}.lb{font-size:9.5pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:20pt;margin-top:1mm}' +
+    '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:30pt;letter-spacing:.2em;margin-top:1mm}.nt{display:inline-block;font-size:11pt;padding:1.2mm 3mm;border-radius:2mm;margin-top:3mm;background:#E6F3EF;color:#095F4E}' +
+    '.come{margin-top:9mm;font-size:11pt;line-height:1.45;background:#F2F5F7;border-radius:2mm;padding:3.5mm 4.5mm}' +
+    '.warn{margin-top:auto;border:1pt solid #E5B9B4;background:#FBEDEB;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10pt}footer{margin-top:3mm;font-size:9pt;color:#5B6976;text-align:right}';
+  var w = window.open('', '_blank');
+  if (!w) { toast('Consenti le finestre popup per stampare', true); return; }
+  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Accessi allenamento ' + esc(classe && classe !== 'tutte' ? classe : CLASSI().join('-')) + '</title>' +
+    '<style>' + cssFonti(location.origin) + css + '</style></head><body>' + pagine +
+    scriptStampa('document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)') + '</body></html>');
+  w.document.close();
 }

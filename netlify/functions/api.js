@@ -76,7 +76,7 @@ const AZIONI = {
   // allenamento per l'interrogazione (pagina /allena, con il codice personale) e apertura da parte del docente
   allenaentra: (d, p) => require('./lib/allenamento').allenaEntra(d, p),
   allenaesito: (d, p) => require('./lib/allenamento').allenaEsito(d, p),
-  allenaping: async (d, p) => { const a = p.codice ? await d.alunnoDaCodice(p.codice) : null; return a ? { ok: 1 } : {}; },
+  allenaping: async (d, p) => { const a = p.codice ? await d.alunnoDaCodice(p.codice) : null; if (!a) return {}; const c = await d.leggiConfig(); if (!(c && c.allenamento && c.allenamento.aperto)) logica.errore('L\'allenamento non è aperto.'); return { ok: 1 }; },
   allenamentoimposta: (d, p) => require('./lib/allenamento').allenamentoImposta(d, p),
   oraleannulla: (d, p) => OR.oraleAnnulla(d, p),
   setup: (d, p) => logica.setup(d, p, process.env.SETUP_KEY),

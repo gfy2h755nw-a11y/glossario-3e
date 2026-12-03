@@ -20,6 +20,13 @@ const ATT = require('../netlify/functions/lib/attivita');
   ck('prova del docente anche a chiuso, con tutti i termini', r.ok && r.dati.prova && r.dati.termini.length > 200, r.ok ? r.dati.termini.length : r.errore);
   r = await api({ azione: 'allenaesito', codice: cer, eventi: [{ k: '1-0', modo: 'scrivi', liv: 1 }] });
   ck('prova del docente: niente salvato', r.ok && r.dati.prova);
+  r = await api({ azione: 'allenaping', codice: A.codice });
+  ck('chiuso: anche il segnale di presenza è rifiutato', !r.ok, r.errore);
+  r = await api({ azione: 'allenaesito', codice: A.codice, eventi: [{ k: '1-0', modo: 'scrivi', liv: 1 }] });
+  ck('chiuso: le prove sono rifiutate', !r.ok);
+  r = await api({ azione: 'login', codice: A.codice });
+  ck('chiuso: nell\'app nessuna scheda di allenamento', r.ok && !r.dati.allenamento);
+  ck('chiuso: niente registrato per lo studente', !(await store()).alunni[A.id].allena && !(((await store()).attivita || {})[A.id] || {}).allena);
   // 3) apre il docente (solo il titolare)
   r = await api({ azione: 'allenamentoimposta', codice: cer, aperto: true });
   ck('il docente apre l\'allenamento', r.ok, r.errore);
@@ -57,6 +64,11 @@ const ATT = require('../netlify/functions/lib/attivita');
   await p.evaluate((id) => schedaStudente(id), A.id); await p.waitForTimeout(300);
   const sk = await p.$('[data-allena]');
   ck('scheda studente: riga «Allenamento per l\'orale»', sk !== null, sk ? await sk.innerText() : 'manca');
+  let [wf] = await Promise.all([ctx.waitForEvent('page'), p.evaluate(() => stampaAccessiAllena('3E'))]);
+  await wf.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
+  const fo = await wf.evaluate((id) => { const s = document.querySelector('[data-allena-foglio="' + id + '"]'); return { n: document.querySelectorAll('[data-allena-foglio]').length, qr: !!(s && s.querySelector('.qr svg')), t: s ? s.innerText.replace(/\s+/g, ' ') : '' }; }, A.id);
+  ck('fogli accessi allenamento: una pagina per studente con QR, link e codice', fo.n === alunni.filter((x) => (x.classe || '3E') === '3E').length && fo.qr && fo.t.includes('/allena') && fo.t.includes(A.codice), { n: fo.n, t: fo.t.slice(0, 120) });
+  await wf.screenshot({ path: '/tmp/v_foglio.png' }); await wf.close();
   let [w] = await Promise.all([ctx.waitForEvent('page'), p.evaluate(() => reportPdf())]);
   w.on('pageerror', (e) => err.push('report: ' + e.message)); await w.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const rep = await w.evaluate((ids) => {
