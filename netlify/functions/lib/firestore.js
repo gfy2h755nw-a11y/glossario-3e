@@ -118,6 +118,12 @@ function db(spazio) {
     async scriviConsenso(id, dati) { await f.collection(COL.consensi).doc(String(id)).set(dati); },
     async leggiConsenso(id) { const s = await f.collection(COL.consensi).doc(String(id)).get(); return s.exists ? s.data() : null; },
     async scriviAlunno(id, mod) { await f.collection(COL.alunni).doc(String(id)).set(mod, { merge: true }); },
+    /* allenamento: si legge e si riscrive per intero in una transazione (due invii insieme non si cancellano a vicenda) */
+    async aggiornaAllena(id, fn) {
+      const ref = f.collection(COL.alunni).doc(String(id)); let out = null;
+      await f.runTransaction(async (tx) => { const s = await tx.get(ref); const r = fn(s.exists ? (s.data().allena || {}) : {}); out = r.ris; if (r.al) tx.update(ref, { allena: r.al }); });
+      return out;
+    },
     /* il quiz si sostituisce per intero: con la fusione i termini «persi» resterebbero nella mappa */
     async sostituisciQuiz(id, quiz) { await f.collection(COL.alunni).doc(String(id)).update({ quiz }); },
     /* lettura leggera per il quiz: un solo alunno, cercato per codice (2 letture invece di tutto il glossario) */

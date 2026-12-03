@@ -64,7 +64,7 @@ async function contesto(db, codice) {
 }
 function vista(al, now, regole) {
   al = al || {};
-  return { f: al.f || {}, carte: al.carte || {}, stima: stima(al, now, regole), sim: (al.sim || []).slice(-10) };
+  return { f: al.f || {}, carte: al.carte || {}, stima: stima(al, now, regole), sim: (al.sim || []).slice(-10), corso: al.corso || null };
 }
 
 async function allenaEntra(db, { codice }) {
@@ -78,16 +78,32 @@ async function allenaEntra(db, { codice }) {
   }
   const cat = catalogoPer(config, al.miei);
   const pool = cat.termini.filter((x) => !x.own).length;
-  if (al.pool !== pool || !a.allena || !a.allena.miei) { al.pool = pool; await db.scriviAlunno(a.id, { allena: al }); }
-  return { nome: L.nomePubblico(a.nome), classe: L.classeDi(a), titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: vista(al, now, REG.di(config)) };
+  al.pool = pool;
+  // «Dall'ultima volta»: lo stato all'inizio dell'accesso precedente; si salva quello di adesso per il prossimo
+  const st0 = stima(al, now, REG.di(config)), prec = al.visita || null;
+  al.visita = { media: st0.media, pronti: st0.pronti, prob: st0.prob, all: st0.allenati, at: new Date(now).toISOString() };
+  await db.scriviAlunno(a.id, { allena: { miei: al.miei, pool: al.pool, visita: al.visita } }); // solo questi campi: il resto lo scrivono gli esiti
+  const vv = vista(al, now, REG.di(config)); vv.prec = prec;
+  return { nome: L.nomePubblico(a.nome), classe: L.classeDi(a), titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: vv };
 }
 
 /* esiti di una serie: eventi [{ k, modo, liv (0 | 0.5 | 1), aiuto, v (carte: 0 non sapevo, 1 quasi, 2 sapevo) }],
    serie: { modo } all'inizio di una serie, sim: { punti, n } alla fine di una simulazione */
-async function allenaEsito(db, { codice, eventi, serie, sim }) {
-  const { config, a, prova } = await contesto(db, codice), now = Date.now();
-  if (prova) return { prova: true };
-  const al = JSON.parse(JSON.stringify(a.allena || {}));
+/* un lotto di risposte: { id, eventi, serie, sim, corso }; false se era già arrivato */
+function applica(al, { eventi, serie, sim, id, corso }, now) {
+  // lotto già arrivato (rispedito dal telefono dopo un'interruzione): non si conta due volte
+  const lid = id != null ? String(id).slice(0, 40) : null;
+  al.lotti = Array.isArray(al.lotti) ? al.lotti : [];
+  if (lid && al.lotti.indexOf(lid) >= 0) return false;
+  if (lid) { al.lotti.push(lid); if (al.lotti.length > 80) al.lotti = al.lotti.slice(-80); }
+  // serie lasciata a metà: si riprende al prossimo accesso
+  if (corso === null) delete al.corso;
+  else if (corso && typeof corso === 'object' && MODI.indexOf(corso.modo) >= 0) {
+    const c = { modo: corso.modo };
+    if (Array.isArray(corso.ks)) c.ks = corso.ks.slice(0, 12).map(String).filter((k) => /^\d+-\d+$/.test(k));
+    ['i', 'punti', 'giro', 'nm', 'pm', 'pc'].forEach((x) => { if (corso[x] != null && isFinite(Number(corso[x]))) c[x] = Math.max(0, Math.min(100, Number(corso[x]))); });
+    al.corso = c;
+  }
   al.f = al.f || {}; al.carte = al.carte || {}; al.err = al.err || {}; al.modi = al.modi || {}; al.sim = al.sim || []; al.storia = al.storia || {};
   const mod = (m) => (al.modi[m] = al.modi[m] || { sessioni: 0, prove: 0, giuste: 0, parziali: 0, aiuti: 0, sapevo: 0, quasi: 0, nonSapevo: 0 });
   if (serie && MODI.indexOf(serie.modo) >= 0) mod(serie.modo).sessioni++;
@@ -103,11 +119,22 @@ async function allenaEsito(db, { codice, eventi, serie, sim }) {
   });
   if (sim && isFinite(Number(sim.punti)) && isFinite(Number(sim.n))) al.sim.push({ at: new Date(now).toISOString(), punti: Math.max(0, Math.min(Number(sim.n), Number(sim.punti))), n: Number(sim.n) });
   if (al.sim.length > 50) al.sim = al.sim.slice(-50);
-  const st = stima(al, now, REG.di(config));
-  al.storia[giornoRoma(now)] = { prob: st.prob, pronti: st.pronti, media: st.media };
-  al.ultimo = new Date(now).toISOString();
-  await db.scriviAlunno(a.id, { allena: al });
-  return { stato: vista(al, now, REG.di(config)) };
+  return true;
+}
+/* esiti: un lotto (eventi, serie, sim, corso, id) oppure più lotti insieme (lotti: [...], quando la pagina si chiude) */
+async function allenaEsito(db, p) {
+  const { config, a, prova } = await contesto(db, p.codice), now = Date.now();
+  if (prova) return { prova: true };
+  const lotti = Array.isArray(p.lotti) ? p.lotti.slice(0, 40) : [p];
+  return db.aggiornaAllena(a.id, (cur) => {
+    const al = JSON.parse(JSON.stringify(cur || {}));
+    let nuovi = 0; lotti.forEach((l) => { if (l && applica(al, l, now)) nuovi++; });
+    if (!nuovi) return { al: null, ris: { stato: vista(al, now, REG.di(config)), doppio: true } };
+    const st = stima(al, now, REG.di(config));
+    al.storia = al.storia || {}; al.storia[giornoRoma(now)] = { prob: st.prob, pronti: st.pronti, media: st.media };
+    al.ultimo = new Date(now).toISOString();
+    return { al, ris: { stato: vista(al, now, REG.di(config)) } };
+  });
 }
 
 /* per il docente: il riepilogo dell'allenamento di un alunno (report, orale, scheda) */

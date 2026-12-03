@@ -74,7 +74,8 @@ input.scr{width:100%;font:600 20px 'Space Grotesk',sans-serif;padding:12px 14px;
 <div class="w" id="app"><p>Caricamento…</p></div>
 <script>
 {
-let DATI = null, AREE = {}, T = [], PAROLE = {}, COD = '';
+let DATI = null, AREE = {}, T = [], PAROLE = {}, COD = '', PERK = {};
+const daK = k => T[PERK[k]];
 const STOP = new Set('della delle degli dello dalla dalle dagli nella nelle negli sulla sulle sugli alla alle agli come sono viene vengono tra fra per con che una uno dei del nel sul dal anche ogni dove quando oppure ossia cioè quale quali questo questa questi queste essere parte modo base tipo propria proprio loro altri altro altre mediante attraverso durante sotto sopra dopo prima senza molto poco più meno tutto tutti tutta tutte ciascun ciascuno singolo'.split(' '));
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -104,15 +105,34 @@ function prova(id, ok, modo, aiuto) {
 /* invio al server: in coda; se la rete manca riprova */
 let CODA = [], inVolo = false;
 const api = p => fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true }).then(r => r.json().catch(() => ({})));
+/* ogni risposta parte subito; finché il server non la conferma resta anche sul telefono (localStorage) e si rimanda
+   al prossimo accesso. Ogni lotto ha un id: se arriva due volte il server lo conta una volta sola. */
+let PEND = [], corsoCambiato = false;
+const KEYP = c => 'glossario3e_allena_pend_' + String(c || '').toUpperCase();
+const leggiPend = c => { try { return JSON.parse(localStorage.getItem(KEYP(c)) || '[]') || []; } catch (e) { return []; } };
+const scriviPend = () => { try { if (COD && !(DATI && DATI.prova)) { if (PEND.length) localStorage.setItem(KEYP(COD), JSON.stringify(PEND.slice(-200))); else localStorage.removeItem(KEYP(COD)); } } catch (e) {} };
 function invia(x) { CODA.push(x); svuota(); }
 function svuota() {
-  if (inVolo || !CODA.length || !COD) return;
-  const lotto = CODA.splice(0, CODA.length), corpo = { azione: 'allenaesito', codice: COD, eventi: [] };
-  lotto.forEach(x => { if (x.eventi) corpo.eventi = corpo.eventi.concat(x.eventi); if (x.serie) corpo.serie = x.serie; if (x.sim) corpo.sim = x.sim; });
-  inVolo = true;
-  api(corpo).then(j => { inVolo = false; if (j.ok) return svuota(); if (j.errore) return; CODA = lotto.concat(CODA); setTimeout(svuota, 15000); })
-    .catch(() => { inVolo = false; CODA = lotto.concat(CODA); setTimeout(svuota, 15000); });
+  if (!COD) return;
+  if (CODA.length || corsoCambiato) {
+    const lotto = CODA.splice(0, CODA.length), corpo = { azione: 'allenaesito', codice: COD, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), eventi: [] };
+    lotto.forEach(x => { if (x.eventi) corpo.eventi = corpo.eventi.concat(x.eventi); if (x.serie) corpo.serie = x.serie; if (x.sim) corpo.sim = x.sim; });
+    if (corsoCambiato) { corpo.corso = S.corso || null; corsoCambiato = false; }
+    PEND.push(corpo); scriviPend();
+  }
+  if (inVolo || !PEND.length) return;
+  const corpo = PEND[0]; inVolo = true;
+  api(corpo).then(j => {
+    inVolo = false;
+    if (j.ok || j.errore) { PEND = PEND.filter(x => x !== corpo); scriviPend(); return svuota(); } // errore del server (es. allenamento chiuso): non si ripete
+    setTimeout(svuota, 15000);
+  }).catch(() => { inVolo = false; setTimeout(svuota, 15000); });
 }
+// pagina chiusa o messa in secondo piano: si spedisce tutto quello che manca (resta salvato anche sul telefono)
+function spedisciTutto() { if (!COD || !PEND.length) return; try { fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'allenaesito', codice: COD, lotti: PEND.slice(0, 40) }), keepalive: true }).catch(() => {}); } catch (e) {} }
+addEventListener('pagehide', () => { svuota(); spedisciTutto(); });
+/* serie in corso: si salva sul server a ogni risposta, così al prossimo accesso (anche da un altro telefono) si riparte da lì */
+function corso(c) { S.corso = c; corsoCambiato = true; }
 const serie = modo => invia({ serie: { modo } });
 function pTermine(id) {
   const f = S.f[id]; if (!f) return P_LIV[0];
@@ -152,7 +172,9 @@ function login(err, cod) {
 }
 function entra(cod) {
   show('<p class="mut">Carico il tuo allenamento…</p>');
-  api({ azione: 'allenaentra', codice: cod }).then(j => {
+  const resto = leggiPend(cod);
+  const manda = () => resto.length ? api({ azione: 'allenaesito', codice: String(cod).trim(), lotti: resto.slice(-40) }) : Promise.resolve();
+  manda().then(() => { try { localStorage.removeItem(KEYP(cod)); } catch (e) {} }, () => {}).then(() => api({ azione: 'allenaentra', codice: cod })).then(j => {
     if (!j.ok) { try { localStorage.removeItem('glossario3e_allena'); } catch (e) {} return login(j.errore || 'Non riesco a entrare.', cod); }
     COD = String(cod).trim(); try { localStorage.setItem('glossario3e_allena', COD); } catch (e) {}
     demoBar = j.dati.prova ? '<div class="demo">Prova del docente: tutti i termini, i progressi restano solo in questa pagina e non vengono salvati.</div>' : '';
@@ -161,6 +183,9 @@ function entra(cod) {
     S.nome = DATI.nome; S.own = new Set(T.filter(x => x.own).map(x => x.id)); S.f = {}; S.carte = {};
     Object.keys(DATI.stato.f || {}).forEach(k => { if (perK[k] != null) S.f[perK[k]] = DATI.stato.f[k]; });
     Object.keys(DATI.stato.carte || {}).forEach(k => { if (perK[k] != null) S.carte[perK[k]] = DATI.stato.carte[k]; });
+    PERK = perK; PEND = []; S.corso = null; corsoCambiato = false;
+    const c = DATI.stato.corso; if (c && Array.isArray(c.ks) && c.ks.every(k => perK[k] != null) || c && c.modo === 'abbina') S.corso = c;
+    S.prima = DATI.stato.prec || null;
     home(); presenza();
   }).catch(() => login('Il server non risponde: controlla la connessione e riprova.', cod));
 }
@@ -172,6 +197,26 @@ function presenza() {
   PING = setInterval(ping, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(); else svuota(); });
 }
+
+/* ---------- serie in sospeso ---------- */
+const NOMI_MODI = { abbina: 'Abbinamenti', scrivi: 'Scrivi il termine', chiave: 'Parole chiave', carte: 'Carte', simula: 'Simulazione d’interrogazione' };
+function bannerCorso() {
+  const c = S.corso; if (!c || !NOMI_MODI[c.modo]) return '';
+  const dove = c.modo === 'abbina' ? 'giro ' + Math.min(2, (c.giro || 0) + 1) + ' di 2' : (c.i + 1) + ' di ' + c.ks.length;
+  return '<div class="card" id="corso" style="margin-top:14px;border:2px solid var(--blu)"><b>Hai lasciato a metà: ' + NOMI_MODI[c.modo] + '</b><p class="mut" style="margin:4px 0 10px">Riparti da ' + dove + '. Le risposte già date sono salvate.</p>' +
+    '<div class="row"><button class="btn" id="riprendi">Riprendi</button><button class="btn sec" id="lascia">Lascia stare</button></div></div>';
+}
+function riprendi() {
+  const c = S.corso; if (!c) return home();
+  const L = (c.ks || []).map(daK);
+  if (c.modo === 'abbina') return abbina(c.giro || 0, true);
+  if (c.modo === 'scrivi') return scrivi(L, c.i, c.punti || 0);
+  if (c.modo === 'chiave') return chiave(L, c.i, c.punti || 0);
+  if (c.modo === 'carte') return carte(L, c.i);
+  if (c.modo === 'simula') return simula(c);
+  home();
+}
+const fineCorso = () => { corso(null); svuota(); };
 
 /* ---------- home ---------- */
 function home() {
@@ -185,6 +230,7 @@ function home() {
     '<div class="hero" style="margin-top:14px"><div class="ring" role="img" aria-label="Probabilità di superare l’orale: ' + st.prob + ' per cento"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#2C3B48" stroke-width="12"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + (st.prob >= 60 ? '#4CB782' : '#F2B544') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + st.prob + '%<small>supero l’orale</small></b></div>' +
     '<div><div style="font:600 18px/1.25 \'Space Grotesk\',sans-serif">Su 10 termini a caso ne sapresti circa <span style="color:#F2B544">' + st.media.toFixed(1).replace('.', ',') + '</span></div><p style="margin:6px 0 0;color:#C9D3DB;font-size:14px">Si supera con 6 su 10. ' + msg + '</p>' + delta + '</div>' +
     '<div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;font-size:13px;color:#C9D3DB;margin-bottom:6px"><span><b style="color:#fff;font-size:15px">' + pr + '</b> termini pronti su ' + pool().length + '</span><span>obiettivo ' + ob + '</span></div><div style="height:10px;border-radius:5px;background:#2C3B48;overflow:hidden"><div style="height:10px;width:' + Math.min(100, Math.round(pr / ob * 100)) + '%;background:#4CB782"></div></div><div style="font-size:12px;color:#9FB0BF;margin-top:6px">Un termine è pronto quando l’hai indovinato più volte. La probabilità sale davvero quando i termini pronti si avvicinano all’obiettivo.</div></div></div>' +
+    bannerCorso() +
     '<h2>Allenati</h2><div class="modes">' +
     '<button class="mode" data-m="abbina"><b>Abbinamenti</b><span>5 termini, 5 definizioni: collegali.</span><i style="color:var(--blu)">conta per la stima (½)</i></button>' +
     '<button class="mode" data-m="scrivi"><b>Scrivi il termine</b><span>Leggi la definizione, scrivi il termine.</span><i style="color:var(--ok)">conta per la stima</i></button>' +
@@ -198,7 +244,9 @@ function home() {
     '<p class="mut" style="font-size:13px;margin-top:14px">La probabilità usa solo le prove controllate dall’app (abbinamenti, scrivi il termine, parole chiave, simulazione). Un termine non ripassato da più di 2 giorni perde un po’ di forza.</p>' +
     '');
   app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ abbina, scrivi, chiave, carte, simula })[b.dataset.m]());
-  document.getElementById('esci').onclick = () => { svuota(); COD = ''; try { localStorage.removeItem('glossario3e_allena'); } catch (e) {} clearInterval(PING); PING = null; login(); };
+  const rp = document.getElementById('riprendi'); if (rp) rp.onclick = riprendi;
+  const ls = document.getElementById('lascia'); if (ls) ls.onclick = () => { corso(null); svuota(); home(); };
+  document.getElementById('esci').onclick = () => { svuota(); spedisciTutto(); COD = ''; try { localStorage.removeItem('glossario3e_allena'); } catch (e) {} clearInterval(PING); PING = null; login(); };
 }
 const testa = (tit, i, n) => '<button class="back" id="indietro">← Torna all’allenamento</button><div class="prog"><span>' + tit + '</span><span>' + (i + 1) + ' di ' + n + '</span></div>';
 const area = x => '<span class="area"><i style="background:' + AREE[x.a].c + '"></i>' + esc(AREE[x.a].it) + '</span>';
@@ -207,8 +255,8 @@ const indietro = () => { const b = document.getElementById('indietro'); if (b) b
 /* ---------- 1. abbinamenti ---------- */
 // i termini stanno in alto in una barra che resta visibile mentre si scorrono le definizioni (sul telefono sono una sotto l'altra);
 // si può toccare prima il termine o prima la definizione
-function abbina(giro) {
-  giro = giro || 0; if (!giro) serie('abbina'); const set = daAllenare(5, pool());
+function abbina(giro, ripresa) {
+  giro = giro || 0; if (!giro && !ripresa) serie('abbina'); corso({ modo: 'abbina', giro: giro }); svuota(); const set = daAllenare(5, pool());
   let sel = null, fatti = 0, errori = 0; const sbagliati = new Set();
   const termini = shuffle(set), defs = shuffle(set);
   show(testa('Abbinamenti · giro', Math.min(giro, 1), 2) +
@@ -226,11 +274,12 @@ function abbina(giro) {
       t.classList.remove('sel'); d.classList.remove('sel'); t.classList.add('ok'); d.classList.add('ok');
       d.innerHTML = '<b style="display:block;font-family:\'Space Grotesk\',sans-serif">' + esc(t.textContent) + '</b>' + d.innerHTML;
       fatti++; document.getElementById('cont').textContent = fatti + ' di 5';
+      if (fatti === 5) corso({ modo: 'abbina', giro: giro + 1 });
       prova(+t.dataset.id, !sbagliati.has(t.dataset.id), 'abbina'); sel = null;
       if (fatti === 5) {
         const fb = document.getElementById('fb');
         fb.innerHTML = '<div class="fb ' + (errori ? 'ko' : 'ok') + '"><b>' + (errori ? errori + (errori === 1 ? ' errore' : ' errori') + ': quei termini torneranno presto.' : 'Perfetto, nessun errore!') + '</b></div><div class="row" style="margin-top:12px"><button class="btn" id="avanti">' + (giro < 1 ? 'Giro 2 di 2: altri 5 termini' : 'Altri 5 termini') + '</button><button class="btn sec" id="fine">Fine</button></div>';
-        document.getElementById('avanti').onclick = () => abbina(giro + 1); document.getElementById('fine').onclick = home;
+        document.getElementById('avanti').onclick = () => abbina(giro + 1); document.getElementById('fine').onclick = () => { fineCorso(); home(); };
         fb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     } else {
@@ -268,8 +317,8 @@ function esitoScritto(v, x, liv) {
   return '<div class="fb ko"><b>Non è questo.</b> Era <b>' + esc(x.t) + '</b></div>';
 }
 function scrivi(lista, i, punti) {
-  if (!lista) serie('scrivi'); lista = lista || daAllenare(8, pool()); i = i || 0; punti = punti || 0;
-  if (i >= lista.length) return fineSerie('Scrivi il termine', punti, lista.length, () => scrivi());
+  if (!lista) { serie('scrivi'); lista = daAllenare(8, pool()); corso({ modo: 'scrivi', ks: lista.map(x => x.k), i: 0, punti: 0 }); svuota(); } i = i || 0; punti = punti || 0;
+  if (i >= lista.length) { fineCorso(); return fineSerie('Scrivi il termine', punti, lista.length, () => scrivi()); }
   const x = lista[i]; let aiuto = 0;
   const disegna = () => show(testa('Scrivi il termine', i, lista.length) + '<div class="card">' + area(x) + '<p class="def" style="margin:10px 0 14px">' + esc(x.d) + '</p>' +
     '<form id="fs"><label for="r" class="mut" style="font-size:13px">Il termine è…</label><input id="r" class="scr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (aiuto ? esc(x.t.charAt(0) + '… (' + x.t.length + ' lettere)') : '') + '" style="margin-top:6px">' +
@@ -280,7 +329,7 @@ function scrivi(lista, i, punti) {
     document.getElementById('fs').onsubmit = e => {
       e.preventDefault(); const v = document.getElementById('r').value;
       if (!v.trim()) { document.getElementById('fb').innerHTML = '<p style="color:var(--ko);margin:8px 0 0">Scrivi una risposta prima di verificare.</p>'; return; }
-      const liv = verifica(v, x.t, x.a), ok = liv >= 1; prova(x.id, liv === 0.5 ? 0.5 : ok, 'scrivi', aiuto);
+      const liv = verifica(v, x.t, x.a), ok = liv >= 1; corso({ modo: 'scrivi', ks: lista.map(y => y.k), i: i + 1, punti: punti + (ok ? 1 : 0) }); prova(x.id, liv === 0.5 ? 0.5 : ok, 'scrivi', aiuto);
       document.getElementById('fs').querySelectorAll('button,input').forEach(z => z.disabled = true);
       document.getElementById('fb').innerHTML = esitoScritto(v, x, liv) + '<button class="btn" id="av" style="margin-top:12px">Avanti</button>';
       document.getElementById('av').onclick = () => scrivi(lista, i + 1, punti + (ok ? 1 : 0)); document.getElementById('av').focus();
@@ -290,9 +339,10 @@ function scrivi(lista, i, punti) {
 }
 
 /* ---------- 3. parole chiave ---------- */
-function chiave(lista, i, punti, onFine, titolo, modo) {
-  if (!lista) serie('chiave'); lista = lista || daAllenare(8, pool().filter(x => x.kw.length >= 2)); i = i || 0; punti = punti || 0; titolo = titolo || 'Parole chiave';
-  if (i >= lista.length) return (onFine || ((p, n) => fineSerie('Parole chiave', p, n, () => chiave())))(punti, lista.length);
+function chiave(lista, i, punti, onFine, titolo, modo, salva) {
+  if (!lista) { serie('chiave'); lista = daAllenare(8, pool().filter(x => x.kw.length >= 2)); corso({ modo: 'chiave', ks: lista.map(x => x.k), i: 0, punti: 0 }); svuota(); } i = i || 0; punti = punti || 0; titolo = titolo || 'Parole chiave';
+  salva = salva || ((i2, p2) => corso({ modo: 'chiave', ks: lista.map(y => y.k), i: i2, punti: p2 }));
+  if (i >= lista.length) { if (!onFine) fineCorso(); return (onFine || ((p, n) => fineSerie('Parole chiave', p, n, () => chiave())))(punti, lista.length); }
   const x = lista[i], giuste = x.kw;
   const altre = shuffle(T.filter(y => y.id !== x.id && y.a === x.a).flatMap(y => y.kw).filter(w => !giuste.some(g => norm(g) === norm(w)))).slice(0, 8 - giuste.length);
   const chips = shuffle(giuste.concat(altre)); const scelte = new Set();
@@ -305,45 +355,48 @@ function chiave(lista, i, punti, onFine, titolo, modo) {
     if (!scelte.size) { document.getElementById('fb').innerHTML = '<p style="color:var(--ko);margin:8px 0 0">Scegli almeno una parola.</p>'; return; }
     let ok = 0, ko = 0;
     app.querySelectorAll('.chip').forEach(b => { const w = chips[+b.dataset.k], g = giuste.some(z => norm(z) === norm(w)), s = scelte.has(+b.dataset.k); b.disabled = true; b.classList.remove('sel'); if (s && g) { b.classList.add('ok'); ok++; } else if (s) { b.classList.add('ko'); ko++; } else if (g) b.classList.add('miss'); });
-    const bene = ok >= Math.min(2, giuste.length) && ko === 0; prova(x.id, bene, modo || 'chiave');
+    const bene = ok >= Math.min(2, giuste.length) && ko === 0; salva(i + 1, punti + (bene ? 1 : 0)); prova(x.id, bene, modo || 'chiave');
     let def = esc(x.d); giuste.forEach(g => { def = def.replace(new RegExp('(' + g.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i'), '<span class="k">$1</span>'); });
     document.getElementById('ver').remove();
     document.getElementById('fb').innerHTML = '<div class="fb ' + (bene ? 'ok' : 'ko') + '"><b>' + (bene ? 'Bene!' : 'Non ancora.') + '</b> ' + ok + ' giuste' + (ko ? ', ' + ko + ' sbagliate' : '') + '.<div class="def">' + def + '</div></div><button class="btn" id="av" style="margin-top:12px">Avanti</button>';
-    document.getElementById('av').onclick = () => chiave(lista, i + 1, punti + (bene ? 1 : 0), onFine, titolo, modo); document.getElementById('av').focus();
+    document.getElementById('av').onclick = () => chiave(lista, i + 1, punti + (bene ? 1 : 0), onFine, titolo, modo, salva); document.getElementById('av').focus();
   };
 }
 
 /* ---------- 4. carte (autovalutazione: decide solo cosa riproporre) ---------- */
 function carte(lista, i) {
-  if (!lista) serie('carte'); lista = lista || shuffle(T.filter(x => !S.carte[x.id] || S.carte[x.id] < 5).sort((a, b) => (S.carte[a.id] || 0) - (S.carte[b.id] || 0)).slice(0, 30)).slice(0, 10); i = i || 0;
-  if (i >= lista.length) return fineSerie('Carte', null, lista.length, () => carte());
+  if (!lista) { serie('carte'); lista = shuffle(T.filter(x => !S.carte[x.id] || S.carte[x.id] < 5).sort((a, b) => (S.carte[a.id] || 0) - (S.carte[b.id] || 0)).slice(0, 30)).slice(0, 10); corso({ modo: 'carte', ks: lista.map(x => x.k), i: 0 }); svuota(); } i = i || 0;
+  if (i >= lista.length) { fineCorso(); return fineSerie('Carte', null, lista.length, () => carte()); }
   const x = lista[i];
   show(testa('Carte', i, lista.length) + '<div class="card flip" id="cf">' + area(x) + '<div class="term">' + esc(x.t) + '</div><p class="mut" style="margin:0">Dilla a voce, come all’orale. Poi gira la carta.</p><button class="btn" id="gira" style="align-self:center">Gira la carta</button></div>');
   indietro();
   document.getElementById('gira').onclick = () => {
     document.getElementById('cf').innerHTML = area(x) + '<div class="term" style="font-size:22px">' + esc(x.t) + '</div><p class="def" style="margin:0;text-align:left">' + esc(x.d) + '</p><p class="mut" style="margin:4px 0 0">Com’è andata?</p><div class="three"><button class="btn sec" data-v="0" style="color:var(--ko)">Non sapevo</button><button class="btn sec" data-v="1" style="color:var(--wa)">Quasi</button><button class="btn sec" data-v="2" style="color:var(--ok)">Sapevo</button></div>';
-    app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = +b.dataset.v, c = S.carte[x.id] || 0; S.carte[x.id] = v === 2 ? Math.min(5, c + 1) : v === 1 ? c : 0; invia({ eventi: [{ k: x.k, modo: 'carte', v: v }] }); carte(lista, i + 1); });
+    app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = +b.dataset.v, c = S.carte[x.id] || 0; S.carte[x.id] = v === 2 ? Math.min(5, c + 1) : v === 1 ? c : 0; corso({ modo: 'carte', ks: lista.map(y => y.k), i: i + 1 }); invia({ eventi: [{ k: x.k, modo: 'carte', v: v }] }); carte(lista, i + 1); });
   };
 }
 
 /* ---------- 5. simulazione d'interrogazione ---------- */
-function simula() {
-  serie('simula'); const dieci = shuffle(pool()).slice(0, 10), meta = dieci.slice(0, 5), resto = dieci.slice(5).filter(x => x.kw.length >= 2);
-  let punti = 0, n = 0;
+function simula(rip) {
+  let meta, resto, punti = 0, k0 = 0, pc0 = 0;
+  if (rip && rip.ks) { meta = rip.ks.slice(0, rip.nm).map(daK); resto = rip.ks.slice(rip.nm).map(daK); punti = rip.pm || 0; pc0 = rip.pc || 0; k0 = rip.i || 0; }
+  else { serie('simula'); const dieci = shuffle(pool()).slice(0, 10); meta = dieci.slice(0, 5); resto = dieci.slice(5).filter(x => x.kw.length >= 2); }
+  const ks = meta.concat(resto).map(x => x.k), nm = meta.length;
+  if (!rip) { corso({ modo: 'simula', ks, nm, i: 0, pm: 0, pc: 0 }); svuota(); }
   // prima metà: scrivi il termine; seconda: parole chiave (entrambe controllate dall'app)
   const passo = (k) => {
-    if (k >= meta.length) return chiave(resto, 0, 0, (p) => { invia({ sim: { punti: punti + p, n: meta.length + resto.length } }); esito(punti + p, meta.length + resto.length); }, 'Simulazione · parole chiave', 'simula');
+    if (k >= meta.length) return chiave(resto, k - meta.length, k > meta.length ? pc0 : 0, (p) => { corso(null); invia({ sim: { punti: punti + p, n: meta.length + resto.length } }); esito(punti + p, meta.length + resto.length); }, 'Simulazione · parole chiave', 'simula', (i2, p2) => corso({ modo: 'simula', ks, nm, i: nm + i2, pm: punti, pc: p2 }));
     const x = meta[k];
     show(testa('Simulazione · dalla definizione al termine', k, 10) + '<div class="card">' + area(x) + '<p class="def" style="margin:10px 0 14px">' + esc(x.d) + '</p><form id="fs"><label for="r" class="mut" style="font-size:13px">Il termine è…</label><input id="r" class="scr" autocomplete="off" spellcheck="false" style="margin-top:6px"><button class="btn" style="margin-top:12px">Verifica</button></form><div id="fb"></div></div>');
     indietro(); document.getElementById('r').focus();
-    document.getElementById('fs').onsubmit = e => { e.preventDefault(); const v = document.getElementById('r').value; if (!v.trim()) { document.getElementById('fb').innerHTML = '<p style="color:var(--ko);margin:8px 0 0">Scrivi una risposta.</p>'; return; } const liv = verifica(v, x.t, x.a), ok = liv >= 1; prova(x.id, liv === 0.5 ? 0.5 : ok, 'simula'); punti += liv === 0.5 ? 0.5 : ok ? 1 : 0; document.getElementById('fs').querySelectorAll('button,input').forEach(z => z.disabled = true); document.getElementById('fb').innerHTML = esitoScritto(v, x, liv) + '<button class="btn" id="av" style="margin-top:12px">Avanti</button>'; document.getElementById('av').onclick = () => passo(k + 1); document.getElementById('av').focus(); };
+    document.getElementById('fs').onsubmit = e => { e.preventDefault(); const v = document.getElementById('r').value; if (!v.trim()) { document.getElementById('fb').innerHTML = '<p style="color:var(--ko);margin:8px 0 0">Scrivi una risposta.</p>'; return; } const liv = verifica(v, x.t, x.a), ok = liv >= 1; punti += liv === 0.5 ? 0.5 : ok ? 1 : 0; corso({ modo: 'simula', ks, nm, i: k + 1, pm: punti, pc: 0 }); prova(x.id, liv === 0.5 ? 0.5 : ok, 'simula'); document.getElementById('fs').querySelectorAll('button,input').forEach(z => z.disabled = true); document.getElementById('fb').innerHTML = esitoScritto(v, x, liv) + '<button class="btn" id="av" style="margin-top:12px">Avanti</button>'; document.getElementById('av').onclick = () => passo(k + 1); document.getElementById('av').focus(); };
   };
-  passo(0);
+  passo(k0);
 }
 function esito(p, n) {
   const sup = p >= 6;
   show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">Simulazione d’interrogazione</div><div style="font:700 64px/1 \'Space Grotesk\',sans-serif;margin:10px 0;color:' + (sup ? 'var(--ok)' : 'var(--ko)') + '">' + String(p).replace('.', ',') + '/' + n + '</div><h1 style="font-size:24px">' + (sup ? 'Interrogazione superata!' : 'Non ancora: servono 6 su 10') + '</h1><p class="mut">' + (sup ? 'Ripeti la simulazione nei prossimi giorni per tenerti in forma.' : 'I termini sbagliati torneranno subito negli allenamenti.') + '</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Un’altra simulazione</button><button class="btn sec" id="ho">Torna all’allenamento</button></div></div>');
-  document.getElementById('ri').onclick = simula; document.getElementById('ho').onclick = home;
+  document.getElementById('ri').onclick = () => simula(); document.getElementById('ho').onclick = home;
 }
 function fineSerie(nome, p, n, ancora) {
   show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">' + esc(nome) + '</div>' + (p == null ? '<h1>Serie finita</h1><p class="mut">Le carte che non sapevi torneranno presto.</p>' : '<div style="font:700 56px/1 \'Space Grotesk\',sans-serif;margin:10px 0">' + String(p).replace('.', ',') + '/' + n + '</div><p class="mut">Termini pronti: <b style="color:var(--ok)">' + pronti() + '</b> su ' + pool().length + (S.prima ? ' (prima ' + S.prima.pronti + ')' : '') + '. Probabilità di superare l’orale: ' + stima().prob + '%.</p>') + '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Ancora</button><button class="btn sec" id="ho">Torna all’allenamento</button></div></div>');
