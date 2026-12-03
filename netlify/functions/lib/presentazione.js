@@ -170,7 +170,7 @@ async function creaPresentazione(stato, attivita, now) {
   s.addText(INT.titolo(CFG) + (EN ? ' bilingue' : ''), { placeholder: 'title' });
   s.addText([
     { text: 'Report dell\'attività · ' + CLS + ' · a.s. ' + logica.impostazioni(stato.config).edizione.as, options: { bold: true, color: 'FFFFFF', breakLine: true } },
-    { text: CONC ? INT.firma(CFG) : EN ? 'Prof. Danilo Cerrato (Laboratorio odontotecnico) · Prof.ssa Federica Aliboni (Inglese tecnico)' : 'Prof. Danilo Cerrato · Laboratorio odontotecnico', options: { breakLine: true } },
+    { text: CONC ? INT.firma(CFG) : EN ? 'Prof. Danilo Cerrato - Laboratorio Odontotecnico · Prof.ssa Federica Aliboni (Inglese tecnico)' : 'Prof. Danilo Cerrato · Laboratorio odontotecnico', options: { breakLine: true } },
     { text: 'IIS «E. Barsanti» · sede Salvetti · aggiornato a ' + dataLunga(now), options: { fontSize: 13 } }
   ], { placeholder: 'body' });
   s.addNotes('Report generato automaticamente dall\'app del glossario: i numeri sono quelli del momento in cui è stato creato.');
