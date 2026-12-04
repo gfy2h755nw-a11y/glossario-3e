@@ -91,6 +91,8 @@ async function allenaEntra(db, { codice }) {
   al.visita = { media: st0.media, pronti: st0.pronti, prob: st0.prob, all: st0.allenati, at: new Date(now).toISOString() };
   await db.scriviAlunno(a.id, { allena: { miei: al.miei, pool: al.pool, visita: al.visita } }); // solo questi campi: il resto lo scrivono gli esiti
   const vv = vista(al, now, REG.di(config)); vv.prec = prec;
+  // minuti di allenamento davvero giocati (gli stessi che vede il docente)
+  try { vv.minuti = require('./attivita').riepilogo(await db.attivitaAlunno(a.id), now).minutiAllena || 0; } catch (e) { vv.minuti = 0; }
   return { nome: L.nomePubblico(a.nome), classe: L.classeDi(a), titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: vv };
 }
 

@@ -162,6 +162,7 @@ function db(spazio) {
       const ref = f.collection(COL.attivita).doc(String(id));
       await f.runTransaction(async (tx) => { const s = await tx.get(ref); tx.set(ref, aggiorna(s.exists ? s.data() : null)); });
     },
+    async attivitaAlunno(id) { const d = await f.collection(COL.attivita).doc(String(id)).get(); return d.exists ? d.data() : null; },
     async leggiAttivita() {
       const out = {}; docs(await f.collection(COL.attivita).get()).forEach((d) => { const { id, ...r } = d; out[id] = r; }); return out;
     },

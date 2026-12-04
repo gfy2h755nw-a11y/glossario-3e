@@ -220,7 +220,7 @@ function entra(cod) {
     demoBar = j.dati.prova ? '<div class="demo">Prova del docente: tutti i termini, i progressi restano solo in questa pagina e non vengono salvati.</div>' : '';
     DATI = j.dati; AREE = {}; DATI.aree.forEach(a => AREE[a.n] = a); preparaTermini();
     const perK = {}; T.forEach(x => perK[x.k] = x.id);
-    S.giorni = new Set(DATI.stato.giorni || []); S.oggi = (DATI.stato.oggi && DATI.stato.oggi.giuste) || 0; S.simUlt = (DATI.stato.sim || []).slice(-1)[0] || null; S.record = DATI.stato.record || null;
+    S.minuti = DATI.stato.minuti || 0; S.giorni = new Set(DATI.stato.giorni || []); S.oggi = (DATI.stato.oggi && DATI.stato.oggi.giuste) || 0; S.simUlt = (DATI.stato.sim || []).slice(-1)[0] || null; S.record = DATI.stato.record || null;
     S.nome = DATI.nome; S.own = new Set(T.filter(x => x.own).map(x => x.id)); S.f = {}; S.carte = {};
     Object.keys(DATI.stato.f || {}).forEach(k => { if (perK[k] != null) S.f[perK[k]] = DATI.stato.f[k]; });
     Object.keys(DATI.stato.carte || {}).forEach(k => { if (perK[k] != null) S.carte[perK[k]] = DATI.stato.carte[k]; });
@@ -230,14 +230,23 @@ function entra(cod) {
     home(); presenza();
   }).catch(() => login('Il server non risponde: controlla la connessione e riprova.', cod));
 }
-/* tempo di allenamento: un segnale al minuto con la pagina in primo piano (entra nel tempo totale in app) */
-let PING = null;
+/* tempo di allenamento: conta solo il tempo davvero giocato. Ogni minuto parte un segnale solo se nell'ultimo minuto
+   lo studente ha toccato, scritto o risposto con la pagina in primo piano; senza segnali il server chiude il tratto. */
+let PING = null, ATTIVO = 0;
+['pointerdown', 'keydown', 'input', 'touchstart'].forEach(ev => addEventListener(ev, () => { ATTIVO = Date.now(); }, { passive: true, capture: true }));
 function presenza() {
   if (PING) return;
-  const ping = () => { if (document.visibilityState === 'visible' && COD) api({ azione: 'allenaping', codice: COD }).catch(() => {}); };
+  const ping = () => {
+    if (document.visibilityState !== 'visible' || !COD || Date.now() - ATTIVO > 60000) return;
+    api({ azione: 'allenaping', codice: COD }).catch(() => {});
+    if (DATI && !DATI.prova) { S.minuti = (S.minuti || 0) + 1; const m = document.getElementById('minuti'); if (m) m.innerHTML = pillMinuti(); }
+  };
   PING = setInterval(ping, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(); else svuota(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') svuota(); });
 }
+const durataAll = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+const OROLOGIO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
+const pillMinuti = () => OROLOGIO + durataAll(S.minuti || 0);
 
 /* ---------- serie in sospeso ---------- */
 const NOMI_MODI = { abbina: 'Abbinamenti', scrivi: 'Scrivi il termine', chiave: 'Parole chiave', carte: 'Carte', simula: 'Simulazione d’interrogazione' };
@@ -271,7 +280,7 @@ function home() {
   const perc = lv < 4 ? Math.max(0, Math.min(100, Math.round((pr - daLv) / Math.max(1, prossimo - daLv) * 100))) : 100;
   const fila = giorniDiFila(), og = Math.min(S.oggi || 0, OBIETTIVO_OGGI), rg = 25, cg = 2 * Math.PI * rg;
   const fuoco = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
-  show(demoBar + '<div class="lvtop" style="align-items:center"><div class="mut" style="font-size:14px">Ciao ' + esc(S.nome) + '</div><div style="display:flex;gap:8px;align-items:center;flex:none"><span class="streak' + (fila ? '' : ' zero') + '" id="fila" title="Giorni di allenamento di fila">' + fuoco + fila + (fila === 1 ? ' giorno' : ' giorni') + '</span><button class="btn sec" id="esci" style="min-height:40px;padding:0 12px">Esci</button></div></div><h1 style="margin:6px 0 0">Il tuo allenamento</h1>' +
+  show(demoBar + '<div class="lvtop" style="align-items:center"><div class="mut" style="font-size:14px">Ciao ' + esc(S.nome) + '</div><div style="display:flex;gap:8px;align-items:center;flex:none"><span class="streak' + (S.minuti ? '' : ' zero') + '" id="minuti" title="Minuti di allenamento davvero giocati">' + pillMinuti() + '</span><button class="btn sec" id="esci" style="min-height:40px;padding:0 12px">Esci</button></div></div><h1 style="margin:6px 0 0">Il tuo allenamento</h1>' +
     '<div class="hero2"><div class="hcard"><div class="ring" role="img" aria-label="Probabilità di superare l’orale: ' + st.prob + ' per cento"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#24384B" stroke-width="12"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + (st.prob >= 60 ? '#4CD3A1' : '#F2B544') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + st.prob + '%<small>supero l’orale</small></b></div>' +
     '<div id="livello"><div class="lvk">Livello ' + (lv + 1) + ' di 5</div><div class="lvn">' + LIVELLI[lv] + '</div><div class="lvbar"><i style="width:' + perc + '%"></i></div><div class="lvnext">' + (lv < 4 ? 'ancora <b style="color:#fff">' + Math.max(0, prossimo - pr) + '</b> termini pronti per <b style="color:#fff">' + LIVELLI[lv + 1] + '</b>' : 'hai raggiunto l’obiettivo: ripassa per restare qui') + '</div></div></div>' +
     '<div class="lvl" aria-label="Livelli">' + LIVELLI.map((n, i) => '<div class="' + (i < lv ? 'ok' : i === lv ? 'on' : '') + '"><span>' + (i + 1) + '</span><small>' + n + '</small></div>').join('') + '</div>' +

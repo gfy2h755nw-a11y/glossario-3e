@@ -4,6 +4,11 @@
 const C = require('./_comune'), { api, store, patch, ck } = C;
 const ATT = require('../netlify/functions/lib/attivita');
 (async () => {
+  // 0) solo il tempo davvero giocato: dopo più di 2 minuti e mezzo senza segnali il tratto si chiude
+  { let b = null; const t = Date.parse('2026-12-05T15:00:00Z');
+    for (let i = 0; i < 5; i++) b = ATT.aggiorna(b, t + i * 60000, 'telefono', 'allena');
+    for (let i = 12; i < 15; i++) b = ATT.aggiorna(b, t + i * 60000, 'telefono', 'allena');
+    ck('allenamento: contano solo i minuti giocati (5 + 3, non i 7 fermi)', ATT.riepilogo(b, t + 86400000).minutiAllena === 8, ATT.riepilogo(b, t + 86400000).minutiAllena); }
   // 1) tempi: le presenze sull'allenamento contano nel totale e nella voce propria
   let a = null; const t0 = Date.parse('2026-12-04T15:00:00Z');
   for (let i = 0; i < 20; i++) a = ATT.aggiorna(a, t0 + i * 60000, 'telefono', 'allena');

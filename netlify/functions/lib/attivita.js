@@ -6,6 +6,7 @@
  * (l'app manda un segnale al minuto mentre è aperta e in primo piano).
  */
 const PAUSA = 10 * 60 * 1000;
+const PAUSA_ALLENA = 150 * 1000; // allenamento: segnali al minuto solo se attivo; oltre 2 minuti e mezzo è una pausa
 const MAX_SESSIONI = 400;
 
 const iso = (ms) => new Date(ms).toISOString();
@@ -42,8 +43,11 @@ function aggiornaPubblica(cur, now, disp, campo) {
   campo = campo || 'pubblica'; // anche l'allenamento per l'orale («allena»): sessioni a parte, contate nel tempo totale
   const a = Object.assign({ sessioni: [], accessi: 0, risposte: 0 }, cur || {});
   const s = (a[campo] || []).slice(), ult = s[s.length - 1];
-  if (ult && now - Date.parse(ult.fine) <= PAUSA && now >= Date.parse(ult.inizio)) s[s.length - 1] = Object.assign({}, ult, { fine: iso(now), n: (ult.n || 1) + 1 });
-  else s.push({ inizio: iso(now), fine: iso(now), n: 1, disp: disp || '' });
+  // allenamento: il segnale arriva solo dopo un minuto in cui lo studente ha davvero giocato (tocchi, tasti, risposte);
+  // un minuto senza segnale chiude il tratto, così il tempo fermo non si conta
+  const pausa = campo === 'allena' ? PAUSA_ALLENA : PAUSA;
+  if (ult && now - Date.parse(ult.fine) <= pausa && now >= Date.parse(ult.inizio)) s[s.length - 1] = Object.assign({}, ult, { fine: iso(now), n: (ult.n || 1) + 1 });
+  else s.push({ inizio: iso(campo === 'allena' ? now - 60000 : now), fine: iso(now), n: 1, disp: disp || '' });
   a[campo] = s.length > MAX_SESSIONI ? s.slice(-MAX_SESSIONI) : s;
   if (campo === 'pubblica') a.ultimoPubblica = iso(now); else a.ultimoAllena = iso(now);
   return a;
