@@ -433,12 +433,14 @@ var Poster = (function () {
   }
   /* nome sul cartellone: nome per esteso e cognome puntato ("Bertelà Linda" → "Linda B.", "Dalle Luche Grace" → "Grace D.L."), come nella pagina pubblica */
   var PARTICELLE = ['da', 'dal', 'dalla', 'dalle', 'de', 'dei', 'del', 'della', 'delle', 'di', 'la', 'lo', 'li', 'van', 'von', 'mc', 'mac'];
-  var NOMI_PUBBLICI = { 'Giannarelli Rigel Francesca Lina': 'Francesca G.' };
+  // nomi d'uso scelti dal docente, indicizzati per impronta del nome completo (il nome completo non compare nel codice pubblico)
+  var NOMI_PUBBLICI = { 'a7d07b46': 'Francesca G.', 'cd30f529': 'Rebecca A.B.' };
+  var impronta = function(s) { s = String(s || '').toLowerCase().split(/\s+/).filter(Boolean).join(' '); var x = 5381; for (var i = 0; i < s.length; i++) x = (Math.imul(x, 33) ^ s.charCodeAt(i)) >>> 0; return x.toString(16); };
   /* il nome compare solo con entrambe le condizioni: modulo privacy firmato (nomi[] contiene solo chi l'ha firmato e non è escluso)
      e definizione approvata dal docente. Gli esclusi non compaiono mai. */
   function firma(t, nomi) { return t && t.alunno && t.statoIt === 'approvata' && nomi[t.alunno] ? nomi[t.alunno] : ''; }
   function nomePuntato(completo) {
-    var c = String(completo || '').trim(); if (NOMI_PUBBLICI[c]) return NOMI_PUBBLICI[c];
+    var c = String(completo || '').trim(); if (NOMI_PUBBLICI[impronta(c)]) return NOMI_PUBBLICI[impronta(c)];
     var p = c.split(/\s+/).filter(Boolean); if (p.length < 2) return p.join(' ');
     var n = 1; while (n < p.length - 1 && PARTICELLE.indexOf(p[n - 1].toLowerCase()) >= 0) n++;
     return p.slice(n).join(' ') + ' ' + p.slice(0, n).map(function (x) { return x.charAt(0).toUpperCase() + '.'; }).join('');

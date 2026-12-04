@@ -1038,9 +1038,11 @@ async function setup(db, { chiave }, chiaveAttesa) {
 function riprovaMigrazione() { migrato = false; } // solo per i test
 /* nome pubblico: nome per esteso e cognome puntato ("Bertelà Linda" → "Linda B.", "Dalle Luche Grace" → "Grace D.L.") */
 const PARTICELLE = ['da', 'dal', 'dalla', 'dalle', 'de', 'dei', 'del', 'della', 'delle', 'di', 'la', 'lo', 'li', 'van', 'von', 'mc', 'mac'];
-const NOMI_PUBBLICI = { 'Giannarelli Rigel Francesca Lina': 'Francesca G.' }; // nome d'uso scelto dal docente
+// nomi d'uso scelti dal docente, per impronta del nome completo (stessa funzione di poster.js)
+const NOMI_PUBBLICI = { 'a7d07b46': 'Francesca G.', 'cd30f529': 'Rebecca A.B.' };
+const impronta = function(s) { s = String(s || '').toLowerCase().split(/\s+/).filter(Boolean).join(' '); var x = 5381; for (var i = 0; i < s.length; i++) x = (Math.imul(x, 33) ^ s.charCodeAt(i)) >>> 0; return x.toString(16); };
 function nomePubblico(completo) {
-  if (NOMI_PUBBLICI[String(completo || '').trim()]) return NOMI_PUBBLICI[String(completo).trim()];
+  if (NOMI_PUBBLICI[impronta(completo)]) return NOMI_PUBBLICI[impronta(completo)];
   const p = String(completo || '').trim().split(/\s+/).filter(Boolean);
   if (p.length < 2) return p.join(' ');
   let n = 1; while (n < p.length - 1 && PARTICELLE.indexOf(p[n - 1].toLowerCase()) >= 0) n++;
