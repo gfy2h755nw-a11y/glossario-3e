@@ -1009,6 +1009,7 @@ function rcRipristina(id, btn) {
 function linkScheda(r) { return '<button class="lnk" data-scheda="' + r.id + '" onclick="schedaStudente(\'' + r.id + '\')" title="Apri la scheda dello studente">' + esc(r.nome) + '</button>'; }
 function schedaStudente(id) {
   var r = (S.d.panoramica || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  chiudiFinestra(); var ex = extraSchedaStudente(id); // frecce prima/dopo, termini, tempo in app (organizza.js)
   var v = votiDi(id), q = quizDi(id), o = v.orale, cod = ((S.d.codiciAlunni || []).filter(function (a) { return a.id === id; })[0] || {}).codice;
   var adm = !RO(), riga = function (k, val, nota) { return '<div class="sk-r"><span>' + k + '</span><b>' + val + '</b>' + (nota ? '<small>' + nota + '</small>' : '') + '</div>'; };
   var chip = [];
@@ -1017,7 +1018,7 @@ function schedaStudente(id) {
   if (r.proroga) chip.push('<span class="chip s-inviata">Proroga scritto al ' + esc(oraIt(r.proroga)) + '</span>');
   if (q.proroga) chip.push('<span class="chip s-inviata">Proroga quiz al ' + esc(oraIt(q.proroga)) + '</span>');
   if (q.sogliaPersonale != null || q.passoPersonale != null) chip.push('<span class="chip s-bozza">Regole personali nel quiz</span>');
-  var h = '<div class="row" style="gap:6px">' + '<span class="chip s-vuota">' + esc(etich(r)) + '</span>' + chip.join('') + '</div>' +
+  var h = ex.nav + '<div class="row" style="gap:6px">' + '<span class="chip s-vuota">' + esc(etich(r)) + '</span>' + chip.join('') + '</div>' +
     '<div class="sk-g">' +
       '<section><h4 class="sk-h f1">1 · Scritto</h4>' +
         riga('Voto dello scritto', r.escluso ? 'escluso' : fv(v.voto), v.manuale != null ? 'voto inserito da te (calcolato ' + fv(v.calcolato) + ')' : '') +
@@ -1034,7 +1035,7 @@ function schedaStudente(id) {
           riga('Interrogazione', q.superata ? (q.piano ? esc(giornoIt(q.piano.data)) + (q.piano.ora ? ', ' + q.piano.ora + 'ª ora' : '') : 'da programmare') : 'non ancora ammesso', '')) + rigaAllenaScheda(id) + '</section>' +
       '<section><h4 class="sk-h f4">4 · Voto finale</h4>' + riga('Finale', v.finale != null ? '<span style="font-size:22px">' + fv(v.finale) + '</span>' : '—', v.finale == null ? (q.stato === 'scaduto' ? 'senza voto: quiz non completato' : 'manca l\'orale') : '') +
         riga('Giudizio', '', esc(giudizioDi(id))) + '</section>' +
-    '</div>' +
+    '</div>' + (ex.corpo ? '<div class="sk-g sk-g2">' + ex.corpo + '</div>' : '') +
     (cod ? '<div class="row" style="gap:8px;align-items:center"><span class="muted">Codice personale</span><code class="disp" style="font-size:18px;letter-spacing:.08em">' + esc(cod) + '</code><button class="btn sec tb" onclick="copiaTesto(\'' + esc(cod) + '\',this)">Copia</button></div>' : '');
   var az = [];
   if (adm && PUO('studenti')) az.push({ t: 'Proroga dello scritto o passaggio dei termini', f: function () { S.gs = { classe: r.classe || CLASSI()[0], id: id }; vai('gestione'); } });

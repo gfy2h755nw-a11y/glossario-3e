@@ -11,13 +11,12 @@ function barraBasso(pag, pagine) {
   var id = function (x) { return pagine.some(function (p) { return p.id === x; }); };
   var z = sezioneDi(pag).id, bd = function (n) { return n ? '<span class="bbd">' + n + '</span>' : ''; };
   var oggi = RO() ? 0 : (contaDaRivedere() ? 1 : 0) + (righeDaSollecitare().length ? 1 : 0);
-  var prova = ['revisione', 'quiz', 'orale', 'voti'].filter(id)[0], classe = ['situazione', 'gestione', 'codici'].filter(id)[0];
-  var pub = id('statpub') ? 'statpub' : id('documenti') ? 'documenti' : null;
+  var prova = ['revisione', 'quiz', 'allena', 'orale', 'voti'].filter(id)[0], classe = ['studenti', 'situazione', 'gestione', 'codici'].filter(id)[0];
   var v = [
     ['cruscotto', 'Oggi', 'cruscotto', z === 'oggi', oggi],
-    prova ? [prova, 'Prova', 'revisione', ['scritto', 'quizs', 'orales', 'votis'].indexOf(z) >= 0, RO() ? 0 : contaDaRivedere()] : null,
-    classe ? [classe, 'Classe', 'situazione', z === 'studenti', RO() ? 0 : righeDaSollecitare().length] : null,
-    pub ? [pub, pub === 'statpub' ? 'Pubblica' : 'Documenti', pub === 'statpub' ? 'statistiche' : 'documenti', z === 'stats' || z === 'doc', 0] : null
+    prova ? [prova, 'Prova', 'quiz', z === 'prova', RO() ? 0 : contaDaRivedere()] : null,
+    classe ? [classe, 'Studenti', 'situazione', z === 'studenti', RO() ? 0 : righeDaSollecitare().length] : null,
+    id('termini') ? ['termini', 'Termini', 'riservata', z === 'termini', 0] : null
   ].filter(Boolean);
   return '<nav class="dbasso" aria-label="Sezioni principali">' + v.map(function (x) {
     return '<button class="' + (x[3] ? 'on' : '') + '" onclick="vai(\'' + x[0] + '\')"' + (x[3] ? ' aria-current="page"' : '') + '>' + svgIco(x[2]) + '<span>' + x[1] + '</span>' + bd(x[4]) + '</button>';
@@ -33,10 +32,10 @@ function cercaRapida(q) {
   if (q.length < 2) { box.hidden = true; box.innerHTML = ''; RIC.el = []; return; }
   var al = (S.d.alunni || []).filter(function (a) { return normR(a.nome).indexOf(q) >= 0; }).slice(0, 5).map(function (a) { return { t: 'a', id: a.id, nome: a.nome, sub: 'Studente · ' + (a.classe || '') }; });
   var te = (S.d.termini || []).filter(function (t) { return normR(t.it + ' ' + (t.en || '')).indexOf(q) >= 0; }).slice(0, 6).map(function (t) { var a = area(t.area); return { t: 't', id: t.id, nome: t.it, sub: 'Termine · area ' + t.area + ' · ' + nomeAlunno(t.alunno) + ' · ' + statoBreve(t.statoIt), col: a && a.colore }; });
-  RIC.el = al.concat(te); RIC.i = 0;
+  RIC.el = al.concat(te).concat(pagineCercabili(q)); RIC.i = 0;
   box.innerHTML = RIC.el.length ? RIC.el.map(function (x, i) {
-    return '<button class="tri' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" onmousedown="event.preventDefault();apriRisultato(' + i + ')"><span class="trk" style="' + (x.col ? 'background:' + x.col : '') + '">' + (x.t === 'a' ? '👤' : '') + '</span><span><b>' + esc(x.nome) + '</b><small>' + esc(x.sub) + '</small></span></button>';
-  }).join('') : '<div class="trv">Nessuno studente o termine per «' + esc(q) + '»</div>';
+    return '<button class="tri' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" onmousedown="event.preventDefault();apriRisultato(' + i + ')"><span class="trk" style="' + (x.col ? 'background:' + x.col : '') + '">' + (x.t === 'a' ? '👤' : x.t === 'p' ? '→' : '') + '</span><span><b>' + esc(x.nome) + '</b><small>' + esc(x.sub) + '</small></span></button>';
+  }).join('') : '<div class="trv">Nessuno studente, termine o pagina per «' + esc(q) + '»</div>';
   box.hidden = false;
 }
 function statoBreve(s) { return { approvata: 'approvata', inviata: 'da rivedere', correggere: 'rimandata', '': 'senza risposta' }[s || ''] || s; }
@@ -48,7 +47,9 @@ function tastoCerca(e) {
 }
 function apriRisultato(i) {
   var x = RIC.el[i]; if (!x) return;
-  if (x.t === 'a') { var a = S.d.alunni.filter(function (y) { return y.id === x.id; })[0]; S.sit = { classe: (a && a.classe) || CLASSI()[0], id: x.id }; vai('situazione'); return; }
+  if (x.t === 'p') { vai(x.id); return; }
+  if (x.t === 'a') { if ((S.d.panoramica || []).some(function (r) { return r.id === x.id; })) { schedaStudente(x.id); return; } var a = S.d.alunni.filter(function (y) { return y.id === x.id; })[0]; S.sit = { classe: (a && a.classe) || CLASSI()[0], id: x.id }; vai('situazione'); return; }
+  if (x.t === 't' && S.d.termini.some(function (y) { return y.id === x.id; })) { schedaTermine(x.id); return; }
   var t = S.d.termini.filter(function (y) { return y.id === x.id; })[0]; if (!t) return;
   S.filtro.area = String(t.area); S.filtro.stato = 'tutti'; S.filtro.lingua = 'it'; if (S.filtro.classe && S.filtro.classe !== 'tutte' && !inClasse(t.alunno)) S.filtro.classe = 'tutte';
   vai('revisione');

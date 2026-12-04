@@ -28,24 +28,15 @@ function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC
    che restano tutte raggiungibili come schede in cima alla pagina. gr = gruppo nella barra. */
 var SEZIONI = [
   { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'novita', 'sollecito'] },
-  { id: 'stats', t: 'Pagina pubblica e statistiche', gr: '', ico: 'statistiche', pag: ['statpub'] },
-  { id: 'regs', t: 'Regole dell\'attività', gr: '', ico: 'regole', pag: ['regole'] },
-  { id: 'ris', t: 'Glossario riservato', gr: '', ico: 'riservata', pag: ['riservata'] },
-  { id: 'scritto', t: 'Scritto', gr: 'La prova', ico: 'revisione', fase: 1, pag: ['revisione'] },
-  { id: 'quizs', t: 'Quiz', gr: 'La prova', ico: 'quiz', fase: 2, pag: ['quiz'] },
-  { id: 'allenas', t: 'Allenamento per l\'orale', gr: 'La prova', ico: 'orale', pag: ['allena'] },
-  { id: 'orales', t: 'Orale', gr: 'La prova', ico: 'orale', fase: 3, pag: ['orale'] },
-  { id: 'votis', t: 'Voti', gr: 'La prova', ico: 'voti', fase: 4, pag: ['voti'] },
-  { id: 'studenti', t: 'Studenti', gr: 'Classe', ico: 'situazione', pag: ['situazione', 'gestione', 'codici', 'consensi'] },
-  { id: 'cart', t: 'Cartelloni', gr: 'Classe', ico: 'cartelloni', pag: ['cartelloni', 'revcart'] },
-  { id: 'doc', t: 'Documenti', gr: 'Classe', ico: 'documenti', pag: ['documenti'] },
-  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni'] },
-  { id: 'bancas', t: 'Banca termini', gr: 'Gestione', ico: 'banca', pag: ['banca'] },
-  { id: 'promos', t: 'Promo App', gr: 'Gestione', ico: 'promo', pag: ['promo'] },
-  { id: 'arch', t: 'Archivio e backup', gr: 'Gestione', ico: 'edizioni', pag: ['edizioni', 'registro'] }
+  { id: 'prova', t: 'Prova', gr: '', ico: 'quiz', prova: true, pag: ['revisione', 'quiz', 'allena', 'orale', 'voti'] },
+  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'situazione', 'gestione', 'codici', 'consensi'] },
+  { id: 'termini', t: 'Termini', gr: '', ico: 'riservata', pag: ['termini', 'riservata'] },
+  { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
+  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'promo', 'edizioni', 'registro'] }
 ];
+/* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Allenamento', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Colleghi e numeri', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 function sezioneDi(id) { return SEZIONI.filter(function (z) { return z.pag.indexOf(id) >= 0; })[0] || SEZIONI[0]; }
 /* sezioni visibili a chi è entrato, ognuna con le sue pagine visibili */
@@ -64,6 +55,8 @@ function PAGINE() {
     { id: 'sollecito', gr: 'Lavoro', t: 'Da sollecitare', vis: !ro, bd: contaSollecito(), rosso: true },
     { id: 'statpub', gr: 'Lavoro', t: 'Statistiche pagina pubblica', vis: adm && !ro },
     { id: 'regole', gr: 'Lavoro', t: 'Regole dell\'attività', vis: !!S.d.regolamento },
+    { id: 'studenti', gr: 'Studenti', t: 'Studenti', vis: !!S.d.panoramica },
+    { id: 'termini', gr: 'Studenti', t: 'Termini', vis: true },
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
     { id: 'quiz', gr: 'Studenti', t: 'Quiz (seconda prova)', vis: !!S.d.quiz },
@@ -168,7 +161,7 @@ function barraAlta(p) {
   }
   return '<header class="tbar"><button class="smenu" onclick="document.body.classList.add(\'menu-on\')" aria-label="Apri il menu" aria-controls="side">☰</button>' +
     '<div class="ttit"><h1>' + esc(p.id === 'cruscotto' && !RO() ? saluto() : p.t) + '</h1><div class="tsub">' + esc(RO() ? 'Archivio · ' + ((S.d.edizioneArchivio || {}).nome || '') : (ed.nome || '') + (ed.as ? ' · a.s. ' + ed.as : '')) + (S.filtro.classe && S.filtro.classe !== 'tutte' ? ' · solo ' + esc(S.filtro.classe) : '') + '</div></div>' +
-    '<div class="tdx">' + (RO() ? '' : '<div class="tcerca" id="tcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" placeholder="Cerca uno studente o un termine…" autocomplete="off" oninput="cercaRapida(this.value)" onkeydown="tastoCerca(event)" aria-label="Cerca uno studente o un termine"><kbd>Ctrl K</kbd><div class="tris" id="tris" hidden></div></div>') + chips + '<button class="btn sec tb" onclick="ricarica(\'Dati aggiornati\')">Aggiorna</button><a class="btn sec tb" href="' + esc(urlPubblico()) + '" target="_blank" rel="noopener">Pagina pubblica</a></div></header>';
+    '<div class="tdx">' + (RO() ? '' : '<div class="tcerca" id="tcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" placeholder="Cerca studenti, termini, pagine…" autocomplete="off" oninput="cercaRapida(this.value)" onkeydown="tastoCerca(event)" aria-label="Cerca studenti, termini, pagine"><kbd>Ctrl K</kbd><div class="tris" id="tris" hidden></div></div>') + chips + '<button class="btn sec tb" onclick="ricarica(\'Dati aggiornati\')">Aggiorna</button><a class="btn sec tb" href="' + esc(urlPubblico()) + '" target="_blank" rel="noopener">Pagina pubblica</a></div></header>';
 }
 
 function vistaDocente() {
@@ -202,7 +195,8 @@ function schedeSezione(pag, pagine) {
   var vis = sezioniVisibili(pagine), z = sezioneDi(pag), tab = function (id, t, on, cl, bd) {
     return '<button class="ptab' + (on ? ' on' : '') + (cl ? ' ' + cl : '') + '" data-tab="' + id + '"' + (on ? ' aria-current="page"' : '') + ' onclick="vai(\'' + id + '\')">' + t + (bd ? ' <span class="pbd">' + bd + '</span>' : '') + '</button>';
   };
-  if (z.fase) {
+  if (z.prova) return barraFasi(pag, pagine);
+  if (false) {
     var fasi = vis.filter(function (x) { return x.z.fase; });
     if (fasi.length < 2) return '';
     return '<nav class="ptabs fasi" aria-label="Fasi della prova">' + fasi.map(function (x) { var p = x.pp[0]; return tab(p.id, x.z.fase + ' · ' + esc(x.z.t), x.z.id === z.id, 'f' + x.z.fase, p.bd); }).join('') + '</nav>';
@@ -281,7 +275,7 @@ var PAGINA = {
       ['Risposte date', (app + att) + '<small> / ' + ts.length + '</small>', Math.round((app + att) / n * 100) + '% dei termini', (app + att) / n, 'var(--a1)'],
       ['Da rivedere', riv, riv ? 'aspettano la tua revisione' : 'niente in attesa', null, 'var(--a1)', 'revisione'],
       ['Approvate', app + '<small> / ' + ts.length + '</small>', Math.round(app / n * 100) + '% definitive', app / n, 'var(--ok)'],
-      sol ? ['Da sollecitare', sol.length, escl ? escl + (escl === 1 ? ' escluso' : ' esclusi') : 'nessun escluso', null, 'var(--err)', 'sollecito'] : ['Alunni', al.length, escl ? escl + ' esclusi' : 'nessun escluso', null, 'var(--ink)']
+      sol ? ['Da sollecitare', sol.length, escl ? escl + (escl === 1 ? ' escluso' : ' esclusi') : 'nessun escluso', null, 'var(--err)', 'studenti\',S.stf=\'sollecitare'] : ['Alunni', al.length, escl ? escl + ' esclusi' : 'nessun escluso', null, 'var(--ink)']
     ];
     var h = og.passo + riquadroQuizOggi() + og.fasi + '<h2 class="dsez">A colpo d\'occhio</h2><section class="kpis">' + kpi.map(function (k) {
       var tag = k[5] ? 'button' : 'div';
@@ -290,6 +284,7 @@ var PAGINA = {
     }).join('') + '</section>';
     if (og.dafare) h += '<h2 class="dsez">Da fare</h2><div class="dgrid2' + (S.d.pubblicazione && LOC() ? '' : ' uno') + '">' + og.dafare + bloccoPubblica() + '</div>';
     else if (bloccoPubblica()) h += '<h2 class="dsez">Pagina pubblica</h2>' + bloccoPubblica(); // anche senza nulla «da fare» il comando per pubblicare resta qui
+    h += riquadroAllenaOggi() + bloccoOcchio();
     h += elencoStudentiOggi();
     h += bloccoStatCruscotto();
     h += bloccoSalute();
@@ -341,6 +336,8 @@ var PAGINA = {
     return h + (lista.map(function (t) { return cardDocente(t, f.lingua); }).join('') || '<div class="card muted">Nessun termine con questo filtro.</div>');
   },
   sollecito: function () { return bloccoSollecito(); },
+  studenti: function () { return paginaStudenti(); },
+  termini: function () { return paginaTermini(); },
   situazione: function () { return panoramica() + bloccoSituazione(); },
   gestione: function () { return bloccoGestione(); },
   voti: function () { return bloccoAdmin('voti') + bloccoArgo(); },

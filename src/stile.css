@@ -327,3 +327,11 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
 .pt-fare{border-left:4px solid #B4511A;background:#FFF6EE;border-radius:10px;padding:10px 14px}.pt-fare p{margin:4px 0 0;font-size:17px;line-height:1.45}
 .pt-bott{display:flex;flex-direction:column;gap:8px}.pt-bott .btn{justify-content:center;min-height:52px;font-size:18px;text-decoration:none}
 .pt-priv{border:1.5px solid #C77700;background:#FFF8EC;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.pt-priv p{margin:0;font-size:15px;line-height:1.45}.pt-priv .btn{justify-content:center;text-decoration:none}
+/* scheda studente e termine: termini cliccabili, tempo in app (04/12/2026) */
+.sk-g2{margin-top:2px}
+.sk-te{display:flex;flex-wrap:wrap;gap:6px}
+.sk-t{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid #DCD9D0;border-radius:10px;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.sk-t:hover{border-color:#1F5FA8}
+.sk-t .chip{font-size:11px;padding:1px 7px}
+.sk-t i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.sk-h.f5{color:#15212B}

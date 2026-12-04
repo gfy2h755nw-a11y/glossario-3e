@@ -342,6 +342,14 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
 .pt-fare{border-left:4px solid #B4511A;background:#FFF6EE;border-radius:10px;padding:10px 14px}.pt-fare p{margin:4px 0 0;font-size:17px;line-height:1.45}
 .pt-bott{display:flex;flex-direction:column;gap:8px}.pt-bott .btn{justify-content:center;min-height:52px;font-size:18px;text-decoration:none}
 .pt-priv{border:1.5px solid #C77700;background:#FFF8EC;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}.pt-priv p{margin:0;font-size:15px;line-height:1.45}.pt-priv .btn{justify-content:center;text-decoration:none}
+/* scheda studente e termine: termini cliccabili, tempo in app (04/12/2026) */
+.sk-g2{margin-top:2px}
+.sk-te{display:flex;flex-wrap:wrap;gap:6px}
+.sk-t{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border:1px solid #DCD9D0;border-radius:10px;background:#fff;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.sk-t:hover{border-color:#1F5FA8}
+.sk-t .chip{font-size:11px;padding:1px 7px}
+.sk-t i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.sk-h.f5{color:#15212B}
 /* ==========================================================================
    Restyling dell'area docenti (21/11/2026) — solo dentro .dapp e nella procedura guidata:
    l'app degli alunni, il quiz e la pagina pubblica non cambiano.
@@ -708,6 +716,31 @@ html.visore-aperto,html.visore-aperto body{overflow:hidden}
 /* finestre aperte dall'area docenti (scheda studente, conferme): stesso carattere dell'area docenti */
 body:has(.dapp) [role=dialog]{font-family:'Inter',system-ui,sans-serif}
 body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif}
+/* riorganizzazione 04/12/2026: barra delle fasi, elenchi con filtri, da tenere d'occhio */
+.dapp .fstep{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.dapp .fst{display:flex;align-items:center;gap:10px;text-align:left;min-height:62px;padding:10px 12px;border-radius:14px;border:1px solid #E1E6EB;border-top:5px solid var(--fc);background:#fff;color:#15212B;font:inherit;cursor:pointer}
+.dapp .fst:hover{border-color:var(--fc)}
+.dapp .fst .fn{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px 'Space Grotesk',sans-serif;background:#F0F3F6;color:var(--fc)}
+.dapp .fst.fatto .fn{background:var(--fc);color:#fff}
+.dapp .fst.on{background:var(--fc);border-color:var(--fc);color:#fff}
+.dapp .fst.on .fn{background:#fff;color:var(--fc)}
+.dapp .fst .ft{display:flex;flex-direction:column;min-width:0}
+.dapp .fst b{font:600 16px 'Space Grotesk',sans-serif}
+.dapp .fst small{font-size:12.5px;color:#5B6976;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dapp .fst.on small{color:#E8EEF3}
+.dapp .fst.prima{opacity:.85}
+.lnk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:#C5CED6;text-underline-offset:3px}
+.lnk:hover{color:#1F5FA8;text-decoration-color:#1F5FA8}
+.dapp .tbl.stud td{vertical-align:middle}
+.dapp i.dot,.sk-t i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dapp .occhio{display:flex;flex-direction:column;gap:0;padding:6px 16px}
+.dapp .occ{display:flex;align-items:center;gap:12px;padding:10px 0;border:0;border-top:1px solid #EEF1F4;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
+.dapp .occ:first-child{border-top:0}
+.dapp .occ:hover .otx b{color:#1F5FA8}
+.dapp .oav{flex:none;width:34px;height:34px;border-radius:50%;background:#E9EEF3;font:700 12px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center}
+.dapp .otx{flex:1;min-width:160px}
+.dapp .omsg{display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:700px){.dapp .fstep{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.dapp .fstep::-webkit-scrollbar{display:none}.dapp .fst{flex:0 0 156px}}
 </style>
 </head>
 <body>
@@ -6191,6 +6224,7 @@ function rcRipristina(id, btn) {
 function linkScheda(r) { return '<button class="lnk" data-scheda="' + r.id + '" onclick="schedaStudente(\'' + r.id + '\')" title="Apri la scheda dello studente">' + esc(r.nome) + '</button>'; }
 function schedaStudente(id) {
   var r = (S.d.panoramica || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  chiudiFinestra(); var ex = extraSchedaStudente(id); // frecce prima/dopo, termini, tempo in app (organizza.js)
   var v = votiDi(id), q = quizDi(id), o = v.orale, cod = ((S.d.codiciAlunni || []).filter(function (a) { return a.id === id; })[0] || {}).codice;
   var adm = !RO(), riga = function (k, val, nota) { return '<div class="sk-r"><span>' + k + '</span><b>' + val + '</b>' + (nota ? '<small>' + nota + '</small>' : '') + '</div>'; };
   var chip = [];
@@ -6199,7 +6233,7 @@ function schedaStudente(id) {
   if (r.proroga) chip.push('<span class="chip s-inviata">Proroga scritto al ' + esc(oraIt(r.proroga)) + '</span>');
   if (q.proroga) chip.push('<span class="chip s-inviata">Proroga quiz al ' + esc(oraIt(q.proroga)) + '</span>');
   if (q.sogliaPersonale != null || q.passoPersonale != null) chip.push('<span class="chip s-bozza">Regole personali nel quiz</span>');
-  var h = '<div class="row" style="gap:6px">' + '<span class="chip s-vuota">' + esc(etich(r)) + '</span>' + chip.join('') + '</div>' +
+  var h = ex.nav + '<div class="row" style="gap:6px">' + '<span class="chip s-vuota">' + esc(etich(r)) + '</span>' + chip.join('') + '</div>' +
     '<div class="sk-g">' +
       '<section><h4 class="sk-h f1">1 · Scritto</h4>' +
         riga('Voto dello scritto', r.escluso ? 'escluso' : fv(v.voto), v.manuale != null ? 'voto inserito da te (calcolato ' + fv(v.calcolato) + ')' : '') +
@@ -6216,7 +6250,7 @@ function schedaStudente(id) {
           riga('Interrogazione', q.superata ? (q.piano ? esc(giornoIt(q.piano.data)) + (q.piano.ora ? ', ' + q.piano.ora + 'ª ora' : '') : 'da programmare') : 'non ancora ammesso', '')) + rigaAllenaScheda(id) + '</section>' +
       '<section><h4 class="sk-h f4">4 · Voto finale</h4>' + riga('Finale', v.finale != null ? '<span style="font-size:22px">' + fv(v.finale) + '</span>' : '—', v.finale == null ? (q.stato === 'scaduto' ? 'senza voto: quiz non completato' : 'manca l\'orale') : '') +
         riga('Giudizio', '', esc(giudizioDi(id))) + '</section>' +
-    '</div>' +
+    '</div>' + (ex.corpo ? '<div class="sk-g sk-g2">' + ex.corpo + '</div>' : '') +
     (cod ? '<div class="row" style="gap:8px;align-items:center"><span class="muted">Codice personale</span><code class="disp" style="font-size:18px;letter-spacing:.08em">' + esc(cod) + '</code><button class="btn sec tb" onclick="copiaTesto(\'' + esc(cod) + '\',this)">Copia</button></div>' : '');
   var az = [];
   if (adm && PUO('studenti')) az.push({ t: 'Proroga dello scritto o passaggio dei termini', f: function () { S.gs = { classe: r.classe || CLASSI()[0], id: id }; vai('gestione'); } });
@@ -6396,24 +6430,15 @@ function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC
    che restano tutte raggiungibili come schede in cima alla pagina. gr = gruppo nella barra. */
 var SEZIONI = [
   { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'novita', 'sollecito'] },
-  { id: 'stats', t: 'Pagina pubblica e statistiche', gr: '', ico: 'statistiche', pag: ['statpub'] },
-  { id: 'regs', t: 'Regole dell\'attività', gr: '', ico: 'regole', pag: ['regole'] },
-  { id: 'ris', t: 'Glossario riservato', gr: '', ico: 'riservata', pag: ['riservata'] },
-  { id: 'scritto', t: 'Scritto', gr: 'La prova', ico: 'revisione', fase: 1, pag: ['revisione'] },
-  { id: 'quizs', t: 'Quiz', gr: 'La prova', ico: 'quiz', fase: 2, pag: ['quiz'] },
-  { id: 'allenas', t: 'Allenamento per l\'orale', gr: 'La prova', ico: 'orale', pag: ['allena'] },
-  { id: 'orales', t: 'Orale', gr: 'La prova', ico: 'orale', fase: 3, pag: ['orale'] },
-  { id: 'votis', t: 'Voti', gr: 'La prova', ico: 'voti', fase: 4, pag: ['voti'] },
-  { id: 'studenti', t: 'Studenti', gr: 'Classe', ico: 'situazione', pag: ['situazione', 'gestione', 'codici', 'consensi'] },
-  { id: 'cart', t: 'Cartelloni', gr: 'Classe', ico: 'cartelloni', pag: ['cartelloni', 'revcart'] },
-  { id: 'doc', t: 'Documenti', gr: 'Classe', ico: 'documenti', pag: ['documenti'] },
-  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni'] },
-  { id: 'bancas', t: 'Banca termini', gr: 'Gestione', ico: 'banca', pag: ['banca'] },
-  { id: 'promos', t: 'Promo App', gr: 'Gestione', ico: 'promo', pag: ['promo'] },
-  { id: 'arch', t: 'Archivio e backup', gr: 'Gestione', ico: 'edizioni', pag: ['edizioni', 'registro'] }
+  { id: 'prova', t: 'Prova', gr: '', ico: 'quiz', prova: true, pag: ['revisione', 'quiz', 'allena', 'orale', 'voti'] },
+  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'situazione', 'gestione', 'codici', 'consensi'] },
+  { id: 'termini', t: 'Termini', gr: '', ico: 'riservata', pag: ['termini', 'riservata'] },
+  { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
+  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'promo', 'edizioni', 'registro'] }
 ];
+/* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Allenamento', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Colleghi e numeri', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 function sezioneDi(id) { return SEZIONI.filter(function (z) { return z.pag.indexOf(id) >= 0; })[0] || SEZIONI[0]; }
 /* sezioni visibili a chi è entrato, ognuna con le sue pagine visibili */
@@ -6432,6 +6457,8 @@ function PAGINE() {
     { id: 'sollecito', gr: 'Lavoro', t: 'Da sollecitare', vis: !ro, bd: contaSollecito(), rosso: true },
     { id: 'statpub', gr: 'Lavoro', t: 'Statistiche pagina pubblica', vis: adm && !ro },
     { id: 'regole', gr: 'Lavoro', t: 'Regole dell\'attività', vis: !!S.d.regolamento },
+    { id: 'studenti', gr: 'Studenti', t: 'Studenti', vis: !!S.d.panoramica },
+    { id: 'termini', gr: 'Studenti', t: 'Termini', vis: true },
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
     { id: 'quiz', gr: 'Studenti', t: 'Quiz (seconda prova)', vis: !!S.d.quiz },
@@ -6536,7 +6563,7 @@ function barraAlta(p) {
   }
   return '<header class="tbar"><button class="smenu" onclick="document.body.classList.add(\'menu-on\')" aria-label="Apri il menu" aria-controls="side">☰</button>' +
     '<div class="ttit"><h1>' + esc(p.id === 'cruscotto' && !RO() ? saluto() : p.t) + '</h1><div class="tsub">' + esc(RO() ? 'Archivio · ' + ((S.d.edizioneArchivio || {}).nome || '') : (ed.nome || '') + (ed.as ? ' · a.s. ' + ed.as : '')) + (S.filtro.classe && S.filtro.classe !== 'tutte' ? ' · solo ' + esc(S.filtro.classe) : '') + '</div></div>' +
-    '<div class="tdx">' + (RO() ? '' : '<div class="tcerca" id="tcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" placeholder="Cerca uno studente o un termine…" autocomplete="off" oninput="cercaRapida(this.value)" onkeydown="tastoCerca(event)" aria-label="Cerca uno studente o un termine"><kbd>Ctrl K</kbd><div class="tris" id="tris" hidden></div></div>') + chips + '<button class="btn sec tb" onclick="ricarica(\'Dati aggiornati\')">Aggiorna</button><a class="btn sec tb" href="' + esc(urlPubblico()) + '" target="_blank" rel="noopener">Pagina pubblica</a></div></header>';
+    '<div class="tdx">' + (RO() ? '' : '<div class="tcerca" id="tcerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="tq" type="search" placeholder="Cerca studenti, termini, pagine…" autocomplete="off" oninput="cercaRapida(this.value)" onkeydown="tastoCerca(event)" aria-label="Cerca studenti, termini, pagine"><kbd>Ctrl K</kbd><div class="tris" id="tris" hidden></div></div>') + chips + '<button class="btn sec tb" onclick="ricarica(\'Dati aggiornati\')">Aggiorna</button><a class="btn sec tb" href="' + esc(urlPubblico()) + '" target="_blank" rel="noopener">Pagina pubblica</a></div></header>';
 }
 
 function vistaDocente() {
@@ -6570,7 +6597,8 @@ function schedeSezione(pag, pagine) {
   var vis = sezioniVisibili(pagine), z = sezioneDi(pag), tab = function (id, t, on, cl, bd) {
     return '<button class="ptab' + (on ? ' on' : '') + (cl ? ' ' + cl : '') + '" data-tab="' + id + '"' + (on ? ' aria-current="page"' : '') + ' onclick="vai(\'' + id + '\')">' + t + (bd ? ' <span class="pbd">' + bd + '</span>' : '') + '</button>';
   };
-  if (z.fase) {
+  if (z.prova) return barraFasi(pag, pagine);
+  if (false) {
     var fasi = vis.filter(function (x) { return x.z.fase; });
     if (fasi.length < 2) return '';
     return '<nav class="ptabs fasi" aria-label="Fasi della prova">' + fasi.map(function (x) { var p = x.pp[0]; return tab(p.id, x.z.fase + ' · ' + esc(x.z.t), x.z.id === z.id, 'f' + x.z.fase, p.bd); }).join('') + '</nav>';
@@ -6649,7 +6677,7 @@ var PAGINA = {
       ['Risposte date', (app + att) + '<small> / ' + ts.length + '</small>', Math.round((app + att) / n * 100) + '% dei termini', (app + att) / n, 'var(--a1)'],
       ['Da rivedere', riv, riv ? 'aspettano la tua revisione' : 'niente in attesa', null, 'var(--a1)', 'revisione'],
       ['Approvate', app + '<small> / ' + ts.length + '</small>', Math.round(app / n * 100) + '% definitive', app / n, 'var(--ok)'],
-      sol ? ['Da sollecitare', sol.length, escl ? escl + (escl === 1 ? ' escluso' : ' esclusi') : 'nessun escluso', null, 'var(--err)', 'sollecito'] : ['Alunni', al.length, escl ? escl + ' esclusi' : 'nessun escluso', null, 'var(--ink)']
+      sol ? ['Da sollecitare', sol.length, escl ? escl + (escl === 1 ? ' escluso' : ' esclusi') : 'nessun escluso', null, 'var(--err)', 'studenti\',S.stf=\'sollecitare'] : ['Alunni', al.length, escl ? escl + ' esclusi' : 'nessun escluso', null, 'var(--ink)']
     ];
     var h = og.passo + riquadroQuizOggi() + og.fasi + '<h2 class="dsez">A colpo d\'occhio</h2><section class="kpis">' + kpi.map(function (k) {
       var tag = k[5] ? 'button' : 'div';
@@ -6658,6 +6686,7 @@ var PAGINA = {
     }).join('') + '</section>';
     if (og.dafare) h += '<h2 class="dsez">Da fare</h2><div class="dgrid2' + (S.d.pubblicazione && LOC() ? '' : ' uno') + '">' + og.dafare + bloccoPubblica() + '</div>';
     else if (bloccoPubblica()) h += '<h2 class="dsez">Pagina pubblica</h2>' + bloccoPubblica(); // anche senza nulla «da fare» il comando per pubblicare resta qui
+    h += riquadroAllenaOggi() + bloccoOcchio();
     h += elencoStudentiOggi();
     h += bloccoStatCruscotto();
     h += bloccoSalute();
@@ -6709,6 +6738,8 @@ var PAGINA = {
     return h + (lista.map(function (t) { return cardDocente(t, f.lingua); }).join('') || '<div class="card muted">Nessun termine con questo filtro.</div>');
   },
   sollecito: function () { return bloccoSollecito(); },
+  studenti: function () { return paginaStudenti(); },
+  termini: function () { return paginaTermini(); },
   situazione: function () { return panoramica() + bloccoSituazione(); },
   gestione: function () { return bloccoGestione(); },
   voti: function () { return bloccoAdmin('voti') + bloccoArgo(); },
@@ -8694,13 +8725,12 @@ function barraBasso(pag, pagine) {
   var id = function (x) { return pagine.some(function (p) { return p.id === x; }); };
   var z = sezioneDi(pag).id, bd = function (n) { return n ? '<span class="bbd">' + n + '</span>' : ''; };
   var oggi = RO() ? 0 : (contaDaRivedere() ? 1 : 0) + (righeDaSollecitare().length ? 1 : 0);
-  var prova = ['revisione', 'quiz', 'orale', 'voti'].filter(id)[0], classe = ['situazione', 'gestione', 'codici'].filter(id)[0];
-  var pub = id('statpub') ? 'statpub' : id('documenti') ? 'documenti' : null;
+  var prova = ['revisione', 'quiz', 'allena', 'orale', 'voti'].filter(id)[0], classe = ['studenti', 'situazione', 'gestione', 'codici'].filter(id)[0];
   var v = [
     ['cruscotto', 'Oggi', 'cruscotto', z === 'oggi', oggi],
-    prova ? [prova, 'Prova', 'revisione', ['scritto', 'quizs', 'orales', 'votis'].indexOf(z) >= 0, RO() ? 0 : contaDaRivedere()] : null,
-    classe ? [classe, 'Classe', 'situazione', z === 'studenti', RO() ? 0 : righeDaSollecitare().length] : null,
-    pub ? [pub, pub === 'statpub' ? 'Pubblica' : 'Documenti', pub === 'statpub' ? 'statistiche' : 'documenti', z === 'stats' || z === 'doc', 0] : null
+    prova ? [prova, 'Prova', 'quiz', z === 'prova', RO() ? 0 : contaDaRivedere()] : null,
+    classe ? [classe, 'Studenti', 'situazione', z === 'studenti', RO() ? 0 : righeDaSollecitare().length] : null,
+    id('termini') ? ['termini', 'Termini', 'riservata', z === 'termini', 0] : null
   ].filter(Boolean);
   return '<nav class="dbasso" aria-label="Sezioni principali">' + v.map(function (x) {
     return '<button class="' + (x[3] ? 'on' : '') + '" onclick="vai(\'' + x[0] + '\')"' + (x[3] ? ' aria-current="page"' : '') + '>' + svgIco(x[2]) + '<span>' + x[1] + '</span>' + bd(x[4]) + '</button>';
@@ -8716,10 +8746,10 @@ function cercaRapida(q) {
   if (q.length < 2) { box.hidden = true; box.innerHTML = ''; RIC.el = []; return; }
   var al = (S.d.alunni || []).filter(function (a) { return normR(a.nome).indexOf(q) >= 0; }).slice(0, 5).map(function (a) { return { t: 'a', id: a.id, nome: a.nome, sub: 'Studente · ' + (a.classe || '') }; });
   var te = (S.d.termini || []).filter(function (t) { return normR(t.it + ' ' + (t.en || '')).indexOf(q) >= 0; }).slice(0, 6).map(function (t) { var a = area(t.area); return { t: 't', id: t.id, nome: t.it, sub: 'Termine · area ' + t.area + ' · ' + nomeAlunno(t.alunno) + ' · ' + statoBreve(t.statoIt), col: a && a.colore }; });
-  RIC.el = al.concat(te); RIC.i = 0;
+  RIC.el = al.concat(te).concat(pagineCercabili(q)); RIC.i = 0;
   box.innerHTML = RIC.el.length ? RIC.el.map(function (x, i) {
-    return '<button class="tri' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" onmousedown="event.preventDefault();apriRisultato(' + i + ')"><span class="trk" style="' + (x.col ? 'background:' + x.col : '') + '">' + (x.t === 'a' ? '👤' : '') + '</span><span><b>' + esc(x.nome) + '</b><small>' + esc(x.sub) + '</small></span></button>';
-  }).join('') : '<div class="trv">Nessuno studente o termine per «' + esc(q) + '»</div>';
+    return '<button class="tri' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" onmousedown="event.preventDefault();apriRisultato(' + i + ')"><span class="trk" style="' + (x.col ? 'background:' + x.col : '') + '">' + (x.t === 'a' ? '👤' : x.t === 'p' ? '→' : '') + '</span><span><b>' + esc(x.nome) + '</b><small>' + esc(x.sub) + '</small></span></button>';
+  }).join('') : '<div class="trv">Nessuno studente, termine o pagina per «' + esc(q) + '»</div>';
   box.hidden = false;
 }
 function statoBreve(s) { return { approvata: 'approvata', inviata: 'da rivedere', correggere: 'rimandata', '': 'senza risposta' }[s || ''] || s; }
@@ -8731,7 +8761,9 @@ function tastoCerca(e) {
 }
 function apriRisultato(i) {
   var x = RIC.el[i]; if (!x) return;
-  if (x.t === 'a') { var a = S.d.alunni.filter(function (y) { return y.id === x.id; })[0]; S.sit = { classe: (a && a.classe) || CLASSI()[0], id: x.id }; vai('situazione'); return; }
+  if (x.t === 'p') { vai(x.id); return; }
+  if (x.t === 'a') { if ((S.d.panoramica || []).some(function (r) { return r.id === x.id; })) { schedaStudente(x.id); return; } var a = S.d.alunni.filter(function (y) { return y.id === x.id; })[0]; S.sit = { classe: (a && a.classe) || CLASSI()[0], id: x.id }; vai('situazione'); return; }
+  if (x.t === 't' && S.d.termini.some(function (y) { return y.id === x.id; })) { schedaTermine(x.id); return; }
   var t = S.d.termini.filter(function (y) { return y.id === x.id; })[0]; if (!t) return;
   S.filtro.area = String(t.area); S.filtro.stato = 'tutti'; S.filtro.lingua = 'it'; if (S.filtro.classe && S.filtro.classe !== 'tutte' && !inClasse(t.alunno)) S.filtro.classe = 'tutte';
   vai('revisione');
@@ -8767,6 +8799,237 @@ function stampaRegole() {
     '<footer>IIS «E. Barsanti» · sede Salvetti · Massa (MS) · documento generato dall\'app del glossario, con le impostazioni in vigore</footer></body></html>';
   w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* niente */ } }, 400);
 }
+
+/* ---------- nuova organizzazione della parte docente (04/12/2026) ----------
+   Solo viste: nessun dato nuovo, nessuna scrittura. Elenco studenti con filtri, elenco termini con filtri,
+   scheda del termine, barra delle fasi, «da tenere d'occhio», studente prima/dopo nella scheda, ricerca anche delle pagine. */
+
+/* ---------- le fasi della prova, in cima alle pagine della sezione «Prova» ---------- */
+var FASI_P = [
+  { pag: 'revisione', n: 1, t: 'Scritto', col: '#1F5FA8' },
+  { pag: 'quiz', n: 2, t: 'Quiz', col: '#6B4FA0' },
+  { pag: 'allena', n: 3, t: 'Allenamento', col: '#0F6E56' },
+  { pag: 'orale', n: 4, t: 'Orale', col: '#B4511A' },
+  { pag: 'voti', n: 5, t: 'Voti', col: '#15212B' }
+];
+function statoFase(pag) {
+  var now = Date.now(), A = S.d.admin || {}, cl = S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI();
+  var PAN = (S.d.panoramica || []).filter(function (r) { return inClasse(r.id); });
+  if (pag === 'revisione') {
+    var d = cl.map(datePerClasse), sc = d.map(function (x) { return Date.parse(x.scadenzaIt); }).filter(isFinite), pa = d.map(function (x) { return Date.parse(x.partenza); }).filter(isFinite);
+    if (pa.length && now < Math.min.apply(null, pa)) return { t: 'parte ' + oraIt(new Date(Math.min.apply(null, pa)).toISOString()), st: 'prima' };
+    if (sc.length && now > Math.max.apply(null, sc)) return { t: 'chiuso ' + dataBreve(new Date(Math.max.apply(null, sc)).toISOString()), st: 'fatto' };
+    return { t: sc.length ? 'scade ' + dataBreve(new Date(Math.max.apply(null, sc)).toISOString()) : 'in corso', st: 'on' };
+  }
+  if (pag === 'quiz') {
+    var q = (A.impostazioni && A.impostazioni.quiz) || null; if (!q) return { t: 'non previsto', st: 'prima' };
+    var s = cl.map(function (c) { return (q.scadenze || {})[c]; }).filter(Boolean).map(Date.parse);
+    var sup = (S.d.quiz || []).filter(function (x) { return inClasse(x.id) && x.stato === 'superato'; }).length;
+    if (!s.length) return { t: 'date da fissare', st: 'prima' };
+    if (now > Math.max.apply(null, s)) return { t: 'chiuso · ' + sup + ' superati', st: 'fatto' };
+    return { t: sup + ' su ' + PAN.length + ' superato', st: 'on' };
+  }
+  if (pag === 'allena') {
+    var al = A.allenamento; if (!al) return { t: '—', st: 'prima' };
+    var n = PAN.filter(function (r) { return (A.allena || {})[r.id]; }).length;
+    return al.aperto ? { t: 'aperto · ' + n + ' si allenano', st: 'on' } : al.dal ? { t: 'chiuso · ' + n + ' si sono allenati', st: 'fatto' } : { t: 'chiuso', st: 'prima' };
+  }
+  if (pag === 'orale') {
+    var fatti = PAN.filter(function (r) { return votiDi(r.id).orale; }).length, amm = PAN.filter(function (r) { return quizDi(r.id).superata; }).length;
+    return fatti ? { t: fatti + ' interrogati su ' + amm, st: fatti >= amm && amm ? 'fatto' : 'on' } : { t: amm ? amm + ' ammessi' : 'dopo il quiz', st: amm ? 'on' : 'prima' };
+  }
+  var fin = PAN.filter(function (r) { return votiDi(r.id).finale != null; }).length;
+  return { t: fin ? fin + ' voti finali su ' + PAN.length : 'dopo l\'orale', st: fin && fin >= PAN.length ? 'fatto' : fin ? 'on' : 'prima' };
+}
+function barraFasi(pag, pagine) {
+  var vis = {}; pagine.forEach(function (p) { vis[p.id] = 1; });
+  var ff = FASI_P.filter(function (f) { return vis[f.pag]; });
+  if (ff.length < 2) return '';
+  return '<nav class="fstep" aria-label="Fasi della prova">' + ff.map(function (f) {
+    var s = statoFase(f.pag), on = f.pag === pag;
+    return '<button class="fst ' + s.st + (on ? ' on' : '') + '" data-tab="' + f.pag + '" style="--fc:' + f.col + '"' + (on ? ' aria-current="page"' : '') + ' onclick="vai(\'' + f.pag + '\')">' +
+      '<span class="fn">' + (s.st === 'fatto' ? '✓' : f.n) + '</span><span class="ft"><b>' + f.t + '</b><small>' + esc(s.t) + '</small></span></button>';
+  }).join('') + '</nav>';
+}
+
+/* ---------- elenco degli studenti con filtri (i numeri delle altre pagine aprono questo elenco già filtrato) ---------- */
+var FILTRI_ST = [
+  ['tutti', 'Tutti'],
+  ['sollecitare', 'Da sollecitare'],
+  ['rivedere', 'Con risposte da rivedere'],
+  ['quiz_mai', 'Quiz non iniziato'],
+  ['quiz_corso', 'Quiz in corso'],
+  ['quiz_sup', 'Quiz superato'],
+  ['orale_da', 'Orale da fare'],
+  ['mai_allenati', 'Mai allenati'],
+  ['prob_bassa', 'Probabilità sotto il 40%'],
+  ['consenso', 'Senza consenso'],
+  ['esclusi', 'Esclusi']
+];
+function righeStudenti(f) {
+  var A = S.d.admin || {}, AL = A.allena || {}, CNS = A.consensi || null;
+  var sol = {}; righeDaSollecitare().forEach(function (r) { sol[r.id] = 1; });
+  return (S.d.panoramica || []).filter(function (r) { return inClasse(r.id); }).filter(function (r) {
+    var q = quizDi(r.id), g = statoQuizBreve(q).g, z = AL[r.id];
+    switch (f) {
+      case 'sollecitare': return sol[r.id];
+      case 'rivedere': return r.daApprovare > 0;
+      case 'quiz_mai': return !r.escluso && (g === 'mai');
+      case 'quiz_corso': return g === 'corso' || g === 'fermo';
+      case 'quiz_sup': return g === 'superato';
+      case 'orale_da': return q.superata && !votiDi(r.id).orale;
+      case 'mai_allenati': return !r.escluso && !z && !((A.attivita || {})[r.id] || {}).minutiAllena;
+      case 'prob_bassa': return z && z.stima.prob < 40;
+      case 'consenso': return CNS && statoConsenso(CNS[r.id]) !== 'si';
+      case 'esclusi': return r.escluso;
+      default: return true;
+    }
+  }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'it'); });
+}
+function vaiStudenti(f) { S.stf = f || 'tutti'; vai('studenti'); }
+function paginaStudenti() {
+  var f = S.stf || 'tutti', A = S.d.admin || {}, AL = A.allena || {}, att = A.attivita || {}, CNS = A.consensi || null;
+  var conta = {}; FILTRI_ST.forEach(function (x) { conta[x[0]] = righeStudenti(x[0]).length; });
+  var righe = righeStudenti(f);
+  S.ordineSt = righe.map(function (r) { return r.id; });
+  var h = '<section class="card stack" style="gap:12px"><div class="ofil" role="group" aria-label="Filtri">' + FILTRI_ST.filter(function (x) { return x[0] === 'tutti' || conta[x[0]] || x[0] === f; }).filter(function (x) {
+    return !(x[0] === 'consenso' && !CNS) && !((x[0] === 'mai_allenati' || x[0] === 'prob_bassa') && !A.allenamento);
+  }).map(function (x) {
+    return '<button class="qchip' + (x[0] === f ? ' on' : '') + '" data-stf="' + x[0] + '" aria-pressed="' + (x[0] === f) + '" onclick="vaiStudenti(\'' + x[0] + '\')">' + x[1] + ' <b>' + conta[x[0]] + '</b></button>';
+  }).join('') + '</div>';
+  if (!righe.length) return h + '<p class="muted" style="margin:0">Nessuno studente in questo elenco.</p></section>';
+  h += '<div style="overflow-x:auto"><table class="tbl stud"><thead><tr><th>Studente</th><th>Scritto</th><th>Quiz</th>' + (A.allenamento ? '<th>Allenamento</th>' : '') + '<th>Orale</th><th style="text-align:right">Voto</th><th style="text-align:right">Tempo in app</th>' + (CNS ? '<th>Consenso</th>' : '') + '</tr></thead><tbody>' +
+    righe.map(function (r) {
+      var q = quizDi(r.id), sq = statoQuizBreve(q), v = votiDi(r.id), z = AL[r.id], x = att[r.id] || {}, sc = scrittoDi(r);
+      return '<tr data-st="' + esc(r.id) + '"><td><button class="lnk" onclick="schedaStudente(\'' + esc(r.id) + '\')"><b>' + esc(r.nome) + '</b></button> <span class="muted" style="font-size:13px">' + esc(etich(r)) + '</span></td>' +
+        '<td>' + (r.escluso ? '<span class="muted">escluso</span>' : sc.date + ' / ' + sc.tot + (r.daApprovare ? ' <span class="chip s-inviata">' + r.daApprovare + ' da rivedere</span>' : '')) + '</td>' +
+        '<td><span class="qc ' + sq.c + '">' + esc(sq.t) + '</span></td>' +
+        (A.allenamento ? '<td>' + (z ? '<b style="color:' + (z.stima.prob >= 60 ? 'var(--ok)' : z.stima.prob >= 40 ? '#9A4A00' : 'var(--err)') + '">' + z.stima.prob + '%</b> <span class="muted" style="font-size:13px">' + durata(x.minutiAllena || 0) + '</span>' : '<span class="muted">—</span>') + '</td>' : '') +
+        '<td>' + (v.orale ? fv(v.orale.voto) : q.superata ? (q.piano ? esc(giornoBreve(q.piano.data)) + (q.piano.ora ? ' · ' + q.piano.ora + 'ª' : '') : '<span class="muted">da programmare</span>') : '<span class="muted">—</span>') + '</td>' +
+        '<td class="n">' + (v.finale != null ? '<b>' + fv(v.finale) + '</b>' : v.voto != null && !r.escluso ? fv(v.voto) + ' <span class="muted" style="font-size:12px">scritto</span>' : '—') + '</td>' +
+        '<td class="n">' + (x.minuti ? durata(x.minuti) : '—') + '</td>' +
+        (CNS ? '<td>' + segnoConsenso(CNS[r.id], true) + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody></table></div><p class="muted" style="margin:0;font-size:13px">Clicca un nome per la scheda completa; nella scheda le frecce passano allo studente prima e dopo di questo elenco.</p></section>';
+  return h;
+}
+
+/* ---------- elenco dei termini con filtri e scheda del termine ---------- */
+var FILTRI_TE = [['tutti', 'Tutti'], ['inviata', 'Da rivedere'], ['correggere', 'Rimandati'], ['vuota', 'Senza risposta'], ['approvata', 'Approvati'], ['difficili', 'Più sbagliati nell\'allenamento']];
+function erroriAllenamento() {
+  var AL = (S.d.admin || {}).allena || {}, n = {};
+  Object.keys(AL).forEach(function (id) { if (!inClasse(id)) return; (AL[id].difficili || []).forEach(function (d) { n[d.t] = (n[d.t] || 0) + 1; }); });
+  return n;
+}
+function vaiTermini(f) { S.tef = f || 'tutti'; vai('termini'); }
+function paginaTermini() {
+  var f = S.tef || 'tutti', ar = S.tea || 'tutte', err = erroriAllenamento();
+  var tutti = S.d.termini.filter(function (t) { return inClasse(t.alunno); });
+  var passa = function (t, ff) {
+    if (ff === 'difficili') return err[t.it] > 0;
+    if (ff === 'vuota') return !t.statoIt;
+    return ff === 'tutti' || t.statoIt === ff;
+  };
+  var conta = {}; FILTRI_TE.forEach(function (x) { conta[x[0]] = tutti.filter(function (t) { return passa(t, x[0]); }).length; });
+  var righe = tutti.filter(function (t) { return passa(t, f) && (ar === 'tutte' || String(t.area) === ar); });
+  righe.sort(f === 'difficili' ? function (a, b) { return (err[b.it] || 0) - (err[a.it] || 0) || a.it.localeCompare(b.it, 'it'); } : function (a, b) { return a.area - b.area || a.it.localeCompare(b.it, 'it'); });
+  S.ordineTe = righe.map(function (t) { return t.id; });
+  var h = '<section class="card stack" style="gap:12px"><div class="ofil" role="group" aria-label="Filtri">' + FILTRI_TE.filter(function (x) { return x[0] === 'tutti' || conta[x[0]] || x[0] === f; }).map(function (x) {
+    return '<button class="qchip' + (x[0] === f ? ' on' : '') + '" data-tef="' + x[0] + '" aria-pressed="' + (x[0] === f) + '" onclick="vaiTermini(\'' + x[0] + '\')">' + x[1] + ' <b>' + conta[x[0]] + '</b></button>';
+  }).join('') + '</div><div class="ofil" role="group" aria-label="Aree">' + [{ n: 'tutte', it: 'Tutte le aree' }].concat(S.d.aree).map(function (a) {
+    var on = String(a.n) === ar;
+    return '<button class="qchip' + (on ? ' on' : '') + '" onclick="S.tea=\'' + a.n + '\';vai(\'termini\')">' + (a.colore ? '<i class="dot" style="background:' + esc(a.colore) + '"></i>' : '') + esc(a.it) + '</button>';
+  }).join('') + '</div>';
+  if (!righe.length) return h + '<p class="muted" style="margin:0">Nessun termine in questo elenco.</p></section>';
+  h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Termine</th><th>Area</th><th>Studente</th><th>Stato</th>' + (Object.keys(err).length ? '<th style="text-align:right">Fra i più difficili per</th>' : '') + '</tr></thead><tbody>' +
+    righe.slice(0, 400).map(function (t) {
+      var a = area(t.area) || {};
+      return '<tr data-te="' + esc(t.id) + '"><td><button class="lnk" onclick="schedaTermine(\'' + esc(t.id) + '\')"><b>' + esc(t.it) + '</b></button>' + (EN() && t.en ? ' <span class="muted" style="font-size:13px">' + esc(t.en) + '</span>' : '') + '</td>' +
+        '<td><i class="dot" style="background:' + esc(a.colore || '#15212B') + '"></i>' + esc(a.it || ('Area ' + t.area)) + '</td>' +
+        '<td><button class="lnk" onclick="schedaStudente(\'' + esc(t.alunno) + '\')">' + esc(nomeAlunno(t.alunno)) + '</button></td>' +
+        '<td><span class="chip s-' + (t.statoIt || 'vuota') + '">' + esc(statoBreve(t.statoIt)) + '</span></td>' +
+        (Object.keys(err).length ? '<td class="n">' + (err[t.it] ? err[t.it] + (err[t.it] === 1 ? ' studente' : ' studenti') : '—') + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody></table></div>' + (righe.length > 400 ? '<p class="muted" style="margin:0">Ne mostro 400 su ' + righe.length + ': scegli un\'area per vederli tutti.</p>' : '') + '</section>';
+  return h;
+}
+function schedaTermine(id) {
+  var t = S.d.termini.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+  chiudiFinestra();
+  var a = area(t.area) || {}, err = erroriAllenamento()[t.it] || 0, ord = S.ordineTe || [], i = ord.indexOf(id);
+  var riga = function (k, val, nota) { return '<div class="sk-r"><span>' + k + '</span><b>' + val + '</b>' + (nota ? '<small>' + nota + '</small>' : '') + '</div>'; };
+  var h = navPrecSucc(ord, i, 'schedaTermine') +
+    '<div class="row" style="gap:6px"><span class="chip" style="background:' + esc(a.colore || '#15212B') + ';color:#fff">' + esc(a.it || ('Area ' + t.area)) + '</span><span class="chip s-' + (t.statoIt || 'vuota') + '">' + esc(statoBreve(t.statoIt)) + '</span>' + (t.ereditato ? '<span class="chip s-bozza">passato da un altro studente</span>' : '') + '</div>' +
+    (EN() && t.en ? '<p class="muted" style="margin:0">Inglese: <b>' + esc(t.en) + '</b></p>' : '') +
+    '<div class="sk-g"><section><h4 class="sk-h f1">Definizione</h4>' +
+      (t.sceltaIt ? riga('Scelta dallo studente', '', esc(t.sceltaIt) + (t.okIt === true ? ' <b style="color:var(--ok)">✓ giusta</b>' : t.okIt === false ? ' <b style="color:var(--err)">✕ sbagliata</b>' : '')) : riga('Scelta dallo studente', 'nessuna risposta', '')) +
+      (t.okIt !== true && t.giustaIt ? riga('Definizione giusta', '', esc(t.giustaIt)) : '') +
+      (t.commIt ? riga('Tuo commento', '', esc(t.commIt)) : '') + '</section>' +
+    '<section><h4 class="sk-h f2">Storia</h4>' + riga('Studente', '<button class="lnk" onclick="schedaStudente(\'' + esc(t.alunno) + '\')">' + esc(nomeAlunno(t.alunno)) + '</button>', t.alunnoOrig ? 'prima era di ' + esc(nomeAlunno(t.alunnoOrig)) : '') +
+      riga('Tentativi', String(t.tentIt || 0), t.primoOkIt ? 'giusta al primo colpo' : '') +
+      ((t.storiaIt || []).length ? riga('Risposte date', '', (t.storiaIt || []).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + esc(dataBreve(x.at)) + ' · ' + esc(String(x.t).slice(0, 90)) + (String(x.t).length > 90 ? '…' : ''); }).join('<br>')) : '') +
+      (err ? riga('Nell\'allenamento', err + (err === 1 ? ' studente' : ' studenti'), 'lo hanno fra i termini più difficili') : '') + '</section></div>';
+  var az = [];
+  if (PUO('revisione') && !RO()) az.push({ t: 'Apri nella revisione dello scritto', f: function () { S.filtro.area = String(t.area); S.filtro.stato = 'tutti'; S.filtro.lingua = 'it'; vai('revisione'); setTimeout(function () { var c = document.querySelector('[data-tid="' + id + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('trovato'); } }, 60); } });
+  az.push({ t: 'Vedi il cartellone dell\'area', f: function () { S.poster = t.area; vai('cartelloni'); } });
+  finestra(t.it, h, az, 'chiudi');
+}
+/* scheda aperta sopra la pagina: chiusa prima di aprirne un'altra (studente prima/dopo) */
+function chiudiFinestra() { var o = document.getElementById('riamm'); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: false })); }
+function navPrecSucc(ord, i, fn) {
+  if (i < 0 || ord.length < 2) return '';
+  var p = ord[i - 1], s = ord[i + 1];
+  return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:-4px"><button class="btn sec tb" data-prec' + (p ? ' onclick="' + fn + '(\'' + esc(p) + '\')"' : ' disabled') + '>← Precedente</button><span class="muted" style="font-size:13px">' + (i + 1) + ' di ' + ord.length + '</span><button class="btn sec tb" data-succ' + (s ? ' onclick="' + fn + '(\'' + esc(s) + '\')"' : ' disabled') + '>Successivo →</button></div>';
+}
+
+/* ---------- scheda studente: frecce prima/dopo, termini cliccabili, tempo in app (aggiunte alla scheda di sempre) ---------- */
+function extraSchedaStudente(id) {
+  var ord = S.ordineSt && S.ordineSt.indexOf(id) >= 0 ? S.ordineSt : (S.d.panoramica || []).filter(function (r) { return inClasse(r.id); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'it'); }).map(function (r) { return r.id; });
+  var x = ((S.d.admin || {}).attivita || {})[id] || {};
+  var miei = S.d.termini.filter(function (t) { return t.alunno === id; }).sort(function (a, b) { return a.area - b.area || a.it.localeCompare(b.it, 'it'); });
+  var tempi = x.minuti ? '<section class="sk-tempo"><h4 class="sk-h f5">Tempo in app</h4><div class="sk-r"><span>Totale</span><b>' + durata(x.minuti) + '</b><small>' + (x.giorni || 0) + (x.giorni === 1 ? ' giorno' : ' giorni') +
+    [['minutiQuiz', 'quiz'], ['minutiAllena', 'allenamento per l\'orale'], ['minutiPubblica', 'pagina pubblica']].filter(function (k) { return x[k[0]]; }).map(function (k) { return ' · ' + k[1] + ' ' + durata(x[k[0]]); }).join('') + '</small></div></section>' : '';
+  var term = miei.length ? '<section><h4 class="sk-h f1">I suoi termini</h4><div class="sk-te">' + miei.map(function (t) {
+    var a = area(t.area) || {};
+    return '<button class="sk-t" onclick="schedaTermine(\'' + esc(t.id) + '\')"><i style="background:' + esc(a.colore || '#15212B') + '"></i>' + esc(t.it) + '<span class="chip s-' + (t.statoIt || 'vuota') + '">' + esc(statoBreve(t.statoIt)) + '</span></button>';
+  }).join('') + '</div></section>' : '';
+  return { nav: navPrecSucc(ord, ord.indexOf(id), 'schedaStudente'), corpo: term + tempi };
+}
+
+/* ---------- «Oggi»: da tenere d'occhio (studenti con un problema, ognuno apre la sua scheda) ---------- */
+function bloccoOcchio() {
+  if (RO() || !S.d.admin) return '';
+  var A = S.d.admin, AL = A.allena || {}, now = Date.now(), out = [];
+  (S.d.panoramica || []).filter(function (r) { return inClasse(r.id) && !r.escluso; }).forEach(function (r) {
+    var q = quizDi(r.id), g = statoQuizBreve(q).g, z = AL[r.id], v = votiDi(r.id), m = [];
+    if (r.mancaIt > 0 && Date.parse(r.scadenza) - now < 2 * 86400000) m.push(['scritto: ' + r.mancaIt + ' senza risposta', 'err']);
+    if ((g === 'mai' || g === 'fermo') && q.scadenza && Date.parse(q.scadenza) - now < 7 * 86400000 && Date.parse(q.scadenza) > now) m.push([g === 'mai' ? 'quiz non iniziato' : statoQuizBreve(q).t, 'err']);
+    if (z && z.stima.prob < 40 && q.superata && !v.orale) m.push(['probabilità all\'orale ' + z.stima.prob + '%', 'warn']);
+    if (v.voto != null && v.voto < 6 && !r.escluso && !v.orale && r.daApprovare === 0 && (r.rimandate || 0) > 0) m.push(['scritto ' + fv(v.voto) + ' · ' + r.rimandate + ' da correggere', 'warn']);
+    if (m.length) out.push({ r: r, m: m });
+  });
+  if (!out.length) return '';
+  return '<h2 class="dsez">Da tenere d\'occhio</h2><section class="card occhio" id="occhio">' + out.slice(0, 8).map(function (x) {
+    return '<button class="occ" onclick="schedaStudente(\'' + esc(x.r.id) + '\')"><span class="oav">' + esc(iniziali(x.r.nome)) + '</span><span class="otx"><b>' + esc(x.r.nome) + '</b> <span class="muted">' + esc(etich(x.r)) + '</span></span><span class="omsg">' + x.m.map(function (k) { return '<span class="chip ' + (k[1] === 'err' ? 's-correggere' : 's-inviata') + '">' + esc(k[0]) + '</span>'; }).join('') + '</span></button>';
+  }).join('') + (out.length > 8 ? '<p class="muted" style="margin:6px 0 0;font-size:13px">E altri ' + (out.length - 8) + '. </p>' : '') + '</section>';
+}
+
+/* ---------- «Oggi»: allenamento per l'orale in breve, con i numeri che aprono l'elenco filtrato ---------- */
+function riquadroAllenaOggi() {
+  var A = S.d.admin || {}; if (RO() || !A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
+  var PAN = (S.d.panoramica || []).filter(function (r) { return inClasse(r.id) && !r.escluso; }), AL = A.allena || {};
+  var con = PAN.filter(function (r) { return AL[r.id]; }), media = con.length ? Math.round(con.reduce(function (s, r) { return s + AL[r.id].stima.prob; }, 0) / con.length) : 0;
+  var mai = righeStudenti('mai_allenati').length, bassa = righeStudenti('prob_bassa').length;
+  var k = function (v, t, f) { return '<button class="card kcard" onclick="' + (f ? 'vaiStudenti(\'' + f + '\')' : 'vai(\'allena\')') + '"><div class="kv">' + v + '</div><div class="muted ks">' + t + '</div></button>'; };
+  return '<h2 class="dsez">Allenamento per l\'orale' + (A.allenamento.aperto ? '' : ' <span class="muted" style="font-size:14px;font-weight:500">· chiuso</span>') + '</h2><section class="kpis" id="allenaOggi">' +
+    k(con.length, 'si sono allenati', '') + k(con.length ? media + '%' : '—', 'probabilità media all\'orale', '') + k(mai, 'mai allenati', 'mai_allenati') + k(bassa, 'sotto il 40%', 'prob_bassa') + '</section>';
+}
+
+/* ---------- ricerca: anche le pagine dell'app ---------- */
+function pagineCercabili(q) {
+  return PAGINE().filter(function (p) { return normR(p.t + ' ' + (SCHEDA[p.id] || '') + ' ' + sezioneDi(p.id).t).indexOf(q) >= 0; }).slice(0, 4).map(function (p) {
+    return { t: 'p', id: p.id, nome: SCHEDA[p.id] && SCHEDA[p.id] !== sezioneDi(p.id).t ? sezioneDi(p.id).t + ' › ' + SCHEDA[p.id] : p.t, sub: 'Pagina' };
+  });
+}
+function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
 
 </script>
 </body>
