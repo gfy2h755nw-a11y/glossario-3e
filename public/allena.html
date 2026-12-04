@@ -33,6 +33,26 @@ button{font:inherit;cursor:pointer}
 .ring{position:relative;aspect-ratio:1}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 34px/1 'Space Grotesk',sans-serif}
 .ring b small{font:500 11px Inter,sans-serif;color:#9FB0BF;margin-top:4px}
+.lvtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.streak{flex:none;display:inline-flex;align-items:center;gap:6px;background:#2A1F12;color:#FFB547;border-radius:999px;padding:7px 12px;font:700 15px 'Space Grotesk',sans-serif;white-space:nowrap}
+.streak svg{width:18px;height:18px;flex:none;display:block}
+.streak.zero{background:#EEF1F4;color:var(--mut)}
+.hero2{margin-top:14px;background:#0E1B26;color:#fff;border-radius:24px;padding:16px}
+.hcard{background:#16283A;border-radius:20px;padding:16px;display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center}
+.hcard .ring b{font-size:28px}.hcard .ring b small{color:#9FB0BF}
+.lvk{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#4CD3A1;font-weight:700}
+.lvn{font:700 24px 'Space Grotesk',sans-serif;margin-top:2px}
+.lvbar{height:10px;border-radius:5px;background:#24384B;margin-top:10px;overflow:hidden}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,#4CD3A1,#9BE8C9);border-radius:5px}
+.lvnext{font-size:12.5px;color:#C9D3DB;margin-top:6px}
+.lvl{display:flex;justify-content:space-between;margin:16px 2px 4px}
+.lvl div{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
+.lvl span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px 'Space Grotesk',sans-serif;background:#24384B;color:#9FB0BF}
+.lvl .ok span{background:#4CD3A1;color:#0E1B26}.lvl .on span{background:#fff;color:#0E1B26;box-shadow:0 0 0 4px #4CD3A1}
+.lvl small{font-size:10.5px;color:#7F93A5;text-align:center}.lvl .ok small{color:#C9D3DB}.lvl .on small{color:#fff;font-weight:600}
+.hnote{font-size:13px;color:#C9D3DB;margin:12px 2px 0;line-height:1.45}
+.goal{margin-top:-6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 6px 18px rgba(15,30,45,.10);position:relative}
+.goal .gr{position:relative;width:62px;height:62px;flex:none}.goal .gr svg{width:62px;height:62px;transform:rotate(-90deg)}
+.goal .gr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 17px 'Space Grotesk',sans-serif}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .mode{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--ink);min-height:118px;display:flex;flex-direction:column;gap:4px}
 .mode b{font:600 16px 'Space Grotesk',sans-serif}.mode span{font-size:13px;color:var(--mut)}.mode i{font-style:normal;font-size:12px;font-weight:600;margin-top:auto}
@@ -41,7 +61,7 @@ button{font:inherit;cursor:pointer}
 .mode.c-sc{background:#0F6E56;border-color:#0F6E56;color:#fff}.mode.c-sc span{color:#D6F0E6}
 .mode.c-ch{background:#534AB7;border-color:#534AB7;color:#fff}.mode.c-ch span{color:#E4E2FB}
 .mode.c-ca{background:#B4511A;border-color:#B4511A;color:#fff}.mode.c-ca span{color:#F8E1D3}
-.mode .ic{display:flex;align-items:center;gap:8px}.mode .ic svg{flex:none;width:22px;height:22px}
+.mode .ic{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.mode .ic svg{flex:none;width:24px;height:24px;padding:8px;box-sizing:content-box;border-radius:12px;background:rgba(255,255,255,.18)}.mode.sim .ic{flex-direction:row;align-items:center}.mode.sim .ic svg{background:#FFB547;color:#15212B}
 .mode i{color:inherit!important;opacity:1}
 .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px}
 .map i{aspect-ratio:1;border-radius:3px;display:block;position:relative}
@@ -103,7 +123,8 @@ const P_LIV = [0.05, 0.3, 0.5, 0.68, 0.82, 0.93];
 function prova(id, ok, modo, aiuto) {
   const f = S.f[id] || (S.f[id] = { s: 0, n: 0, ok: 0, last: 0 }), liv = ok === 0.5 ? 0.5 : ok ? 1 : 0;
   f.n++; f.last = Date.now();
-  if (liv === 1) { f.ok++; f.s = Math.min(5, f.s + PESO[modo] * (aiuto ? 0.5 : 1)); }
+  if (liv === 1) { f.ok++; f.s = Math.min(5, f.s + PESO[modo] * (aiuto ? 0.5 : 1)); S.oggi = (S.oggi || 0) + 1; }
+  if (S.giorni) S.giorni.add(oggiG());
   else if (liv === 0.5) f.s = Math.min(5, f.s + PESO.parziale);
   else f.s = Math.max(0, f.s - 1);
   invia({ eventi: [{ k: T[id].k, modo: modo, liv: liv, aiuto: aiuto ? 1 : 0 }] });
@@ -158,6 +179,17 @@ function stima() {
   for (let j = 6; j <= 10; j++) pr += C(10, j) * Math.pow(m, j) * Math.pow(1 - m, 10 - j);
   return { media: m * 10, prob: Math.round(pr * 100) };
 }
+/* livelli (uguali per tutti, come sul server): dai termini pronti rispetto all'obiettivo */
+const LIVELLI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro'], SOGLIE_LIV = [0, 0.2, 0.45, 0.7, 1];
+const livello = (pr, ob) => { const f = ob ? pr / ob : 0; let i = 0; SOGLIE_LIV.forEach((x, k) => { if (f >= x) i = k; }); return i; };
+const oggiG = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
+function giorniDiFila() {
+  if (!S.giorni || !S.giorni.size) return 0;
+  let n = 0, d = new Date(); if (!S.giorni.has(oggiG(d))) d = new Date(d.getTime() - 86400000); // conta anche se oggi non si è ancora allenato
+  while (S.giorni.has(oggiG(d))) { n++; d = new Date(d.getTime() - 86400000); }
+  return n;
+}
+const OBIETTIVO_OGGI = 20;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // scelta dei termini: prima i più deboli e quelli non visti da più tempo, mescolando le aree
 function daAllenare(n, solo) {
@@ -188,6 +220,7 @@ function entra(cod) {
     demoBar = j.dati.prova ? '<div class="demo">Prova del docente: tutti i termini, i progressi restano solo in questa pagina e non vengono salvati.</div>' : '';
     DATI = j.dati; AREE = {}; DATI.aree.forEach(a => AREE[a.n] = a); preparaTermini();
     const perK = {}; T.forEach(x => perK[x.k] = x.id);
+    S.giorni = new Set(DATI.stato.giorni || []); S.oggi = (DATI.stato.oggi && DATI.stato.oggi.giuste) || 0; S.simUlt = (DATI.stato.sim || []).slice(-1)[0] || null; S.record = DATI.stato.record || null;
     S.nome = DATI.nome; S.own = new Set(T.filter(x => x.own).map(x => x.id)); S.f = {}; S.carte = {};
     Object.keys(DATI.stato.f || {}).forEach(k => { if (perK[k] != null) S.f[perK[k]] = DATI.stato.f[k]; });
     Object.keys(DATI.stato.carte || {}).forEach(k => { if (perK[k] != null) S.carte[perK[k]] = DATI.stato.carte[k]; });
@@ -234,10 +267,17 @@ function home() {
   const fr = pool().filter(x => S.f[x.id] && pTermine(x.id) < 0.5).sort((a, b) => pTermine(a.id) - pTermine(b.id)).slice(0, 6);
   const visti = pool().filter(x => S.f[x.id]).length, sicuri = pool().filter(x => pTermine(x.id) >= 0.8).length;
   const msg = st.prob >= 85 ? 'Sei pronto: continua a ripassare un po’ ogni giorno.' : st.prob >= 60 ? 'Sei sulla buona strada: lavora sui termini fragili.' : !visti ? 'Comincia con gli abbinamenti: 5 minuti bastano.' : 'Allenati ogni giorno: i termini tornano quando stai per dimenticarli.';
-  show(demoBar + '<div class="top"><div><div class="mut" style="font-size:13px">Ciao ' + esc(S.nome) + '</div><h1 style="margin:0">Il tuo allenamento</h1></div><button class="btn sec" id="esci" style="min-height:44px">Esci</button></div>' +
-    '<div class="hero" style="margin-top:14px"><div class="ring" role="img" aria-label="Probabilità di superare l’orale: ' + st.prob + ' per cento"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#2C3B48" stroke-width="12"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + (st.prob >= 60 ? '#4CB782' : '#F2B544') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + st.prob + '%<small>supero l’orale</small></b></div>' +
-    '<div><div style="font:600 18px/1.25 \'Space Grotesk\',sans-serif">Su 10 termini a caso ne sapresti circa <span style="color:#F2B544">' + st.media.toFixed(1).replace('.', ',') + '</span></div><p style="margin:6px 0 0;color:#C9D3DB;font-size:14px">Si supera con 6 su 10. ' + msg + '</p>' + delta + '</div>' +
-    '<div style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;font-size:13px;color:#C9D3DB;margin-bottom:6px"><span><b style="color:#fff;font-size:15px">' + pr + '</b> termini pronti su ' + pool().length + '</span><span>obiettivo ' + ob + '</span></div><div style="height:10px;border-radius:5px;background:#2C3B48;overflow:hidden"><div style="height:10px;width:' + Math.min(100, Math.round(pr / ob * 100)) + '%;background:#4CB782"></div></div><div style="font-size:12px;color:#9FB0BF;margin-top:6px">Un termine è pronto quando l’hai indovinato più volte. La probabilità sale davvero quando i termini pronti si avvicinano all’obiettivo.</div></div></div>' +
+  const lv = livello(pr, ob), prossimo = lv < 4 ? Math.ceil(SOGLIE_LIV[lv + 1] * ob) : ob, daLv = lv < 4 ? Math.ceil(SOGLIE_LIV[lv] * ob) : ob;
+  const perc = lv < 4 ? Math.max(0, Math.min(100, Math.round((pr - daLv) / Math.max(1, prossimo - daLv) * 100))) : 100;
+  const fila = giorniDiFila(), og = Math.min(S.oggi || 0, OBIETTIVO_OGGI), rg = 25, cg = 2 * Math.PI * rg;
+  const fuoco = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
+  show(demoBar + '<div class="lvtop" style="align-items:center"><div class="mut" style="font-size:14px">Ciao ' + esc(S.nome) + '</div><div style="display:flex;gap:8px;align-items:center;flex:none"><span class="streak' + (fila ? '' : ' zero') + '" id="fila" title="Giorni di allenamento di fila">' + fuoco + fila + (fila === 1 ? ' giorno' : ' giorni') + '</span><button class="btn sec" id="esci" style="min-height:40px;padding:0 12px">Esci</button></div></div><h1 style="margin:6px 0 0">Il tuo allenamento</h1>' +
+    '<div class="hero2"><div class="hcard"><div class="ring" role="img" aria-label="Probabilità di superare l’orale: ' + st.prob + ' per cento"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#24384B" stroke-width="12"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + (st.prob >= 60 ? '#4CD3A1' : '#F2B544') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + st.prob + '%<small>supero l’orale</small></b></div>' +
+    '<div id="livello"><div class="lvk">Livello ' + (lv + 1) + ' di 5</div><div class="lvn">' + LIVELLI[lv] + '</div><div class="lvbar"><i style="width:' + perc + '%"></i></div><div class="lvnext">' + (lv < 4 ? 'ancora <b style="color:#fff">' + Math.max(0, prossimo - pr) + '</b> termini pronti per <b style="color:#fff">' + LIVELLI[lv + 1] + '</b>' : 'hai raggiunto l’obiettivo: ripassa per restare qui') + '</div></div></div>' +
+    '<div class="lvl" aria-label="Livelli">' + LIVELLI.map((n, i) => '<div class="' + (i < lv ? 'ok' : i === lv ? 'on' : '') + '"><span>' + (i + 1) + '</span><small>' + n + '</small></div>').join('') + '</div>' +
+    '<p class="hnote">Su 10 termini a caso ne sapresti circa <b style="color:#F2B544">' + st.media.toFixed(1).replace('.', ',') + '</b>: si supera con 6. ' + msg + ' <span style="color:#9FB0BF">' + pr + ' termini pronti su ' + pool().length + ', obiettivo ' + ob + '.</span></p>' + delta + '<div style="height:14px"></div></div>' +
+    '<div class="goal" id="oggi"><div class="gr"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="' + rg + '" fill="none" stroke="#F1E7D6" stroke-width="8"/><circle cx="31" cy="31" r="' + rg + '" fill="none" stroke="#FFB547" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + cg.toFixed(1) + '" stroke-dashoffset="' + (cg * (1 - og / OBIETTIVO_OGGI)).toFixed(1) + '"/></svg><b>' + og + '</b></div>' +
+    '<div style="flex:1;min-width:0"><div style="font:600 16px \'Space Grotesk\',sans-serif">' + (og >= OBIETTIVO_OGGI ? 'Obiettivo di oggi raggiunto!' : 'Obiettivo di oggi') + '</div><div class="mut" style="font-size:13px">' + og + ' risposte giuste su ' + OBIETTIVO_OGGI + (og < OBIETTIVO_OGGI ? ' · ancora ' + (OBIETTIVO_OGGI - og) : ' · puoi continuare') + '</div></div><button class="btn" id="vaiOggi" style="min-height:44px">Vai</button></div>' +
     '<div class="card" id="nonvoti" style="margin-top:14px;background:#EEF4FA;border-color:#C9DCEF;font-size:14px;line-height:1.5"><b>Questa pagina non dà voti.</b> Quello che fai qui non entra nel voto dello scritto, dell’orale né in quello finale. Serve solo ad allenarti per l’interrogazione e a capire da solo quanto sei preparato. Il professore vedrà quanto ti sei allenato e quale livello hai raggiunto.</div>' +
     bannerCorso() +
     '<h2>Allenati</h2><div class="modes">' +
@@ -245,7 +285,7 @@ function home() {
     '<button class="mode c-sc" data-m="scrivi"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Scrivi il termine</b><span>Leggi la definizione, scrivi il termine.</span></button>' +
     '<button class="mode c-ch" data-m="chiave"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 7l2 2M14 9l2 2"/></svg>Parole chiave</b><span>Ricostruisci la definizione dalle sue parole chiave.</span></button>' +
     '<button class="mode c-ca" data-m="carte"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg>Carte</b><span>Dilla a voce, gira la carta, sii sincero.</span></button>' +
-    '<button class="mode sim" data-m="simula"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M9 13l2 2 4-4"/></svg>Simulazione d’interrogazione</b><span>10 termini a caso, esclusi i tuoi dello scritto. Si supera con 6.</span></button></div>' +
+    '<button class="mode sim" data-m="simula"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M9 13l2 2 4-4"/></svg>Simulazione d’interrogazione</b><span>' + (S.simUlt ? 'ultima: ' + String(S.simUlt.punti).replace('.', ',') + '/' + S.simUlt.n + (S.record ? ' · record ' + String(S.record.punti).replace('.', ',') + '/' + S.record.n : '') : '10 termini a caso, esclusi i tuoi dello scritto. Si supera con 6.') + '</span></button></div>' +
     (fr.length ? '<h2>Termini fragili da ripassare</h2><div class="card"><ul class="fragili" style="margin:0;padding-left:18px">' + fr.map(x => '<li><b>' + esc(x.t) + '</b> <span class="mut">· ' + esc(AREE[x.a].it) + '</span></li>').join('') + '</ul></div>' : '') +
     '<h2>La mappa della memoria</h2><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><span><b>' + visti + '</b> termini allenati su ' + pool().length + '</span><span><b>' + sicuri + '</b> sicuri</span></div>' +
     DATI.aree.filter(a => T.some(x => x.a === a.n)).map(a => '<div style="margin:10px 0 4px" class="area"><i style="background:' + a.c + '"></i>' + esc(a.it) + '</div><div class="map">' + T.filter(x => x.a === a.n).map(x => '<i title="' + esc(x.t) + '" class="' + (S.own.has(x.id) ? 'own' : '') + '" style="background:' + colore(pTermine(x.id)) + '"></i>').join('') + '</div>').join('') +
@@ -254,6 +294,7 @@ function home() {
     '');
   app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ abbina, scrivi, chiave, carte, simula })[b.dataset.m]());
   const rp = document.getElementById('riprendi'); if (rp) rp.onclick = riprendi;
+  document.getElementById('vaiOggi').onclick = () => (S.corso ? riprendi() : scrivi());
   const ls = document.getElementById('lascia'); if (ls) ls.onclick = () => { corso(null); svuota(); home(); };
   document.getElementById('esci').onclick = () => { svuota(); spedisciTutto(); COD = ''; try { localStorage.removeItem('glossario3e_allena'); } catch (e) {} clearInterval(PING); PING = null; login(); };
 }
@@ -394,7 +435,7 @@ function simula(rip) {
   if (!rip) { corso({ modo: 'simula', ks, nm, i: 0, pm: 0, pc: 0 }); svuota(); }
   // prima metà: scrivi il termine; seconda: parole chiave (entrambe controllate dall'app)
   const passo = (k) => {
-    if (k >= meta.length) return chiave(resto, k - meta.length, k > meta.length ? pc0 : 0, (p) => { corso(null); invia({ sim: { punti: punti + p, n: meta.length + resto.length } }); esito(punti + p, meta.length + resto.length); }, 'Simulazione · parole chiave', 'simula', (i2, p2) => corso({ modo: 'simula', ks, nm, i: nm + i2, pm: punti, pc: p2 }));
+    if (k >= meta.length) return chiave(resto, k - meta.length, k > meta.length ? pc0 : 0, (p) => { corso(null); invia({ sim: { punti: punti + p, n: meta.length + resto.length } }); S.simUlt = { punti: punti + p, n: meta.length + resto.length }; if (!S.record || S.simUlt.punti / S.simUlt.n > S.record.punti / (S.record.n || 10)) S.record = S.simUlt; esito(punti + p, meta.length + resto.length); }, 'Simulazione · parole chiave', 'simula', (i2, p2) => corso({ modo: 'simula', ks, nm, i: nm + i2, pm: punti, pc: p2 }));
     const x = meta[k];
     show(testa('Simulazione · dalla definizione al termine', k, 10) + '<div class="card">' + area(x) + '<p class="def" style="margin:10px 0 14px">' + esc(x.d) + '</p><form id="fs"><label for="r" class="mut" style="font-size:13px">Il termine è…</label><input id="r" class="scr" autocomplete="off" spellcheck="false" style="margin-top:6px"><button class="btn" style="margin-top:12px">Verifica</button></form><div id="fb"></div></div>');
     indietro(); document.getElementById('r').focus();

@@ -955,7 +955,7 @@ function reportPdfScrivi(w, IMG) {
     z = z || { stima: { prob: 0, media: 0, pronti: 0, sicuri: 0, fragili: 0, allenati: 0, pool: 0, obiettivo: 0 }, modi: {}, prove: 0, giuste: 0, sim: [], storia: {}, difficili: [], perArea: {} };
     var st = z.stima, ok = st.prob >= 60, ult = z.sim.length ? z.sim[z.sim.length - 1] : null, nG = gs.length;
     var arco = gs.length ? Math.round((dG(gs[gs.length - 1].g) - dG(gs[0].g)) / 86400000) + 1 : 0;
-    h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale</em></div></div>' +
+    h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale' + (nomeLivello(z) ? ' · livello ' + nomeLivello(z) : '') + '</em></div></div>' +
       '<div class="box" style="font-size:9.5pt;line-height:1.45"><b>' + (nG ? 'Si è collegato ' + (nG === 1 ? 'il giorno ' : 'nei giorni ') + elencoGiorni(gs.map(function (g) { return g.g; })) + ' per un totale di ' + durataLunga(x.minutiAllena || 0) : 'Tempo di allenamento non ancora registrato') + '</b>' +
       (nG ? ' (' + nG + (nG === 1 ? ' giorno' : ' giorni') + (arco > nG ? ' su ' + arco : '') + ', ' + (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ', in media ' + durata(Math.round((x.minutiAllena || 0) / nG)) + ' al giorno di allenamento)' : '') + '.' +
       (x.ultimoAllena ? ' Ultimo allenamento: ' + esc(quando(x.ultimoAllena)) + '.' : '') + '</div>' +

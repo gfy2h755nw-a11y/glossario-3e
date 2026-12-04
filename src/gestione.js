@@ -1182,5 +1182,5 @@ function rigaAllenaScheda(id) {
   var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
   var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora allenato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
-  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · ' : '') + esc(dc) + '</small></div>';
+  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
 }

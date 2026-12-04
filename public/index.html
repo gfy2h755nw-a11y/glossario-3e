@@ -4644,7 +4644,7 @@ function reportPdfScrivi(w, IMG) {
     z = z || { stima: { prob: 0, media: 0, pronti: 0, sicuri: 0, fragili: 0, allenati: 0, pool: 0, obiettivo: 0 }, modi: {}, prove: 0, giuste: 0, sim: [], storia: {}, difficili: [], perArea: {} };
     var st = z.stima, ok = st.prob >= 60, ult = z.sim.length ? z.sim[z.sim.length - 1] : null, nG = gs.length;
     var arco = gs.length ? Math.round((dG(gs[gs.length - 1].g) - dG(gs[0].g)) / 86400000) + 1 : 0;
-    h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale</em></div></div>' +
+    h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale' + (nomeLivello(z) ? ' · livello ' + nomeLivello(z) : '') + '</em></div></div>' +
       '<div class="box" style="font-size:9.5pt;line-height:1.45"><b>' + (nG ? 'Si è collegato ' + (nG === 1 ? 'il giorno ' : 'nei giorni ') + elencoGiorni(gs.map(function (g) { return g.g; })) + ' per un totale di ' + durataLunga(x.minutiAllena || 0) : 'Tempo di allenamento non ancora registrato') + '</b>' +
       (nG ? ' (' + nG + (nG === 1 ? ' giorno' : ' giorni') + (arco > nG ? ' su ' + arco : '') + ', ' + (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ', in media ' + durata(Math.round((x.minutiAllena || 0) / nG)) + ' al giorno di allenamento)' : '') + '.' +
       (x.ultimoAllena ? ' Ultimo allenamento: ' + esc(quando(x.ultimoAllena)) + '.' : '') + '</div>' +
@@ -6397,7 +6397,7 @@ function rigaAllenaScheda(id) {
   var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
   var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora allenato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
-  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · ' : '') + esc(dc) + '</small></div>';
+  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
 }
 
 /* ---------- area docenti: barra dei comandi a sinistra, una pagina alla volta al centro ---------- */
@@ -7381,9 +7381,9 @@ function cardAllenamentoDoc(righe) {
     '<p class="muted" style="margin:0;font-size:14px">Nella prova entri con il tuo codice da docente: vedi tutti i termini e niente viene salvato. Quando è aperto, nell\'app di ogni studente compare la scheda «Allenati ora».</p>';
   var conDati = righe.filter(function (r) { return AL[r.id] || (att[r.id] || {}).minutiAllena; });
   if (conDati.length) {
-    h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Alunno</th><th style="text-align:right">Tempo</th><th style="text-align:right">Giorni</th><th style="text-align:right">Pronti</th><th style="text-align:right">Ultima simulazione</th><th style="text-align:right">Probabilità</th></tr></thead><tbody>' +
+    h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Alunno</th><th style="text-align:right">Tempo</th><th style="text-align:right">Giorni</th><th>Livello</th><th style="text-align:right">Pronti</th><th style="text-align:right">Ultima simulazione</th><th style="text-align:right">Probabilità</th></tr></thead><tbody>' +
       conDati.map(function (r) { var z = AL[r.id], x = att[r.id] || {}, ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null;
-        return '<tr data-allena-riga="' + esc(r.id) + '"><td>' + linkScheda(r) + '</td><td class="n">' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</td><td class="n">' + (x.giorniAllena || []).length + '</td><td class="n">' + (z ? z.stima.pronti + ' / ' + z.stima.pool : '—') + '</td><td class="n">' + (ul ? String(ul.punti).replace('.', ',') + '/' + ul.n : '—') + '</td><td class="n"><b>' + (z ? z.stima.prob + '%' : '—') + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+        return '<tr data-allena-riga="' + esc(r.id) + '"><td>' + linkScheda(r) + '</td><td class="n">' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</td><td class="n">' + (x.giorniAllena || []).length + '</td><td>' + (z ? esc(nomeLivello(z)) : '—') + '</td><td class="n">' + (z ? z.stima.pronti + ' / ' + z.stima.pool : '—') + '</td><td class="n">' + (ul ? String(ul.punti).replace('.', ',') + '/' + ul.n : '—') + '</td><td class="n"><b>' + (z ? z.stima.prob + '%' : '—') + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
   } else if (A.allenamento.dal) h += '<p class="muted" style="margin:0">Nessuno studente si è ancora allenato.</p>';
   return h + '</section>';
 }
@@ -9030,6 +9030,8 @@ function pagineCercabili(q) {
   });
 }
 function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
+var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli dell'allenamento (lib/allenamento.js)
+function nomeLivello(z) { return z && z.stima && z.stima.livello != null ? LIV_NOMI[z.stima.livello] : ''; }
 
 </script>
 </body>

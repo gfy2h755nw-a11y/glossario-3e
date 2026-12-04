@@ -601,9 +601,9 @@ function cardAllenamentoDoc(righe) {
     '<p class="muted" style="margin:0;font-size:14px">Nella prova entri con il tuo codice da docente: vedi tutti i termini e niente viene salvato. Quando è aperto, nell\'app di ogni studente compare la scheda «Allenati ora».</p>';
   var conDati = righe.filter(function (r) { return AL[r.id] || (att[r.id] || {}).minutiAllena; });
   if (conDati.length) {
-    h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Alunno</th><th style="text-align:right">Tempo</th><th style="text-align:right">Giorni</th><th style="text-align:right">Pronti</th><th style="text-align:right">Ultima simulazione</th><th style="text-align:right">Probabilità</th></tr></thead><tbody>' +
+    h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Alunno</th><th style="text-align:right">Tempo</th><th style="text-align:right">Giorni</th><th>Livello</th><th style="text-align:right">Pronti</th><th style="text-align:right">Ultima simulazione</th><th style="text-align:right">Probabilità</th></tr></thead><tbody>' +
       conDati.map(function (r) { var z = AL[r.id], x = att[r.id] || {}, ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null;
-        return '<tr data-allena-riga="' + esc(r.id) + '"><td>' + linkScheda(r) + '</td><td class="n">' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</td><td class="n">' + (x.giorniAllena || []).length + '</td><td class="n">' + (z ? z.stima.pronti + ' / ' + z.stima.pool : '—') + '</td><td class="n">' + (ul ? String(ul.punti).replace('.', ',') + '/' + ul.n : '—') + '</td><td class="n"><b>' + (z ? z.stima.prob + '%' : '—') + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+        return '<tr data-allena-riga="' + esc(r.id) + '"><td>' + linkScheda(r) + '</td><td class="n">' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</td><td class="n">' + (x.giorniAllena || []).length + '</td><td>' + (z ? esc(nomeLivello(z)) : '—') + '</td><td class="n">' + (z ? z.stima.pronti + ' / ' + z.stima.pool : '—') + '</td><td class="n">' + (ul ? String(ul.punti).replace('.', ',') + '/' + ul.n : '—') + '</td><td class="n"><b>' + (z ? z.stima.prob + '%' : '—') + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
   } else if (A.allenamento.dal) h += '<p class="muted" style="margin:0">Nessuno studente si è ancora allenato.</p>';
   return h + '</section>';
 }

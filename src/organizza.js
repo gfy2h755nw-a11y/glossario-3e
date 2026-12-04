@@ -228,3 +228,5 @@ function pagineCercabili(q) {
   });
 }
 function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
+var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli dell'allenamento (lib/allenamento.js)
+function nomeLivello(z) { return z && z.stima && z.stima.livello != null ? LIV_NOMI[z.stima.livello] : ''; }

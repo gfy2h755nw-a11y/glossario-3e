@@ -37,8 +37,12 @@ function stima(al, now, regole) {
   Object.keys(f).forEach((k) => { if (miei[k]) return; const p = pTermine(f[k], now); somma += p; visti++; if (p >= PRONTO) pronti++; if (p >= 0.8) sicuri++; if (p < 0.5) fragili++; });
   const media = tot ? (somma + Math.max(0, tot - visti) * P_LIV[0]) / tot : 0;
   const soglia = O.soglia != null ? O.soglia : 6, n = O.domande || 10;
-  return { media: Math.round(media * n * 10) / 10, prob: Math.round(binom(media, n, Math.ceil(soglia)) * 100), pronti, sicuri, fragili, allenati: visti, pool: tot, obiettivo: Math.round(tot * 0.7) };
+  const obiettivo = Math.round(tot * 0.7);
+  return { media: Math.round(media * n * 10) / 10, prob: Math.round(binom(media, n, Math.ceil(soglia)) * 100), pronti, sicuri, fragili, allenati: visti, pool: tot, obiettivo, livello: livelloDi(pronti, obiettivo) };
 }
+/* livelli dell'allenamento (uguali per tutti): dai termini pronti rispetto all'obiettivo (70% dei termini) */
+const LIVELLI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro'], SOGLIE_LIV = [0, 0.2, 0.45, 0.7, 1];
+function livelloDi(pronti, obiettivo) { const f = obiettivo ? pronti / obiettivo : 0; let i = 0; SOGLIE_LIV.forEach((x, k) => { if (f >= x) i = k; }); return i; }
 
 /* il catalogo per lo studente: termini con definizione, quelli del suo scritto segnati (non escono all'orale) */
 function catalogoPer(config, miei) {
@@ -64,7 +68,10 @@ async function contesto(db, codice) {
 }
 function vista(al, now, regole) {
   al = al || {};
-  return { f: al.f || {}, carte: al.carte || {}, stima: stima(al, now, regole), sim: (al.sim || []).slice(-10), corso: al.corso || null };
+  const oggi = giornoRoma(now), sim = al.sim || [];
+  return { f: al.f || {}, carte: al.carte || {}, stima: stima(al, now, regole), sim: sim.slice(-10), corso: al.corso || null,
+    giorni: Object.keys(al.storia || {}).sort().slice(-60), oggi: al.oggi && al.oggi.g === oggi ? { giuste: al.oggi.giuste || 0 } : { giuste: 0 },
+    record: sim.length ? sim.reduce((m, x) => (x.punti / (x.n || 10) > m.punti / (m.n || 10) ? x : m), sim[0]) : null };
 }
 
 async function allenaEntra(db, { codice }) {
@@ -113,7 +120,7 @@ function applica(al, { eventi, serie, sim, id, corso }, now) {
     if (e.modo === 'carte') { const v = Number(e.v), c = al.carte[e.k] || 0; al.carte[e.k] = v === 2 ? Math.min(5, c + 1) : v === 1 ? c : 0; m.prove++; if (v === 2) m.sapevo++; else if (v === 1) m.quasi++; else m.nonSapevo++; return; }
     const liv = Number(e.liv), f = al.f[e.k] || (al.f[e.k] = { s: 0, n: 0, ok: 0, last: 0 });
     f.n++; f.last = now; m.prove++;
-    if (liv >= 1) { f.ok++; m.giuste++; f.s = Math.min(5, f.s + PESO[e.modo] * (e.aiuto ? 0.5 : 1)); if (e.aiuto) m.aiuti++; }
+    if (liv >= 1) { f.ok++; m.giuste++; const g = giornoRoma(now); if (!al.oggi || al.oggi.g !== g) al.oggi = { g, giuste: 0 }; al.oggi.giuste++; f.s = Math.min(5, f.s + PESO[e.modo] * (e.aiuto ? 0.5 : 1)); if (e.aiuto) m.aiuti++; }
     else if (liv === 0.5) { m.parziali++; f.s = Math.min(5, f.s + PESO.parziale); }
     else { f.s = Math.max(0, f.s - 1); al.err[e.k] = (al.err[e.k] || 0) + 1; }
   });
@@ -159,4 +166,4 @@ async function allenamentoImposta(db, { codice, aperto: ap }) {
   return { aperto: !!ap };
 }
 
-module.exports = { allenaEntra, allenaEsito, allenamentoImposta, riepilogo, stima, pTermine, PRONTO, MODI };
+module.exports = { LIVELLI, livelloDi, allenaEntra, allenaEsito, allenamentoImposta, riepilogo, stima, pTermine, PRONTO, MODI };
