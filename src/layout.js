@@ -38,6 +38,21 @@ var SEZIONI = [
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
 var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Allenamento', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
+/* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
+   nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
+var GRUPPI = {
+  oggi: [{ t: 'Oggi', pag: ['cruscotto', 'novita', 'sollecito'], nascoste: true }],
+  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
+  termini: [{ t: 'Elenco', pag: ['termini'] }, { t: 'Glossario riservato', pag: ['riservata'] }],
+  stampe: [{ t: 'Cartelloni', pag: ['cartelloni', 'revcart'] }, { t: 'Report e documenti', pag: ['documenti'] }],
+  imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro', 'promo'] }]
+};
+var SOTTO = { gestione: 'Proroghe e passaggi', situazione: 'Situazione dettagliata', codici: 'Codici e QR', consensi: 'Consensi privacy', cartelloni: 'Anteprima e stampa', revcart: 'Revisione dei testi', impostazioni: 'Scadenze e valutazione', regole: 'Regolamento', banca: 'Banca termini', statpub: 'Pagina pubblica', edizioni: 'Edizioni e archivio', registro: 'Registro e backup', promo: 'Promo App' };
+function gruppiVisibili(zid, pp) {
+  var vis = {}; pp.forEach(function (p) { vis[p.id] = p; });
+  var g = GRUPPI[zid] || [{ t: '', pag: pp.map(function (p) { return p.id; }) }];
+  return g.map(function (x) { return { t: x.t, nascoste: x.nascoste, pp: x.pag.filter(function (id) { return vis[id]; }).map(function (id) { return vis[id]; }) }; }).filter(function (x) { return x.pp.length; });
+}
 function sezioneDi(id) { return SEZIONI.filter(function (z) { return z.pag.indexOf(id) >= 0; })[0] || SEZIONI[0]; }
 /* sezioni visibili a chi è entrato, ognuna con le sue pagine visibili */
 function sezioniVisibili(pagine) {
@@ -99,7 +114,7 @@ function filtroClasse(c) { S.filtro.classe = c; vistaDocente(); }
 
 function barraLaterale(pag, pagine) {
   var u = S.d.utente, ed = (S.d.config && S.d.config.edizione) || {}, cl = CLASSI(), f = S.filtro.classe || 'tutte';
-  var h = '<aside class="side" id="side" aria-label="Comandi"><div class="sbrand"><div class="slogo">B</div><div><b>Glossario</b><span>Area docenti · ' + esc(u.nome) + '</span></div>' +
+  var h = '<aside class="side" id="side" aria-label="Comandi"><div class="sbrand"><div class="slogo semb">' + EMBLEMA + '</div><div><b>Glossario</b><span>Area docenti · ' + esc(u.nome) + '</span></div>' +
     '<button class="smenu-x" onclick="document.body.classList.remove(\'menu-on\')" aria-label="Chiudi il menu">×</button></div>';
   if (RO()) {
     var e = S.d.edizioneArchivio || {};
@@ -130,17 +145,20 @@ function barraLaterale(pag, pagine) {
   h += '</div><nav class="snav">';
   var gr = null, sezAtt = sezioneDi(pag).id;
   sezioniVisibili(pagine).forEach(function (x) {
-    var z = x.z, on = z.id === sezAtt, uno = x.pp.length === 1, bd = 0, rosso = false;
+    var z = x.z, on = z.id === sezAtt, gv = z.prova ? null : gruppiVisibili(z.id, x.pp), uno = gv ? gv.length < 2 : x.pp.length === 1, bd = 0, rosso = false;
     x.pp.forEach(function (p) { bd += p.bd || 0; if (p.bd && p.rosso) rosso = true; });
     if (z.gr !== gr) { gr = z.gr; if (gr) h += '<div class="sgr">' + gr + '</div>'; }
     var pags = x.pp.map(function (p) { return p.id; }).join(' ');
     // sezione con una sola pagina: la voce è la pagina; con più pagine: la voce apre la prima e mostra le altre sotto
     h += '<button class="sit' + (on ? ' on' : '') + (z.fase ? ' fase f' + z.fase : '') + '" data-sez="' + z.id + '" data-pags="' + pags + '"' + (uno ? ' data-pag="' + x.pp[0].id + '"' : '') + (on ? ' aria-current="page"' : '') +
       ' onclick="vai(\'' + (on && !uno ? pag : x.pp[0].id) + '\')">' + svgIco(z.ico) + '<span>' + esc(z.id === 'arch' && !ADM() ? 'Registro attività' : z.t) + '</span>' + (bd && !(on && !uno) ? '<span class="sbd' + (rosso ? ' r' : '') + '">' + bd + '</span>' : '') + '</button>';
-    if (!uno) h += '<div class="ssubs' + (on ? ' aperta' : '') + '">' + x.pp.map(function (p) {
+    if (!uno) h += '<div class="ssubs' + (on ? ' aperta' : '') + '">' + (gv ? gv.map(function (g) {
+      var dentro = g.pp.some(function (p) { return p.id === pag; }), b = g.pp.reduce(function (n, p) { return n + (p.bd || 0); }, 0);
+      return '<button class="ssub' + (dentro ? ' on' : '') + '" data-pag="' + g.pp[0].id + '"' + (dentro ? ' aria-current="page"' : '') + ' onclick="vai(\'' + g.pp[0].id + '\')"><span>' + esc(g.t) + '</span>' + (b ? '<span class="sbd">' + b + '</span>' : '') + '</button>';
+    }) : x.pp.map(function (p) {
       return '<button class="ssub' + (p.id === pag ? ' on' : '') + '" data-pag="' + p.id + '"' + (p.id === pag ? ' aria-current="page"' : '') + ' onclick="vai(\'' + p.id + '\')"><span>' + esc(SCHEDA[p.id] || p.t) + '</span>' +
         (p.bd ? '<span class="sbd' + (p.rosso ? ' r' : '') + '">' + p.bd + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
+    })).join('') + '</div>';
   });
   h += '</nav><div class="sfondo">';
   if (ADM() && !RO()) {
@@ -202,8 +220,12 @@ function schedeSezione(pag, pagine) {
     return '<nav class="ptabs fasi" aria-label="Fasi della prova">' + fasi.map(function (x) { var p = x.pp[0]; return tab(p.id, x.z.fase + ' · ' + esc(x.z.t), x.z.id === z.id, 'f' + x.z.fase, p.bd); }).join('') + '</nav>';
   }
   var mia = vis.filter(function (x) { return x.z.id === z.id; })[0];
-  if (!mia || mia.pp.length < 2) return '';
-  return '<nav class="ptabs" aria-label="' + esc(z.t) + '">' + mia.pp.map(function (p) { return tab(p.id, esc(SCHEDA[p.id] || p.t), p.id === pag, '', p.bd); }).join('') + '</nav>';
+  if (!mia) return '';
+  var gv = gruppiVisibili(z.id, mia.pp), g = gv.filter(function (x) { return x.pp.some(function (p) { return p.id === pag; }); })[0], h = '';
+  if (gv.length > 1) h += '<nav class="ptabs" aria-label="' + esc(z.t) + '">' + gv.map(function (x) { return tab(x.pp[0].id, esc(x.t), x === g, '', x.pp.reduce(function (n, p) { return n + (p.bd || 0); }, 0)); }).join('') + '</nav>';
+  if (g && g.nascoste && pag !== g.pp[0].id) h += '<nav class="psub" aria-label="Torna"><button class="pst" onclick="vai(\'' + g.pp[0].id + '\')">← ' + esc(g.t) + '</button></nav>';
+  else if (g && !g.nascoste && g.pp.length > 1) h += '<nav class="psub" aria-label="' + esc(g.t) + '">' + g.pp.map(function (p) { return '<button class="pst' + (p.id === pag ? ' on' : '') + '" data-tab="' + p.id + '"' + (p.id === pag ? ' aria-current="page"' : '') + ' onclick="vai(\'' + p.id + '\')">' + esc(SOTTO[p.id] || SCHEDA[p.id] || p.t) + (p.bd ? ' <span class="pbd">' + p.bd + '</span>' : '') + '</button>'; }).join('') + '</nav>';
+  return h;
 }
 
 /* «Oggi»: le fasi di ogni classe e le cose da fare, in cima al quadro generale */
@@ -284,7 +306,7 @@ var PAGINA = {
     }).join('') + '</section>';
     if (og.dafare) h += '<h2 class="dsez">Da fare</h2><div class="dgrid2' + (S.d.pubblicazione && LOC() ? '' : ' uno') + '">' + og.dafare + bloccoPubblica() + '</div>';
     else if (bloccoPubblica()) h += '<h2 class="dsez">Pagina pubblica</h2>' + bloccoPubblica(); // anche senza nulla «da fare» il comando per pubblicare resta qui
-    h += riquadroAllenaOggi() + bloccoOcchio();
+    h += riquadroNovitaOggi() + riquadroAllenaOggi() + bloccoOcchio();
     h += elencoStudentiOggi();
     h += bloccoStatCruscotto();
     h += bloccoSalute();

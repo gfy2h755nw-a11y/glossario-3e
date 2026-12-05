@@ -108,6 +108,8 @@ function paginaStudenti() {
         '<td class="n">' + (x.minuti ? durata(x.minuti) : '—') + '</td>' +
         (CNS ? '<td>' + segnoConsenso(CNS[r.id], true) + '</td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div><p class="muted" style="margin:0;font-size:13px">Clicca un nome per la scheda completa; nella scheda le frecce passano allo studente prima e dopo di questo elenco.</p></section>';
+  // da sollecitare: qui sotto i messaggi pronti (prima era una pagina a parte)
+  if (f === 'sollecitare' && !RO()) h += '<div id="solElenco">' + bloccoSollecito() + '</div>';
   return h;
 }
 
@@ -230,3 +232,12 @@ function pagineCercabili(q) {
 function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
 var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli dell'allenamento (lib/allenamento.js)
 function nomeLivello(z) { return z && z.stima && z.stima.livello != null ? LIV_NOMI[z.stima.livello] : ''; }
+
+/* «Oggi»: le novità in breve, con il collegamento alla pagina completa */
+function riquadroNovitaOggi() {
+  if (!ADM() || RO() || !S.d.novita) return '';
+  var n = S.d.novita.nonLetti || 0;
+  return '<button class="card kcard novoggi" id="novOggi" onclick="vai(\'novita\')" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%"><span class="kv" style="min-width:44px">' + n + '</span><span style="flex:1"><b style="display:block;font-size:16px">' + (n ? (n === 1 ? 'Novità non letta' : 'Novità non lette') : 'Novità') + '</b><span class="muted" style="font-size:13px">risposte inviate, quiz superati, allenamenti, consensi arrivati</span></span><span style="font-weight:600">Apri →</span></button>';
+}
+/* emblema del glossario (alloro e dente) per la barra laterale */
+var EMBLEMA = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#F5EDDC" stroke="#7A2E21" stroke-width="2"/><ellipse cx="66.0" cy="79.7" rx="3" ry="7" transform="rotate(120 66.0 79.7)" fill="#3B6D11"/><ellipse cx="74.5" cy="72.6" rx="3" ry="7" transform="rotate(100 74.5 72.6)" fill="#3B6D11"/><ellipse cx="80.1" cy="62.9" rx="3" ry="7" transform="rotate(80 80.1 62.9)" fill="#3B6D11"/><ellipse cx="82.0" cy="52.0" rx="3" ry="7" transform="rotate(60 82.0 52.0)" fill="#3B6D11"/><ellipse cx="80.1" cy="41.1" rx="3" ry="7" transform="rotate(40 80.1 41.1)" fill="#3B6D11"/><ellipse cx="74.5" cy="31.4" rx="3" ry="7" transform="rotate(20 74.5 31.4)" fill="#3B6D11"/><ellipse cx="34.0" cy="79.7" rx="3" ry="7" transform="rotate(240 34.0 79.7)" fill="#3B6D11"/><ellipse cx="25.5" cy="72.6" rx="3" ry="7" transform="rotate(260 25.5 72.6)" fill="#3B6D11"/><ellipse cx="19.9" cy="62.9" rx="3" ry="7" transform="rotate(280 19.9 62.9)" fill="#3B6D11"/><ellipse cx="18.0" cy="52.0" rx="3" ry="7" transform="rotate(300 18.0 52.0)" fill="#3B6D11"/><ellipse cx="19.9" cy="41.1" rx="3" ry="7" transform="rotate(320 19.9 41.1)" fill="#3B6D11"/><ellipse cx="25.5" cy="31.4" rx="3" ry="7" transform="rotate(340 25.5 31.4)" fill="#3B6D11"/><path d="M41 30C33 30 30 37 31 45C32 53 35 61 37 66C38 69 41 69 42 65L44 57C45 54 49 54 50 57L52 65C53 69 56 69 57 66C59 61 62 53 63 45C64 37 61 30 53 30C50 30 48 33 47 33C46 33 44 30 41 30Z" transform="translate(3,2)" fill="#fff" stroke="#7A2E21" stroke-width="2.6"/></svg>';

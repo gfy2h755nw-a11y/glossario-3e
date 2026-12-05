@@ -389,3 +389,45 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .dapp .otx{flex:1;min-width:160px}
 .dapp .omsg{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:700px){.dapp .fstep{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.dapp .fstep::-webkit-scrollbar{display:none}.dapp .fst{flex:0 0 156px}}
+/* ===== veste 05/12/2026: carta, bordeaux e alloro (dal logo del glossario) ===== */
+.dapp{--bg:#FBF8F2;--card:#fff;--line:#E6DCCB;--ink:#2A1F1A;--ink2:#4E4339;--muted:#6E6155;--acc:#7A2E21;--acc-l:#F6E9E4;--acc-ll:#FBF3EF;--bord:#7A2E21;--crema:#F7F2E8;--serif:'Source Serif 4',Georgia,serif;
+  background:var(--bg);color:var(--ink)}
+.dapp .side{background:var(--crema);border-right:1px solid var(--line)}
+.dapp .slogo.semb{background:none;box-shadow:none;padding:0;width:46px;height:46px;border-radius:50%}
+.dapp .slogo.semb svg{width:46px;height:46px;display:block}
+.dapp .sbrand b{font-family:var(--serif);font-size:19px;color:var(--bord)}
+.dapp .sed{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.dapp .seg{background:#EFE6D6}
+.dapp .seg button.on{background:#fff;color:var(--bord);box-shadow:0 1px 2px rgba(60,30,10,.15)}
+.dapp .sit{color:var(--ink);font-weight:600;border-radius:12px}
+.dapp .sit svg{background:transparent!important;color:var(--muted)!important;padding:4px}
+.dapp .sit:hover{background:#fff;color:var(--ink)}
+.dapp .sit.on{background:#fff;color:var(--bord);box-shadow:0 1px 3px rgba(60,30,10,.10)}
+.dapp .sit.on svg{background:transparent!important;color:var(--bord)!important}
+.dapp .sbd{background:var(--bord);color:#fff}
+.dapp .ssub{color:var(--ink2)}.dapp .ssub:hover{background:#fff}
+.dapp .ssub.on{color:var(--bord);font-weight:700;background:transparent;box-shadow:inset 2px 0 0 var(--bord)}
+.dapp h1,.dapp .ptit,.dapp .dsez,.dapp .card h2{font-family:var(--serif);letter-spacing:0}
+.dapp .card{border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.dapp .btn{background:var(--bord);border-color:var(--bord);color:#fff;border-radius:999px}
+.dapp .btn:hover{background:#5E2218;border-color:#5E2218}
+.dapp .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.dapp .btn.sec:hover{border-color:var(--bord);color:var(--bord);background:#fff}
+.dapp .ptabs{border-bottom:0;gap:8px;flex-wrap:wrap}
+.dapp .ptab{border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600;min-height:38px;padding:0 16px}
+.dapp .ptab.on{background:var(--bord);border-color:var(--bord);color:#fff}
+.dapp .ptab.on::after{display:none}
+.dapp .psub{display:flex;gap:4px;flex-wrap:wrap;margin-top:-4px;border-bottom:1px solid var(--line)}
+.dapp .pst{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:600 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.dapp .pst:hover{color:var(--ink)}.dapp .pst.on{color:var(--bord);border-bottom-color:var(--bord)}
+.dapp .qchip.on{background:var(--bord);border-color:var(--bord);color:#fff}
+.dapp .qchip.on b{color:#fff}
+.dapp .kcard .kv,.dapp .kv{font-family:var(--serif)}
+.dapp .tsrc,.dapp .tq{border-radius:999px}
+.dapp .lnk:hover{color:var(--bord);text-decoration-color:var(--bord)}
+.dapp .fst{border-color:var(--line)}
+.dapp .tbl th{color:var(--muted)}
+.dapp .tbl tr{border-color:#F1EADF}
+.dapp .op.on,.dapp .op:has(input:checked){border-color:var(--bord);background:var(--acc-ll)}
+.dapp .op.on .lt,.dapp .op:has(input:checked) .lt{background:var(--bord);color:#fff}
+.dapp .snuova{background:var(--bord)}.dapp .snuova:hover{background:#5E2218}

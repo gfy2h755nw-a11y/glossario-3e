@@ -741,6 +741,48 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .dapp .otx{flex:1;min-width:160px}
 .dapp .omsg{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:700px){.dapp .fstep{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.dapp .fstep::-webkit-scrollbar{display:none}.dapp .fst{flex:0 0 156px}}
+/* ===== veste 05/12/2026: carta, bordeaux e alloro (dal logo del glossario) ===== */
+.dapp{--bg:#FBF8F2;--card:#fff;--line:#E6DCCB;--ink:#2A1F1A;--ink2:#4E4339;--muted:#6E6155;--acc:#7A2E21;--acc-l:#F6E9E4;--acc-ll:#FBF3EF;--bord:#7A2E21;--crema:#F7F2E8;--serif:'Source Serif 4',Georgia,serif;
+  background:var(--bg);color:var(--ink)}
+.dapp .side{background:var(--crema);border-right:1px solid var(--line)}
+.dapp .slogo.semb{background:none;box-shadow:none;padding:0;width:46px;height:46px;border-radius:50%}
+.dapp .slogo.semb svg{width:46px;height:46px;display:block}
+.dapp .sbrand b{font-family:var(--serif);font-size:19px;color:var(--bord)}
+.dapp .sed{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.dapp .seg{background:#EFE6D6}
+.dapp .seg button.on{background:#fff;color:var(--bord);box-shadow:0 1px 2px rgba(60,30,10,.15)}
+.dapp .sit{color:var(--ink);font-weight:600;border-radius:12px}
+.dapp .sit svg{background:transparent!important;color:var(--muted)!important;padding:4px}
+.dapp .sit:hover{background:#fff;color:var(--ink)}
+.dapp .sit.on{background:#fff;color:var(--bord);box-shadow:0 1px 3px rgba(60,30,10,.10)}
+.dapp .sit.on svg{background:transparent!important;color:var(--bord)!important}
+.dapp .sbd{background:var(--bord);color:#fff}
+.dapp .ssub{color:var(--ink2)}.dapp .ssub:hover{background:#fff}
+.dapp .ssub.on{color:var(--bord);font-weight:700;background:transparent;box-shadow:inset 2px 0 0 var(--bord)}
+.dapp h1,.dapp .ptit,.dapp .dsez,.dapp .card h2{font-family:var(--serif);letter-spacing:0}
+.dapp .card{border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.dapp .btn{background:var(--bord);border-color:var(--bord);color:#fff;border-radius:999px}
+.dapp .btn:hover{background:#5E2218;border-color:#5E2218}
+.dapp .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.dapp .btn.sec:hover{border-color:var(--bord);color:var(--bord);background:#fff}
+.dapp .ptabs{border-bottom:0;gap:8px;flex-wrap:wrap}
+.dapp .ptab{border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600;min-height:38px;padding:0 16px}
+.dapp .ptab.on{background:var(--bord);border-color:var(--bord);color:#fff}
+.dapp .ptab.on::after{display:none}
+.dapp .psub{display:flex;gap:4px;flex-wrap:wrap;margin-top:-4px;border-bottom:1px solid var(--line)}
+.dapp .pst{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:600 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.dapp .pst:hover{color:var(--ink)}.dapp .pst.on{color:var(--bord);border-bottom-color:var(--bord)}
+.dapp .qchip.on{background:var(--bord);border-color:var(--bord);color:#fff}
+.dapp .qchip.on b{color:#fff}
+.dapp .kcard .kv,.dapp .kv{font-family:var(--serif)}
+.dapp .tsrc,.dapp .tq{border-radius:999px}
+.dapp .lnk:hover{color:var(--bord);text-decoration-color:var(--bord)}
+.dapp .fst{border-color:var(--line)}
+.dapp .tbl th{color:var(--muted)}
+.dapp .tbl tr{border-color:#F1EADF}
+.dapp .op.on,.dapp .op:has(input:checked){border-color:var(--bord);background:var(--acc-ll)}
+.dapp .op.on .lt,.dapp .op:has(input:checked) .lt{background:var(--bord);color:#fff}
+.dapp .snuova{background:var(--bord)}.dapp .snuova:hover{background:#5E2218}
 </style>
 </head>
 <body>
@@ -3743,7 +3785,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '05/12/2026 · 1';
+var VERSIONE = '05/12/2026 · 2';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -6450,6 +6492,21 @@ var SEZIONI = [
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
 var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Allenamento', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
+/* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
+   nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
+var GRUPPI = {
+  oggi: [{ t: 'Oggi', pag: ['cruscotto', 'novita', 'sollecito'], nascoste: true }],
+  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
+  termini: [{ t: 'Elenco', pag: ['termini'] }, { t: 'Glossario riservato', pag: ['riservata'] }],
+  stampe: [{ t: 'Cartelloni', pag: ['cartelloni', 'revcart'] }, { t: 'Report e documenti', pag: ['documenti'] }],
+  imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro', 'promo'] }]
+};
+var SOTTO = { gestione: 'Proroghe e passaggi', situazione: 'Situazione dettagliata', codici: 'Codici e QR', consensi: 'Consensi privacy', cartelloni: 'Anteprima e stampa', revcart: 'Revisione dei testi', impostazioni: 'Scadenze e valutazione', regole: 'Regolamento', banca: 'Banca termini', statpub: 'Pagina pubblica', edizioni: 'Edizioni e archivio', registro: 'Registro e backup', promo: 'Promo App' };
+function gruppiVisibili(zid, pp) {
+  var vis = {}; pp.forEach(function (p) { vis[p.id] = p; });
+  var g = GRUPPI[zid] || [{ t: '', pag: pp.map(function (p) { return p.id; }) }];
+  return g.map(function (x) { return { t: x.t, nascoste: x.nascoste, pp: x.pag.filter(function (id) { return vis[id]; }).map(function (id) { return vis[id]; }) }; }).filter(function (x) { return x.pp.length; });
+}
 function sezioneDi(id) { return SEZIONI.filter(function (z) { return z.pag.indexOf(id) >= 0; })[0] || SEZIONI[0]; }
 /* sezioni visibili a chi è entrato, ognuna con le sue pagine visibili */
 function sezioniVisibili(pagine) {
@@ -6511,7 +6568,7 @@ function filtroClasse(c) { S.filtro.classe = c; vistaDocente(); }
 
 function barraLaterale(pag, pagine) {
   var u = S.d.utente, ed = (S.d.config && S.d.config.edizione) || {}, cl = CLASSI(), f = S.filtro.classe || 'tutte';
-  var h = '<aside class="side" id="side" aria-label="Comandi"><div class="sbrand"><div class="slogo">B</div><div><b>Glossario</b><span>Area docenti · ' + esc(u.nome) + '</span></div>' +
+  var h = '<aside class="side" id="side" aria-label="Comandi"><div class="sbrand"><div class="slogo semb">' + EMBLEMA + '</div><div><b>Glossario</b><span>Area docenti · ' + esc(u.nome) + '</span></div>' +
     '<button class="smenu-x" onclick="document.body.classList.remove(\'menu-on\')" aria-label="Chiudi il menu">×</button></div>';
   if (RO()) {
     var e = S.d.edizioneArchivio || {};
@@ -6542,17 +6599,20 @@ function barraLaterale(pag, pagine) {
   h += '</div><nav class="snav">';
   var gr = null, sezAtt = sezioneDi(pag).id;
   sezioniVisibili(pagine).forEach(function (x) {
-    var z = x.z, on = z.id === sezAtt, uno = x.pp.length === 1, bd = 0, rosso = false;
+    var z = x.z, on = z.id === sezAtt, gv = z.prova ? null : gruppiVisibili(z.id, x.pp), uno = gv ? gv.length < 2 : x.pp.length === 1, bd = 0, rosso = false;
     x.pp.forEach(function (p) { bd += p.bd || 0; if (p.bd && p.rosso) rosso = true; });
     if (z.gr !== gr) { gr = z.gr; if (gr) h += '<div class="sgr">' + gr + '</div>'; }
     var pags = x.pp.map(function (p) { return p.id; }).join(' ');
     // sezione con una sola pagina: la voce è la pagina; con più pagine: la voce apre la prima e mostra le altre sotto
     h += '<button class="sit' + (on ? ' on' : '') + (z.fase ? ' fase f' + z.fase : '') + '" data-sez="' + z.id + '" data-pags="' + pags + '"' + (uno ? ' data-pag="' + x.pp[0].id + '"' : '') + (on ? ' aria-current="page"' : '') +
       ' onclick="vai(\'' + (on && !uno ? pag : x.pp[0].id) + '\')">' + svgIco(z.ico) + '<span>' + esc(z.id === 'arch' && !ADM() ? 'Registro attività' : z.t) + '</span>' + (bd && !(on && !uno) ? '<span class="sbd' + (rosso ? ' r' : '') + '">' + bd + '</span>' : '') + '</button>';
-    if (!uno) h += '<div class="ssubs' + (on ? ' aperta' : '') + '">' + x.pp.map(function (p) {
+    if (!uno) h += '<div class="ssubs' + (on ? ' aperta' : '') + '">' + (gv ? gv.map(function (g) {
+      var dentro = g.pp.some(function (p) { return p.id === pag; }), b = g.pp.reduce(function (n, p) { return n + (p.bd || 0); }, 0);
+      return '<button class="ssub' + (dentro ? ' on' : '') + '" data-pag="' + g.pp[0].id + '"' + (dentro ? ' aria-current="page"' : '') + ' onclick="vai(\'' + g.pp[0].id + '\')"><span>' + esc(g.t) + '</span>' + (b ? '<span class="sbd">' + b + '</span>' : '') + '</button>';
+    }) : x.pp.map(function (p) {
       return '<button class="ssub' + (p.id === pag ? ' on' : '') + '" data-pag="' + p.id + '"' + (p.id === pag ? ' aria-current="page"' : '') + ' onclick="vai(\'' + p.id + '\')"><span>' + esc(SCHEDA[p.id] || p.t) + '</span>' +
         (p.bd ? '<span class="sbd' + (p.rosso ? ' r' : '') + '">' + p.bd + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
+    })).join('') + '</div>';
   });
   h += '</nav><div class="sfondo">';
   if (ADM() && !RO()) {
@@ -6614,8 +6674,12 @@ function schedeSezione(pag, pagine) {
     return '<nav class="ptabs fasi" aria-label="Fasi della prova">' + fasi.map(function (x) { var p = x.pp[0]; return tab(p.id, x.z.fase + ' · ' + esc(x.z.t), x.z.id === z.id, 'f' + x.z.fase, p.bd); }).join('') + '</nav>';
   }
   var mia = vis.filter(function (x) { return x.z.id === z.id; })[0];
-  if (!mia || mia.pp.length < 2) return '';
-  return '<nav class="ptabs" aria-label="' + esc(z.t) + '">' + mia.pp.map(function (p) { return tab(p.id, esc(SCHEDA[p.id] || p.t), p.id === pag, '', p.bd); }).join('') + '</nav>';
+  if (!mia) return '';
+  var gv = gruppiVisibili(z.id, mia.pp), g = gv.filter(function (x) { return x.pp.some(function (p) { return p.id === pag; }); })[0], h = '';
+  if (gv.length > 1) h += '<nav class="ptabs" aria-label="' + esc(z.t) + '">' + gv.map(function (x) { return tab(x.pp[0].id, esc(x.t), x === g, '', x.pp.reduce(function (n, p) { return n + (p.bd || 0); }, 0)); }).join('') + '</nav>';
+  if (g && g.nascoste && pag !== g.pp[0].id) h += '<nav class="psub" aria-label="Torna"><button class="pst" onclick="vai(\'' + g.pp[0].id + '\')">← ' + esc(g.t) + '</button></nav>';
+  else if (g && !g.nascoste && g.pp.length > 1) h += '<nav class="psub" aria-label="' + esc(g.t) + '">' + g.pp.map(function (p) { return '<button class="pst' + (p.id === pag ? ' on' : '') + '" data-tab="' + p.id + '"' + (p.id === pag ? ' aria-current="page"' : '') + ' onclick="vai(\'' + p.id + '\')">' + esc(SOTTO[p.id] || SCHEDA[p.id] || p.t) + (p.bd ? ' <span class="pbd">' + p.bd + '</span>' : '') + '</button>'; }).join('') + '</nav>';
+  return h;
 }
 
 /* «Oggi»: le fasi di ogni classe e le cose da fare, in cima al quadro generale */
@@ -6696,7 +6760,7 @@ var PAGINA = {
     }).join('') + '</section>';
     if (og.dafare) h += '<h2 class="dsez">Da fare</h2><div class="dgrid2' + (S.d.pubblicazione && LOC() ? '' : ' uno') + '">' + og.dafare + bloccoPubblica() + '</div>';
     else if (bloccoPubblica()) h += '<h2 class="dsez">Pagina pubblica</h2>' + bloccoPubblica(); // anche senza nulla «da fare» il comando per pubblicare resta qui
-    h += riquadroAllenaOggi() + bloccoOcchio();
+    h += riquadroNovitaOggi() + riquadroAllenaOggi() + bloccoOcchio();
     h += elencoStudentiOggi();
     h += bloccoStatCruscotto();
     h += bloccoSalute();
@@ -8920,6 +8984,8 @@ function paginaStudenti() {
         '<td class="n">' + (x.minuti ? durata(x.minuti) : '—') + '</td>' +
         (CNS ? '<td>' + segnoConsenso(CNS[r.id], true) + '</td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div><p class="muted" style="margin:0;font-size:13px">Clicca un nome per la scheda completa; nella scheda le frecce passano allo studente prima e dopo di questo elenco.</p></section>';
+  // da sollecitare: qui sotto i messaggi pronti (prima era una pagina a parte)
+  if (f === 'sollecitare' && !RO()) h += '<div id="solElenco">' + bloccoSollecito() + '</div>';
   return h;
 }
 
@@ -9042,6 +9108,15 @@ function pagineCercabili(q) {
 function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
 var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli dell'allenamento (lib/allenamento.js)
 function nomeLivello(z) { return z && z.stima && z.stima.livello != null ? LIV_NOMI[z.stima.livello] : ''; }
+
+/* «Oggi»: le novità in breve, con il collegamento alla pagina completa */
+function riquadroNovitaOggi() {
+  if (!ADM() || RO() || !S.d.novita) return '';
+  var n = S.d.novita.nonLetti || 0;
+  return '<button class="card kcard novoggi" id="novOggi" onclick="vai(\'novita\')" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%"><span class="kv" style="min-width:44px">' + n + '</span><span style="flex:1"><b style="display:block;font-size:16px">' + (n ? (n === 1 ? 'Novità non letta' : 'Novità non lette') : 'Novità') + '</b><span class="muted" style="font-size:13px">risposte inviate, quiz superati, allenamenti, consensi arrivati</span></span><span style="font-weight:600">Apri →</span></button>';
+}
+/* emblema del glossario (alloro e dente) per la barra laterale */
+var EMBLEMA = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#F5EDDC" stroke="#7A2E21" stroke-width="2"/><ellipse cx="66.0" cy="79.7" rx="3" ry="7" transform="rotate(120 66.0 79.7)" fill="#3B6D11"/><ellipse cx="74.5" cy="72.6" rx="3" ry="7" transform="rotate(100 74.5 72.6)" fill="#3B6D11"/><ellipse cx="80.1" cy="62.9" rx="3" ry="7" transform="rotate(80 80.1 62.9)" fill="#3B6D11"/><ellipse cx="82.0" cy="52.0" rx="3" ry="7" transform="rotate(60 82.0 52.0)" fill="#3B6D11"/><ellipse cx="80.1" cy="41.1" rx="3" ry="7" transform="rotate(40 80.1 41.1)" fill="#3B6D11"/><ellipse cx="74.5" cy="31.4" rx="3" ry="7" transform="rotate(20 74.5 31.4)" fill="#3B6D11"/><ellipse cx="34.0" cy="79.7" rx="3" ry="7" transform="rotate(240 34.0 79.7)" fill="#3B6D11"/><ellipse cx="25.5" cy="72.6" rx="3" ry="7" transform="rotate(260 25.5 72.6)" fill="#3B6D11"/><ellipse cx="19.9" cy="62.9" rx="3" ry="7" transform="rotate(280 19.9 62.9)" fill="#3B6D11"/><ellipse cx="18.0" cy="52.0" rx="3" ry="7" transform="rotate(300 18.0 52.0)" fill="#3B6D11"/><ellipse cx="19.9" cy="41.1" rx="3" ry="7" transform="rotate(320 19.9 41.1)" fill="#3B6D11"/><ellipse cx="25.5" cy="31.4" rx="3" ry="7" transform="rotate(340 25.5 31.4)" fill="#3B6D11"/><path d="M41 30C33 30 30 37 31 45C32 53 35 61 37 66C38 69 41 69 42 65L44 57C45 54 49 54 50 57L52 65C53 69 56 69 57 66C59 61 62 53 63 45C64 37 61 30 53 30C50 30 48 33 47 33C46 33 44 30 41 30Z" transform="translate(3,2)" fill="#fff" stroke="#7A2E21" stroke-width="2.6"/></svg>';
 
 </script>
 </body>
