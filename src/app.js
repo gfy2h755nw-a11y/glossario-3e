@@ -599,8 +599,18 @@ function bloccoAdmin(quale) {
   h += '</section>';
   if (quale === 'voti') return h;
   h = '';
-  if (PUO('documenti')) h += '<section class="card stack admin"><h2 style="margin:0;font-size:22px">Report, Word e slide</h2><div class="row"><button class="btn" onclick="reportPdf()">Report completo (PDF)</button><button class="btn sec" onclick="finestraAttestati()">Attestati studenti (PDF)</button>' + (RO() ? '<button class="btn" onclick="scaricaArchivio(\'' + esc(S.d.edizioneArchivio.id) + '\',\'word\',this)">Definizioni approvate (Word)</button>' : '<button class="btn" onclick="esportaWord(this)">Definizioni approvate (Word)</button>') + '<button class="btn sec" onclick="stampaTarga()">Targa introduttiva 50×70 (PDF)</button>' + (RO() ? '' : '<button class="btn" onclick="presentazione(this)">Presentazione PowerPoint (.pptx)</button><button class="btn sec" onclick="presentazione(this,\'statostudenti\')">Stato per studente (.pptx)</button>') + '<span class="muted" style="font-size:14px">Per ' + (S.filtro.classe && S.filtro.classe !== 'tutte' ? 'la ' + esc(S.filtro.classe) : 'tutte le classi') + ' (scegli la classe nella barra a sinistra). Il PDF si apre nella stampa (“Salva come PDF”); la presentazione si scarica, con grafici modificabili.</span></div></section>';
+  if (PUO('documenti')) h += '<section class="card stack admin"><h2 style="margin:0;font-size:22px">Report, Word e slide</h2><div class="row"><button class="btn" onclick="reportPdf()">Report completo (PDF)</button><button class="btn sec" onclick="finestraAttestati()">Attestati studenti (PDF)</button>' + (RO() ? '<button class="btn" onclick="scaricaArchivio(\'' + esc(S.d.edizioneArchivio.id) + '\',\'word\',this)">Definizioni approvate (Word)</button>' : '<button class="btn" onclick="esportaWord(this)">Definizioni approvate (Word)</button>') + '<button class="btn sec" onclick="stampaTarga()">Targa introduttiva 50×70 (PDF)</button>' + (RO() ? '' : '<button class="btn" onclick="presentazione(this)">Presentazione PowerPoint (.pptx)</button><button class="btn sec" onclick="presentazione(this,\'statostudenti\')">Stato per studente (.pptx)</button>') + '<button class="btn" id="bStoriaPdf" onclick="storiaPdf(this)">Storia dell\'attività (PDF)</button>' + (RO() ? '' : '<button class="btn sec" id="bStoriaPptx" onclick="presentazione(this,\'storiapptx\')">Storia dell\'attività (.pptx)</button>') + '<span class="muted" style="font-size:14px">Per ' + (S.filtro.classe && S.filtro.classe !== 'tutte' ? 'la ' + esc(S.filtro.classe) : 'tutte le classi') + ' (scegli la classe nella barra a sinistra). Il PDF si apre nella stampa (“Salva come PDF”); la presentazione si scarica, con grafici modificabili.</span></div></section>';
   return h;
+}
+/* storia dell'attività: il server prepara le pagine, qui si aprono nella stampa («Salva come PDF») */
+function storiaPdf(btn) {
+  var w = window.open('', '_blank'); if (!w) { toast('Consenti le finestre popup per stampare', true); return; }
+  w.document.write('<p style="font-family:sans-serif;padding:20px">Preparo la storia dell\'attività…</p>');
+  var t = btn.textContent; btn.disabled = true; btn.textContent = 'Preparo…';
+  api('storia', { classe: S.filtro.classe }).then(function (x) {
+    w.document.open(); w.document.write(x.html.replace('</body>', scriptStampa('document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},500)') + '</body>').replace('<style>', '<style>' + cssFonti(location.origin)));
+    w.document.close(); btn.disabled = false; btn.textContent = t;
+  }).catch(function (e) { try { w.close(); } catch (er) {} btn.disabled = false; btn.textContent = t; toast(errMsg(e), true); });
 }
 function presentazione(btn, azione, dati) {
   var t = btn.textContent; btn.disabled = true; btn.textContent = 'Preparo la presentazione…';

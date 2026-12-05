@@ -145,6 +145,19 @@ const AZIONI = {
     const buf = await require('./lib/presentazione').creaPresentazione(stato, tutto.attivita, Date.now());
     return { nome: 'Glossario_' + logica.nomeClassi(stato).replace(/ e /g, '-') + '_report_attivita_' + new Date().toISOString().slice(0, 10) + '.pptx', base64: buf.toString('base64') };
   },
+  // storia dell'attività delle classi: PDF (pagine da stampare) e presentazione, con gli stessi dati
+  storia: async (d, p) => {
+    await logica.verificaPermesso(d, p.codice, 'documenti');
+    const tutto = auto.statoDa(await d.backupGrezzo()), ST = require('./lib/storia');
+    const D = ST.datiStoria(logica.statoClasse(tutto.stato, p.classe), tutto.attivita, Date.now());
+    return ST.htmlStoria(D);
+  },
+  storiapptx: async (d, p) => {
+    await logica.verificaPermesso(d, p.codice, 'documenti');
+    const tutto = auto.statoDa(await d.backupGrezzo()), ST = require('./lib/storia');
+    const stato = logica.statoClasse(tutto.stato, p.classe), buf = await ST.pptxStoria(ST.datiStoria(stato, tutto.attivita, Date.now()));
+    return { nome: 'Glossario_' + logica.nomeClassi(stato).replace(/ e /g, '-') + '_storia_attivita_' + new Date().toISOString().slice(0, 10) + '.pptx', base64: buf.toString('base64') };
+  },
   // stato per studente: quadro della classe e una slide per ogni studente, con i dati del momento
   statostudenti: async (d, p) => {
     await logica.verificaPermesso(d, p.codice, 'documenti');
@@ -224,7 +237,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
