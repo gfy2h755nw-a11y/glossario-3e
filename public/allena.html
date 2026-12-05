@@ -238,8 +238,8 @@ function presenza() {
   if (PING) return;
   const ping = () => {
     if (document.visibilityState !== 'visible' || !COD || Date.now() - ATTIVO > 60000) return;
-    api({ azione: 'allenaping', codice: COD }).catch(() => {});
-    if (DATI && !DATI.prova) { S.minuti = (S.minuti || 0) + 1; const m = document.getElementById('minuti'); if (m) m.innerHTML = pillMinuti(); }
+    if (!(DATI && DATI.prova)) api({ azione: 'allenaping', codice: COD }).catch(() => {}); // nella prova del docente si contano solo qui, senza salvarli
+    S.minuti = (S.minuti || 0) + 1; const m = document.getElementById('minuti'); if (m) { m.innerHTML = pillMinuti(); m.classList.remove('zero'); }
   };
   PING = setInterval(ping, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') svuota(); });

@@ -186,7 +186,7 @@ const AZIONI = {
     return Object.assign(r, { stato: await DBX.statoPubblico(d) });
   }
 };
-const TRACCIA = { login: 'login', scegli: 'scegli', presenza: 'presenza', presenzapubblica: 'pubblica', quizinizio: 'presenza', allenaping: 'allena', allenaentra: 'allena' }; // anche il quiz conta nel tempo totale
+const TRACCIA = { login: 'login', scegli: 'scegli', presenza: 'presenza', presenzapubblica: 'pubblica', quizinizio: 'presenza', allenaping: 'allena' }; // anche il quiz conta nel tempo totale
 async function traccia(d, p, event) {
   try {
     const a = await d.alunnoDaCodice(p.codice);
