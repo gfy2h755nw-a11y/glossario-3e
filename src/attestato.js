@@ -43,59 +43,71 @@ function attestatiPdf(ids, opz) {
   var partenzaDi = function (c) { var k = (imp.calendario || {})[c] || {}; return k.partenza || imp.partenza || null; };
   var materia = Poster.materia ? Poster.materia() : '';
   var titoloProg = esc(Poster.titolo()) + (EN_ ? ' bilingue italiano–inglese' : '');
+  var AL = A.allena || {};
+  var CORONA = '<svg class="corona" width="160mm" height="21mm" viewBox="0 0 335 44"><g transform="translate(0,2) scale(.75,1)"><path d="M118 30 Q70 32 30 6" fill="none" stroke="#3B6D11" stroke-width="1.3" stroke-linecap="round"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(106.6 30.1) rotate(-216) scale(1.00)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(106.6 30.1) rotate(-140) scale(1.00)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(94.0 29.2) rotate(-212) scale(0.96)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(94.0 29.2) rotate(-136) scale(0.96)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(81.8 27.3) rotate(-207) scale(0.92)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(81.8 27.3) rotate(-131) scale(0.92)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(69.8 24.4) rotate(-202) scale(0.88)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(69.8 24.4) rotate(-126) scale(0.88)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(58.1 20.4) rotate(-197) scale(0.84)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(58.1 20.4) rotate(-121) scale(0.84)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(46.7 15.5) rotate(-192) scale(0.80)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(46.7 15.5) rotate(-116) scale(0.80)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(35.6 9.5) rotate(-187) scale(0.76)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(35.6 9.5) rotate(-111) scale(0.76)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(31.0 7.0) rotate(-147) scale(.9)"/></g><g transform="translate(335,2) scale(-.75,1)"><path d="M118 30 Q70 32 30 6" fill="none" stroke="#3B6D11" stroke-width="1.3" stroke-linecap="round"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(106.6 30.1) rotate(-216) scale(1.00)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(106.6 30.1) rotate(-140) scale(1.00)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(94.0 29.2) rotate(-212) scale(0.96)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(94.0 29.2) rotate(-136) scale(0.96)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(81.8 27.3) rotate(-207) scale(0.92)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(81.8 27.3) rotate(-131) scale(0.92)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(69.8 24.4) rotate(-202) scale(0.88)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(69.8 24.4) rotate(-126) scale(0.88)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(58.1 20.4) rotate(-197) scale(0.84)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(58.1 20.4) rotate(-121) scale(0.84)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(46.7 15.5) rotate(-192) scale(0.80)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(46.7 15.5) rotate(-116) scale(0.80)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(35.6 9.5) rotate(-187) scale(0.76)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(35.6 9.5) rotate(-111) scale(0.76)"/><path d="M0 0C3 -3.2 8 -3.4 12 0C8 3.4 3 3.2 0 0Z" fill="#3B6D11" transform="translate(31.0 7.0) rotate(-147) scale(.9)"/></g></svg>';
+  var foglia = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10C2 5 5 2 10 2C10 7 7 10 2 10Z" fill="#3B6D11"/><path d="M2.5 9.5L7 5" stroke="#F5EDDC" stroke-width=".7"/></svg>';
   var pagine = ids.map(function (id) {
     var r = (S.d.panoramica || []).filter(function (x) { return x.id === id; })[0] || { nome: nomeAlunno(id) };
-    var v = voti[id] || {}, x = att[id] || {}, q = quizDi(id), c = classeAl(id);
+    var v = voti[id] || {}, x = att[id] || {}, q = quizDi(id), c = classeAl(id), z = AL[id];
     var ts = S.d.termini.filter(function (t) { return t.alunno === id; });
     var appr = ts.filter(function (t) { return t.statoIt === 'approvata'; }).length;
     var area = S.d.aree[(r.gruppo || 1) - 1];
     var fine = (v.orale && v.orale.data) || (q.superata) || null;
     var periodo = partenzaDi(c) ? 'dal ' + giornoIt(partenzaDi(c)) + (fine ? ' al ' + giornoIt(fine) : '') : '';
-    var voci = [];
-    voci.push(['Termini del glossario curati', ts.length + (ts.length === 1 ? ' termine' : ' termini') + (area ? ' dell\'area «' + area.it + '»' : '') + ', con ' + appr + (appr === 1 ? ' definizione approvata' : ' definizioni approvate') + ' dal docente' + (EN_ ? ', in italiano e in inglese' : '')]);
-    if (q.superata) voci.push(['Quiz di autoverifica', 'superato il ' + giornoIt(q.superata) + ': ' + q.soglia + ' termini riconosciuti dalla loro definizione']);
-    else if (q.sessioni) voci.push(['Quiz di autoverifica', 'svolto (' + q.indovinati + ' termini su ' + q.soglia + ')']);
-    if (v.orale) voci.push(['Interrogazione orale', 'sostenuta' + (v.orale.data ? ' il ' + giornoIt(v.orale.data) : '') + ' sui termini del glossario']);
-    if (x.minuti) voci.push(['Tempo di lavoro', durata(x.minuti) + (x.giorni ? ' in ' + x.giorni + (x.giorni === 1 ? ' giorno' : ' giorni') : '') + ' di studio con l\'app e la pagina del glossario']);
+    var liv = nomeLivello(z), nGiorniAll = (x.giorniAllena || []).length, nSim = z && z.sim ? z.sim.length : 0;
+    /* tessere: [numero grande, etichetta, dettaglio] */
+    var tess = [];
+    tess.push([String(ts.length), ts.length === 1 ? 'termine curato' : 'termini curati', (area ? 'area «' + area.it + '» · ' : '') + appr + (appr === 1 ? ' definizione approvata' : ' definizioni approvate') + (EN_ ? ', in italiano e in inglese' : '')]);
+    if (q.superata) tess.push(['✓', 'quiz superato', 'il ' + giornoIt(q.superata) + ': ' + q.soglia + ' termini riconosciuti dalla definizione']);
+    else if (q.sessioni) tess.push([q.indovinati + '/' + q.soglia, 'quiz svolto', 'termini riconosciuti dalla definizione']);
+    if (x.minutiAllena) tess.push([durata(x.minutiAllena), 'di allenamento', 'per l\'interrogazione' + (nGiorniAll ? ', in ' + nGiorniAll + (nGiorniAll === 1 ? ' giorno' : ' giorni') : '') + (liv ? ' · livello raggiunto: ' + liv : '') + (nSim ? ' · ' + nSim + (nSim === 1 ? ' simulazione' : ' simulazioni') : '')]);
+    if (v.orale) tess.push(['✓', 'interrogazione', 'sostenuta' + (v.orale.data ? ' il ' + giornoIt(v.orale.data) : '') + ' sui termini del glossario']);
+    if (x.minuti) tess.push([durata(x.minuti), 'di studio in totale', 'tra scritto, quiz e allenamento' + (x.giorni ? ', in ' + x.giorni + (x.giorni === 1 ? ' giorno' : ' giorni') : '')]);
     var comp = ['Conoscenza e uso corretto del lessico tecnico del laboratorio odontotecnico' + (EN_ ? ', in italiano e in inglese' : ''),
       'Lettura critica: riconoscere la definizione corretta tra definizioni simili',
       'Uso consapevole di strumenti digitali per lo studio e la documentazione',
       'Autovalutazione, rispetto delle scadenze e gestione del proprio tempo di studio'];
+    if (x.minutiAllena) comp.push('Allenamento autonomo e verifica del proprio grado di preparazione');
     if (v.orale) comp.push('Esposizione orale di contenuti tecnici');
     var esito = opz.voti && (v.voto != null || (v.orale && v.orale.voto != null) || v.finale != null) ?
       '<div class="esito">' + [['Scritto', v.voto], ['Orale', v.orale ? v.orale.voto : null], ['Voto finale', v.finale]].map(function (k, i) {
         return '<div' + (i === 2 ? ' class="fin"' : '') + '><span>' + k[0] + '</span><b>' + (k[1] != null ? fv(k[1]) : '—') + '</b></div>';
       }).join('') + '</div>' : '';
     return '<section class="pg"><div class="cornice">' +
-      '<header>' + Poster.logo(26) + '<div class="sc"><b>IIS «E. Barsanti» · sede Salvetti · Massa (MS)</b><span>' + (materia ? esc(materia) + ' · ' : '') + (as ? 'a.s. ' + esc(as) : '') + '</span></div></header>' +
-      '<h1>Attestato di partecipazione</h1>' +
-      '<p class="intro">Si attesta che</p><p class="nome">' + esc(r.nome) + '</p>' +
-      '<p class="intro">della classe <b>' + esc(c) + '</b> ha partecipato al progetto didattico</p>' +
+      '<header><div class="sc">IIS «E. Barsanti» · sede Salvetti · Massa (MS)</div><div class="sub">' + (materia ? esc(materia) + ' · ' : '') + (as ? 'anno scolastico ' + esc(as) : '') + '</div></header>' +
+      '<h1>Attestato</h1><div class="h1s">di partecipazione</div>' +
+      CORONA + '<p class="nome">' + esc(r.nome) + '</p>' +
+      '<p class="intro">classe <b>' + esc(c) + '</b>, ha portato a termine il progetto</p>' +
       '<p class="prog">«' + titoloProg + '»</p>' +
       (periodo ? '<p class="intro piccolo">svolto ' + esc(periodo) + '</p>' : '') +
-      '<h2>Attività svolte</h2><table class="vv">' + voci.map(function (k) { return '<tr><th>' + esc(k[0]) + '</th><td>' + esc(k[1]) + '</td></tr>'; }).join('') + '</table>' +
-      '<h2>Competenze sviluppate</h2><ul>' + comp.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<h2><span>Attività svolte</span></h2><div class="tess n' + tess.length + '">' + tess.map(function (k) { return '<div><b>' + esc(k[0]) + '</b><span class="et">' + esc(k[1]) + '</span><span class="dt">' + esc(k[2]) + '</span></div>'; }).join('') + '</div>' +
+      '<h2><span>Competenze sviluppate</span></h2><ul class="comp">' + comp.map(function (t) { return '<li>' + foglia + '<span>' + esc(t) + '</span></li>'; }).join('') + '</ul>' +
       esito +
       '<div class="firme"><div class="ld"><span>' + esc(opz.luogo) + ', ' + (opz.data ? esc(giornoIt(opz.data)) : '<i class="riga corta"></i>') + '</span></div>' +
-      '<div class="fr"><span class="ruolo">Il docente referente del progetto</span><div class="spazio"></div><i class="riga"></i><span class="chi">' + esc(docente) + '</span></div></div>' +
+      '<div class="fr"><span class="ruolo">Il docente referente del progetto</span><div class="spazio"></div><i class="riga"></i><span class="chi">' + esc(docente) + '</span>' + (conc ? '' : '<span class="lab">Laboratorio Odontotecnico</span>') + '</div></div>' +
       '</div></section>';
   }).join('');
-  var css = '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#15212B;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.pg{width:210mm;height:297mm;padding:12mm;page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}' +
-    '.cornice{height:100%;border:.6mm solid #15212B;outline:.25mm solid #15212B;outline-offset:-2.2mm;padding:12mm 16mm 10mm;display:flex;flex-direction:column}' +
-    'header{display:flex;align-items:center;gap:5mm;padding-bottom:4mm;border-bottom:.3mm solid #B9C3CC}header .sc b{display:block;font-size:12pt}header .sc span{display:block;font-size:9.5pt;color:#5B6976;margin-top:1mm}' +
-    'h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:27pt;text-align:center;letter-spacing:.02em;margin:9mm 0 5mm}' +
-    '.intro{text-align:center;font-size:11.5pt;margin:1.5mm 0}.intro.piccolo{font-size:10pt;color:#5B6976}.nome{text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:24pt;font-weight:700;margin:2mm 0 3mm}' +
-    '.prog{text-align:center;font-size:13.5pt;font-weight:700;margin:2mm 0 1mm}' +
-    'h2{font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:#5B6976;margin:7mm 0 2mm;border-bottom:.3mm solid #E3E9EE;padding-bottom:1.2mm}' +
-    '.vv{width:100%;border-collapse:collapse;font-size:10pt}.vv th{text-align:left;width:42mm;vertical-align:top;padding:1.4mm 3mm 1.4mm 0;font-weight:700}.vv td{padding:1.4mm 0;line-height:1.35}' +
-    'ul{margin:0;padding-left:5mm;font-size:10pt;line-height:1.45}' +
-    '.esito{display:flex;gap:4mm;margin-top:6mm}.esito div{flex:1;border:.3mm solid #B9C3CC;border-radius:2mm;padding:2.5mm 3mm;text-align:center}.esito span{display:block;font-size:8.5pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.esito b{display:block;font-size:17pt;margin-top:1mm}.esito .fin{border-color:#15212B;border-width:.5mm}' +
-    '.firme{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;padding-top:6mm}.ld span{font-size:10.5pt}' +
-    '.fr{width:72mm;text-align:center;display:flex;flex-direction:column;align-items:center}.fr .ruolo{font-size:10pt}.fr .spazio{height:22mm}.fr .chi{font-size:10.5pt;font-weight:700;margin-top:1.5mm}' +
-    'i.riga{display:block;width:100%;border-bottom:.3mm solid #15212B}i.riga.corta{display:inline-block;width:40mm;vertical-align:baseline}';
+  var O = '#8A6A2F', OL = '#E8DCC2', V = '#3B6D11', K = '#2A1F1A', M = '#6E6155';
+  var css = '@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:' + K + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{width:210mm;height:297mm;padding:8mm;background:#fff;page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}' +
+    '.cornice{height:100%;border:.5mm solid ' + O + ';padding:0 0 10mm;display:flex;flex-direction:column}.cornice>*:not(header){margin-left:15mm;margin-right:15mm}' +
+    'header{text-align:center;background:' + O + ';padding:5mm 0 4mm;margin-bottom:2mm}header .sc{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:11pt;letter-spacing:.06em;color:#fff}header .sub{font-size:9pt;color:#F3EAD6;margin-top:.8mm;letter-spacing:.04em}' +
+    'h1{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:28pt;text-align:center;color:' + O + ';margin:7mm 0 0;letter-spacing:.03em;line-height:1}' +
+    '.h1s{text-align:center;font-family:Archivo,Arial,sans-serif;font-weight:700;font-size:9.5pt;letter-spacing:.32em;text-transform:uppercase;color:' + V + ';margin-top:1.5mm}' +
+    '.corona{display:block;margin:3mm auto -2mm;width:160mm;height:21mm}' +
+    '.intro{text-align:center;font-size:11pt;margin:1.2mm 0;color:' + K + '}.intro.piccolo{font-size:9.5pt;color:' + M + '}' +
+    '.nome{position:relative;text-align:center;font-family:"Source Serif 4",Georgia,serif;font-size:27pt;font-weight:700;margin:-17mm 0 7mm;color:' + K + ';line-height:1.1}' +
+    '.prog{text-align:center;font-family:"Source Serif 4",Georgia,serif;font-size:14pt;font-weight:700;margin:1.5mm 0 .5mm;color:' + O + '}' +
+    'h2{display:flex;align-items:center;gap:3mm;font-family:Archivo,Arial,sans-serif;font-size:8.5pt;letter-spacing:.2em;text-transform:uppercase;color:' + O + ';margin:4.5mm 0 2.2mm}h2::before,h2::after{content:"";flex:1;border-top:.25mm solid ' + OL + '}' +
+    '.tess{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}.tess.n2,.tess.n4{grid-template-columns:repeat(2,1fr)}.tess.n1{grid-template-columns:1fr}.tess.n5{grid-template-columns:repeat(6,1fr)}.tess.n5 div{grid-column:span 2}.tess.n5 div:nth-child(n+4){grid-column:span 3}' +
+    '.tess div{background:#fff;border:.3mm solid ' + OL + ';border-top:1.2mm solid ' + O + ';border-radius:0 0 2mm 2mm;padding:2.6mm 3mm 2.8mm;display:flex;flex-direction:column}.tess b{font-family:"Source Serif 4",Georgia,serif;font-size:17pt;color:' + O + ';line-height:1.05}.tess .et{font-weight:700;font-size:9.5pt;margin-top:.6mm}.tess .dt{font-size:8.3pt;color:' + M + ';line-height:1.3;margin-top:.5mm}' +
+    '.comp{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.6mm 6mm;font-size:9.3pt;line-height:1.35}.comp li{display:flex;gap:1.8mm;align-items:flex-start}.comp svg{flex:none;width:3.2mm;height:3.2mm;margin-top:.5mm}' +
+    '.esito{display:flex;gap:3mm;margin-top:4.5mm}.esito div{flex:1;border:.3mm solid ' + OL + ';border-radius:2.5mm;padding:2mm 3mm;text-align:center;background:#fff}.esito span{display:block;font-size:8pt;color:' + M + ';text-transform:uppercase;letter-spacing:.1em}.esito b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18pt;margin-top:.5mm;color:' + K + '}.esito .fin{background:' + O + ';border-color:' + O + '}.esito .fin span{color:#F3EAD6}.esito .fin b{color:#fff}' +
+    '.firme{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;padding-top:5mm}.ld span{font-size:10pt}' +
+    '.fr{width:70mm;text-align:center;display:flex;flex-direction:column;align-items:center}.fr .ruolo{font-size:9.5pt;color:' + M + '}.fr .spazio{height:15mm}.fr .chi{font-size:10.5pt;font-weight:700;margin-top:1.3mm}.fr .lab{font-size:8.5pt;color:' + M + '}' +
+    'i.riga{display:block;width:100%;border-bottom:.3mm solid ' + K + '}i.riga.corta{display:inline-block;width:38mm;vertical-align:baseline}';
   var titolo = ids.length === 1 ? 'Attestato ' + nomeAlunno(ids[0]) : 'Attestati Glossario';
-  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + esc(titolo) + '</title><style>' + css + '</style></head><body>' + pagine +
-    '<scr' + 'ipt>window.onload=function(){document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)}</scr' + 'ipt></body></html>');
+  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + esc(titolo) + '</title><style>' + cssFonti(location.origin) + css + '</style></head><body>' + pagine +
+    scriptStampa('document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)') + '</body></html>');
   w.document.close();
 }

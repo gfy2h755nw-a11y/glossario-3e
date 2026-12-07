@@ -32,7 +32,7 @@ const C = require('./_comune'), { api, ck, store, patch } = C;
   ck('attestati: la finestra dice quanti esclusi restano senza', /esclusi dal compito: \d+/.test(testo));
   const pA = await w.evaluate((n) => { const s = [...document.querySelectorAll('section.pg')].find((x) => x.querySelector('.nome').textContent === n); return { t: s.innerText, firma: !!s.querySelector('.fr .spazio'), h: s.getBoundingClientRect().height }; }, A.nome);
   ck('attestato: spazio per la firma del docente referente', pA.firma && /Il docente referente del progetto/.test(pA.t) && /Prof\. Danilo Cerrato/.test(pA.t));
-  ck('attestato: scuola, quiz superato, voti', /IIS «E\. Barsanti» · sede Salvetti · Massa \(MS\)/.test(pA.t) && /Quiz di autoverifica/.test(pA.t) && /VOTO FINALE|Voto finale/i.test(pA.t));
+  ck('attestato: scuola, quiz superato, voti', /IIS «E\. Barsanti» · sede Salvetti · Massa \(MS\)/.test(pA.t) && /quiz superato/i.test(pA.t) && /VOTO FINALE|Voto finale/i.test(pA.t));
   ck('attestato: mai «BES» né misure personalizzate', !/BES|bisogni educativi|Dimezza/i.test(pA.t));
   const pdf = await w.pdf({ format: 'A4', printBackground: true });
   const pagine = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
