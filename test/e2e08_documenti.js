@@ -41,7 +41,7 @@ const C = require('./_comune'), { api, ck, store, patch } = C;
   // attestato dalla scheda, senza voti
   [w] = await Promise.all([ctx.waitForEvent('page'), p.evaluate((id) => attestatiPdf([id], { voti: false, luogo: 'Massa', data: '' }), A.id)]);
   await w.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1');
-  const s1 = await w.evaluate(() => ({ n: document.querySelectorAll('section.pg').length, voti: !!document.querySelector('.esito'), data: !!document.querySelector('i.riga.corta') }));
+  const s1 = await w.evaluate(() => ({ n: document.querySelectorAll('section.pg').length, voti: !!document.querySelector('.esito'), data: !/\d{4}/.test((document.querySelector('.ld .val') || {}).textContent || '2026') }));
   ck('attestato singolo senza voti e con la data in bianco', s1.n === 1 && !s1.voti && s1.data, s1);
   await w.close();
   // cartelloni
