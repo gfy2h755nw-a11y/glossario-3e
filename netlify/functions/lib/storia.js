@@ -1,12 +1,12 @@
 /**
  * «Storia dell'attività»: tutto il percorso delle classi in un documento (PDF da stampare) e in una presentazione (.pptx).
- * Cronologia, numeri dello scritto, quiz, allenamento, orale, voti finali e termini che si presumono acquisiti.
+ * Cronologia, numeri dello scritto, quiz, preparazione, orale, voti finali e termini che si presumono acquisiti.
  * Gli stessi dati per i due formati. Nessuna etichetta BES.
  *
  * Termini presunti acquisiti (per studente, senza doppioni):
  *  - i suoi termini dello scritto con la definizione approvata;
  *  - i termini indovinati nel quiz;
- *  - i termini «pronti» nell'allenamento (almeno il 65% di probabilità stimata di saperli);
+ *  - i termini «pronti» nella preparazione (almeno il 65% di probabilità stimata di saperli);
  *  - i termini a cui ha risposto bene all'orale.
  */
 const logica = require('./logica');
@@ -67,7 +67,7 @@ function datiStoria(stato, attivita, now) {
       const ic = logica.impClasse(imp, c), q = (cfg.quiz || {});
       const orali = S.map((x) => x.orale && x.orale.data).filter(Boolean).sort();
       const fasce = (vals) => { const f = { 'sotto 6': 0, '6 – 6,5': 0, '7 – 7,5': 0, '8 – 8,5': 0, '9 – 10': 0 }; vals.filter((x) => x != null).forEach((x) => { f[x < 6 ? 'sotto 6' : x < 7 ? '6 – 6,5' : x < 8 ? '7 – 7,5' : x < 9 ? '8 – 8,5' : '9 – 10']++; }); return f; };
-      // termini più sbagliati della classe (scritto) e più difficili nell'allenamento
+      // termini più sbagliati della classe (scritto) e più difficili nella preparazione
       const conta = (arr) => { const m = {}; arr.forEach((t) => { m[t] = (m[t] || 0) + 1; }); return Object.keys(m).sort((x, y) => m[y] - m[x] || x.localeCompare(y, 'it')).slice(0, 8).map((t) => ({ t, n: m[t] })); };
       const somma = (f) => S.reduce((s, x) => s + (f(x) || 0), 0);
       return {
@@ -77,7 +77,7 @@ function datiStoria(stato, attivita, now) {
           ['Scadenza dello scritto', giornoOra(ic.scadenzaIt)],
           ['Apertura del quiz', (q.partenze || {})[c] ? giornoOra(q.partenze[c]) : (q.scadenze || {})[c] ? 'subito, con la scadenza' : '—'],
           ['Chiusura del quiz', giornoOra((q.scadenze || {})[c])],
-          ['Allenamento per l\'orale', cfg.allenamento && cfg.allenamento.dal ? 'aperto dal ' + giorno(cfg.allenamento.dal) + (cfg.allenamento.aperto ? ' (ancora aperto)' : '') : 'non aperto'],
+          ['Preparazione all\'interrogazione', cfg.allenamento && cfg.allenamento.dal ? 'aperto dal ' + giorno(cfg.allenamento.dal) + (cfg.allenamento.aperto ? ' (ancora aperto)' : '') : 'non aperto'],
           ['Interrogazioni', orali.length ? (orali.length === 1 ? giorno(orali[0]) : 'dal ' + giorno(orali[0]) + ' al ' + giorno(orali[orali.length - 1])) + ' · ' + orali.length + (orali.length === 1 ? ' studente' : ' studenti') : 'non ancora iniziate']
         ],
         scritto: { assegnati: somma((x) => x.scritto.assegnati), risposte: somma((x) => x.scritto.risposte), primo: somma((x) => x.scritto.primo), errori: somma((x) => x.scritto.errori), corrette: somma((x) => x.scritto.corrette), approvate: somma((x) => x.scritto.approvate), voto: media(att.map((x) => x.scritto.voto)), fasce: fasce(att.map((x) => x.scritto.voto)) },
@@ -110,7 +110,7 @@ function htmlStoria(D) {
   // copertina
   h += '<section class="pg cop"><img src="' + logo + '" alt="" class="cl"><div class="ct"><div class="k">' + esc(SCUOLA) + '</div><h1>Storia dell\'attività</h1><p class="st">' + esc(D.titolo) + ' · ' + esc(CL) + ' · a.s. ' + esc(D.as) + '</p><p class="dc">' + esc(D.docente) + '</p></div>' +
     kpi([[studentiTot, 'studenti'], [tot((c) => c.scritto.approvate), 'definizioni approvate'], [tot((c) => c.quiz.superati), 'quiz superati'], [tot((c) => c.orale.fatti), 'interrogati'], [tot((c) => c.finale.n), 'voti finali'], [ore(tot((c) => c.tempo.totale)), 'tempo in app in tutto']]) +
-    '<p class="nota">Dati al ' + esc(giornoOra(new Date(D.now).toISOString())) + '. Termini presunti acquisiti: i propri dello scritto approvati, gli indovinati nel quiz, i «pronti» nell\'allenamento e quelli giusti all\'orale, contati una volta sola.</p></section>';
+    '<p class="nota">Dati al ' + esc(giornoOra(new Date(D.now).toISOString())) + '. Termini presunti acquisiti: i propri dello scritto approvati, gli indovinati nel quiz, i «pronti» nella preparazione e quelli giusti all\'orale, contati una volta sola.</p></section>';
   // confronto tra le classi
   if (P.length > 1) h += pagina('Le classi a confronto', tab(['', ...P.map((c) => c.classe)], [
     ['Studenti', ...P.map((c) => c.n + (c.esclusi ? ' <small>(' + c.esclusi + ' esclusi)</small>' : ''))],
@@ -118,7 +118,7 @@ function htmlStoria(D) {
     ['Giuste al primo colpo', ...P.map((c) => perc(c.scritto.primo, c.scritto.risposte) + '%')],
     ['Voto medio dello scritto', ...P.map((c) => num(c.scritto.voto))],
     ['Quiz superati', ...P.map((c) => c.quiz.superati + ' su ' + c.n)],
-    ['Si sono allenati per l\'orale', ...P.map((c) => c.allena.con + ' · ' + ore(c.allena.minuti))],
+    ['Si sono preparati per l\'orale', ...P.map((c) => c.allena.con + ' · ' + ore(c.allena.minuti))],
     ['Interrogati · superato l\'orale', ...P.map((c) => c.orale.fatti + ' · ' + c.orale.superati)],
     ['Voto medio dell\'orale', ...P.map((c) => num(c.orale.voto))],
     ['Voto finale medio', ...P.map((c) => num(c.finale.voto) + ' <small>(' + c.finale.n + ' voti)</small>')],
@@ -130,11 +130,11 @@ function htmlStoria(D) {
       tab(['Fase', 'Quando'], c.cronologia) +
       '<h3>Scritto</h3>' + kpi([[c.scritto.risposte + '/' + c.scritto.assegnati, 'risposte date'], [perc(c.scritto.primo, c.scritto.risposte) + '%', 'giuste al primo colpo'], [c.scritto.errori, 'risposte sbagliate'], [c.scritto.corrette, 'corrette dopo l\'errore'], [c.scritto.approvate, 'definizioni approvate'], [num(c.scritto.voto), 'voto medio']]) +
       '<h3>Quiz</h3>' + kpi([[c.quiz.superati + '/' + c.n, 'superato'], [c.quiz.inCorso, 'in corso'], [c.quiz.mai, 'mai iniziato'], [c.quiz.risposte, 'risposte'], [perc(c.quiz.corrette, c.quiz.risposte) + '%', 'risposte giuste'], [c.quiz.minuti != null ? ore(Math.round(c.quiz.minuti)) : '—', 'tempo medio per superarlo']]) +
-      '<h3>Allenamento per l\'orale</h3>' + kpi([[c.allena.con + '/' + c.n, 'si sono allenati'], [ore(c.allena.minuti), 'minuti giocati'], [c.allena.prob != null ? Math.round(c.allena.prob) + '%' : '—', 'probabilità media'], [c.allena.sim, 'simulazioni'], ...LIV.slice(2).map((l, i) => [c.allena.livelli[i + 2], 'a livello ' + l])]));
+      '<h3>Preparazione all\'interrogazione</h3>' + kpi([[c.allena.con + '/' + c.n, 'si sono preparati'], [ore(c.allena.minuti), 'minuti giocati'], [c.allena.prob != null ? Math.round(c.allena.prob) + '%' : '—', 'probabilità media'], [c.allena.sim, 'simulazioni'], ...LIV.slice(2).map((l, i) => [c.allena.livelli[i + 2], 'a livello ' + l])]));
     h += pagina('Classe ' + esc(c.classe) + ' · i traguardi',
       '<div class="g3"><div><h3>Voti dello scritto</h3>' + fasce(c.scritto.fasce) + '<p class="m">media ' + num(c.scritto.voto) + '</p></div><div><h3>Voti dell\'orale</h3>' + fasce(c.orale.fasce) + '<p class="m">' + c.orale.fatti + ' interrogati · ' + c.orale.superati + ' hanno superato · media ' + num(c.orale.voto) + '</p></div><div><h3>Voti finali</h3>' + fasce(c.finale.fasce) + '<p class="m">' + c.finale.n + ' voti · media ' + num(c.finale.voto) + '</p></div></div>' +
       '<h3>Termini acquisiti</h3>' + kpi([[num(c.acquisiti.medio, 0), 'in media per studente'], [perc(c.acquisiti.medio || 0, c.acquisiti.su) + '%', 'del glossario, in media'], [c.acquisiti.classe + '/' + c.acquisiti.su, 'termini acquisiti da almeno uno']]) +
-      '<div class="g2"><div><h3>Più sbagliati nello scritto</h3><p class="tl">' + (c.sbagliati.length ? c.sbagliati.map((x) => esc(x.t) + ' <small>(' + x.n + ')</small>').join(' · ') : '—') + '</p></div><div><h3>Più difficili nell\'allenamento</h3><p class="tl">' + (c.difficili.length ? c.difficili.map((x) => esc(x.t) + ' <small>(' + x.n + ')</small>').join(' · ') : '—') + '</p></div></div>' +
+      '<div class="g2"><div><h3>Più sbagliati nello scritto</h3><p class="tl">' + (c.sbagliati.length ? c.sbagliati.map((x) => esc(x.t) + ' <small>(' + x.n + ')</small>').join(' · ') : '—') + '</p></div><div><h3>Più difficili nella preparazione</h3><p class="tl">' + (c.difficili.length ? c.difficili.map((x) => esc(x.t) + ' <small>(' + x.n + ')</small>').join(' · ') : '—') + '</p></div></div>' +
       (c.finale.migliori.length ? '<p class="m">Voti finali più alti: ' + c.finale.migliori.map(esc).join(', ') + '.</p>' : ''));
     // tabella studenti (a pagine da 18)
     for (let i = 0; i < c.studenti.length; i += 18) {
@@ -148,13 +148,13 @@ function htmlStoria(D) {
         x.finale != null ? '<b>' + num(x.finale) + '</b>' : '—',
         '<b>' + x.acquisiti.totale + '</b> <small>(' + perc(x.acquisiti.totale, x.acquisiti.su) + '%)</small>',
         ore(x.tempo.totale)]);
-      h += pagina('Classe ' + esc(c.classe) + ' · studente per studente' + (c.studenti.length > 18 ? ' (' + (i / 18 + 1) + ')' : ''), tab(['Studente', 'Scritto', 'Voto scritto', 'Quiz', 'Allenamento', 'Orale', 'Finale', 'Termini acquisiti', 'Tempo'], righe, 'st'));
+      h += pagina('Classe ' + esc(c.classe) + ' · studente per studente' + (c.studenti.length > 18 ? ' (' + (i / 18 + 1) + ')' : ''), tab(['Studente', 'Scritto', 'Voto scritto', 'Quiz', 'Preparazione', 'Orale', 'Finale', 'Termini acquisiti', 'Tempo'], righe, 'st'));
     }
     for (let i = 0; i < c.studenti.length; i += 18) {
       const righe = c.studenti.slice(i, i + 18).map((x) => ['<b>' + esc(x.nome) + '</b>', x.acquisiti.scritto, x.acquisiti.quiz, x.acquisiti.allena, x.acquisiti.orale, '<b>' + x.acquisiti.totale + '</b> su ' + x.acquisiti.su,
         '<div class="bar"><i style="width:' + perc(x.acquisiti.totale, x.acquisiti.su) + '%"></i></div>']);
-      h += pagina('Classe ' + esc(c.classe) + ' · termini presunti acquisiti' + (c.studenti.length > 18 ? ' (' + (i / 18 + 1) + ')' : ''), tab(['Studente', 'Scritto (approvati)', 'Quiz (indovinati)', 'Allenamento (pronti)', 'Orale (giusti)', 'Totale senza doppioni', ''], righe, 'acq') +
-        '<p class="m">Uno stesso termine può comparire in più colonne: il totale lo conta una volta sola. «Pronti» nell\'allenamento: almeno il 65% di probabilità stimata di saperlo, in base alle risposte giuste e al tempo dall\'ultimo ripasso.</p>');
+      h += pagina('Classe ' + esc(c.classe) + ' · termini presunti acquisiti' + (c.studenti.length > 18 ? ' (' + (i / 18 + 1) + ')' : ''), tab(['Studente', 'Scritto (approvati)', 'Quiz (indovinati)', 'Preparazione (pronti)', 'Orale (giusti)', 'Totale senza doppioni', ''], righe, 'acq') +
+        '<p class="m">Uno stesso termine può comparire in più colonne: il totale lo conta una volta sola. «Pronti» nella preparazione: almeno il 65% di probabilità stimata di saperlo, in base alle risposte giuste e al tempo dall\'ultimo ripasso.</p>');
     }
   });
   const css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#15212B;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
@@ -190,23 +190,23 @@ async function pptxStoria(D) {
   s.addText([{ text: D.titolo + ' · ' + CL + ' · a.s. ' + D.as, options: { bold: true, color: 'FFFFFF', breakLine: true } }, { text: D.docente, options: { breakLine: true } }, { text: SCUOLA + ' · dati al ' + giornoOra(new Date(D.now).toISOString()), options: { fontSize: 13 } }], { x: 0.6, y: 2.8, w: 8.8, h: 1.4, fontFace: BF, fontSize: 16, color: 'C9D3DB', margin: 0, valign: 'top' });
   s = pres.addSlide({ masterName: 'C' }); titolo(s, 'In sintesi');
   kpi(s, [[tot((c) => c.n), 'studenti'], [tot((c) => c.scritto.approvate), 'definizioni approvate'], [tot((c) => c.quiz.superati), 'quiz superati'], [tot((c) => c.orale.fatti), 'interrogati'], [tot((c) => c.finale.n), 'voti finali'], [ore(tot((c) => c.tempo.totale)), 'tempo in app in tutto']], 1.1);
-  s.addText('Termini presunti acquisiti: i propri dello scritto approvati, gli indovinati nel quiz, i «pronti» nell\'allenamento e quelli giusti all\'orale, contati una volta sola.', { x: 0.5, y: 3.15, w: 9, h: 0.5, fontFace: BF, fontSize: 11, italic: true, color: K.grey, margin: 0 });
+  s.addText('Termini presunti acquisiti: i propri dello scritto approvati, gli indovinati nel quiz, i «pronti» nella preparazione e quelli giusti all\'orale, contati una volta sola.', { x: 0.5, y: 3.15, w: 9, h: 0.5, fontFace: BF, fontSize: 11, italic: true, color: K.grey, margin: 0 });
   if (P.length > 1) { s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Le classi a confronto');
-    tab(s, ['', ...P.map((c) => c.classe)], [['Studenti', ...P.map((c) => c.n)], ['Risposte nello scritto', ...P.map((c) => c.scritto.risposte + ' su ' + c.scritto.assegnati)], ['Giuste al primo colpo', ...P.map((c) => perc(c.scritto.primo, c.scritto.risposte) + '%')], ['Voto medio dello scritto', ...P.map((c) => num(c.scritto.voto))], ['Quiz superati', ...P.map((c) => c.quiz.superati + ' su ' + c.n)], ['Allenati per l\'orale', ...P.map((c) => c.allena.con + ' · ' + ore(c.allena.minuti))], ['Interrogati · superato', ...P.map((c) => c.orale.fatti + ' · ' + c.orale.superati)], ['Voto finale medio', ...P.map((c) => num(c.finale.voto))], ['Termini acquisiti in media', ...P.map((c) => num(c.acquisiti.medio, 0) + ' su ' + c.acquisiti.su)]], 1.0, [3.4].concat(P.map(() => 5.6 / P.length)), 11); }
+    tab(s, ['', ...P.map((c) => c.classe)], [['Studenti', ...P.map((c) => c.n)], ['Risposte nello scritto', ...P.map((c) => c.scritto.risposte + ' su ' + c.scritto.assegnati)], ['Giuste al primo colpo', ...P.map((c) => perc(c.scritto.primo, c.scritto.risposte) + '%')], ['Voto medio dello scritto', ...P.map((c) => num(c.scritto.voto))], ['Quiz superati', ...P.map((c) => c.quiz.superati + ' su ' + c.n)], ['Preparati per l\'interrogazione', ...P.map((c) => c.allena.con + ' · ' + ore(c.allena.minuti))], ['Interrogati · superato', ...P.map((c) => c.orale.fatti + ' · ' + c.orale.superati)], ['Voto finale medio', ...P.map((c) => num(c.finale.voto))], ['Termini acquisiti in media', ...P.map((c) => num(c.acquisiti.medio, 0) + ' su ' + c.acquisiti.su)]], 1.0, [3.4].concat(P.map(() => 5.6 / P.length)), 11); }
   P.forEach((c) => {
     s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Classe ' + c.classe + ' · la cronologia');
     tab(s, ['Fase', 'Quando'], c.cronologia, 1.0, [3, 6], 12);
     s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Classe ' + c.classe + ' · scritto e quiz');
     kpi(s, [[c.scritto.risposte + '/' + c.scritto.assegnati, 'risposte date nello scritto'], [perc(c.scritto.primo, c.scritto.risposte) + '%', 'giuste al primo colpo'], [num(c.scritto.voto), 'voto medio dello scritto'], [c.quiz.superati + '/' + c.n, 'quiz superato'], [perc(c.quiz.corrette, c.quiz.risposte) + '%', 'risposte giuste nel quiz'], [c.quiz.minuti != null ? ore(Math.round(c.quiz.minuti)) : '—', 'tempo medio per superarlo']], 1.1);
     s.addText('Più sbagliati nello scritto: ' + (c.sbagliati.map((x) => x.t + ' (' + x.n + ')').join(' · ') || '—'), { x: 0.5, y: 3.15, w: 9, h: 0.8, fontFace: BF, fontSize: 11, color: K.ink, margin: 0, valign: 'top' });
-    s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Classe ' + c.classe + ' · allenamento, orale e voti finali');
-    kpi(s, [[c.allena.con + '/' + c.n, 'si sono allenati'], [ore(c.allena.minuti), 'minuti giocati'], [c.allena.prob != null ? Math.round(c.allena.prob) + '%' : '—', 'probabilità media all\'orale'], [c.orale.fatti + ' · ' + c.orale.superati, 'interrogati · hanno superato'], [num(c.orale.voto), 'voto medio dell\'orale'], [num(c.finale.voto) + ' (' + c.finale.n + ')', 'voto finale medio']], 1.1);
+    s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Classe ' + c.classe + ' · preparazione, orale e voti finali');
+    kpi(s, [[c.allena.con + '/' + c.n, 'si sono preparati'], [ore(c.allena.minuti), 'minuti giocati'], [c.allena.prob != null ? Math.round(c.allena.prob) + '%' : '—', 'probabilità media all\'orale'], [c.orale.fatti + ' · ' + c.orale.superati, 'interrogati · hanno superato'], [num(c.orale.voto), 'voto medio dell\'orale'], [num(c.finale.voto) + ' (' + c.finale.n + ')', 'voto finale medio']], 1.1);
     const f = c.finale.n ? c.finale.fasce : c.scritto.fasce;
     s.addChart(pres.charts.BAR, [{ name: c.finale.n ? 'Voti finali' : 'Voti dello scritto', labels: Object.keys(f), values: Object.values(f) }], { x: 0.5, y: 3.1, w: 5.2, h: 2.0, barDir: 'col', chartColors: [K.blu], showValue: true, dataLabelFontSize: 10, catAxisLabelFontSize: 10, valAxisHidden: true, valGridLine: { style: 'none' }, showTitle: true, title: c.finale.n ? 'Voti finali' : 'Voti dello scritto', titleFontSize: 12 });
-    s.addText('Livelli dell\'allenamento: ' + LIV.map((l, i) => l + ' ' + c.allena.livelli[i]).join(' · ') + '\n\nPiù difficili nell\'allenamento: ' + (c.difficili.map((x) => x.t).join(', ') || '—'), { x: 5.9, y: 3.15, w: 3.6, h: 1.9, fontFace: BF, fontSize: 10.5, color: K.ink, margin: 0, valign: 'top' });
+    s.addText('Livelli della preparazione: ' + LIV.map((l, i) => l + ' ' + c.allena.livelli[i]).join(' · ') + '\n\nPiù difficili nella preparazione: ' + (c.difficili.map((x) => x.t).join(', ') || '—'), { x: 5.9, y: 3.15, w: 3.6, h: 1.9, fontFace: BF, fontSize: 10.5, color: K.ink, margin: 0, valign: 'top' });
     for (let i = 0; i < c.studenti.length; i += 12) {
       s = pres.addSlide({ masterName: 'C' }); titolo(s, 'Classe ' + c.classe + ' · studente per studente' + (c.studenti.length > 12 ? ' (' + (i / 12 + 1) + ')' : ''));
-      tab(s, ['Studente', 'Voto scritto', 'Quiz', 'Allenamento', 'Orale', 'Finale', 'Termini acquisiti', 'Tempo'], c.studenti.slice(i, i + 12).map((x) => [x.nome + (x.escluso ? ' (escluso)' : ''), x.escluso ? '—' : num(x.scritto.voto), x.quiz.stato, x.allena ? LIV[x.allena.livello] + ' · ' + x.allena.prob + '%' : '—', x.orale ? num(x.orale.voto) : '—', x.finale != null ? num(x.finale) : '—', x.acquisiti.totale + ' (' + perc(x.acquisiti.totale, x.acquisiti.su) + '%)', ore(x.tempo.totale)]), 0.95, [2.1, 0.85, 0.95, 1.4, 0.7, 0.7, 1.3, 1.0], 10);
+      tab(s, ['Studente', 'Voto scritto', 'Quiz', 'Preparazione', 'Orale', 'Finale', 'Termini acquisiti', 'Tempo'], c.studenti.slice(i, i + 12).map((x) => [x.nome + (x.escluso ? ' (escluso)' : ''), x.escluso ? '—' : num(x.scritto.voto), x.quiz.stato, x.allena ? LIV[x.allena.livello] + ' · ' + x.allena.prob + '%' : '—', x.orale ? num(x.orale.voto) : '—', x.finale != null ? num(x.finale) : '—', x.acquisiti.totale + ' (' + perc(x.acquisiti.totale, x.acquisiti.su) + '%)', ore(x.tempo.totale)]), 0.95, [2.1, 0.85, 0.95, 1.4, 0.7, 0.7, 1.3, 1.0], 10);
     }
   });
   return pres.write({ outputType: 'nodebuffer' });

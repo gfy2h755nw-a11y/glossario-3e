@@ -36,7 +36,7 @@ var SEZIONI = [
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Allenamento', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
@@ -75,7 +75,7 @@ function PAGINE() {
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
     { id: 'quiz', gr: 'Studenti', t: 'Quiz (seconda prova)', vis: !!S.d.quiz },
-    { id: 'allena', gr: 'Studenti', t: 'Allenamento per l\'orale', vis: adm && !ro && !!(A && A.allenamento) },
+    { id: 'allena', gr: 'Studenti', t: 'Preparazione all\'interrogazione', vis: adm && !ro && !!(A && A.allenamento) },
     { id: 'orale', gr: 'Studenti', t: 'Interrogazioni', vis: !!A && (PUO('voti') || adm) },
     { id: 'voti', gr: 'Studenti', t: 'Voti e tabellone', vis: !!A && (PUO('voti') || PUO('studenti') || PUO('documenti')) },
     { id: 'codici', gr: 'Studenti', t: 'Codici e schede QR', vis: !!S.d.codiciAlunni && !ro },

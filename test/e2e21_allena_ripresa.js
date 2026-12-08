@@ -38,7 +38,7 @@ const C = require('./_comune'), { api, store, ck } = C;
   await p.click('#ho'); ck('home senza riquadro', await p.$('#corso') === null);
   // il «Dall'ultima volta» al rientro
   await p.close(); p = await apri(ctx2);
-  ck('rientro: «Dall\'ultima volta» con i progressi', /Dall’ultima volta: \+5 termini allenati/.test(await p.textContent('body')), (await p.textContent('.hero2')).slice(0, 200));
+  ck('rientro: «Dall\'ultima volta» con i progressi', /Dall’ultima volta: \+5 termini ripassati/.test(await p.textContent('body')), (await p.textContent('.hero2')).slice(0, 200));
   ck('livello, giorni di fila e obiettivo di oggi', /Livello \d di 5/.test(await p.textContent('#livello')) && /\d+ min/.test(await p.textContent('#minuti')) && /8 risposte giuste su 20/.test(await p.textContent('#oggi')), [await p.textContent('#minuti'), await p.textContent('#oggi')]);
   // 3) senza rete: le risposte restano sul telefono e arrivano al prossimo accesso, una volta sola
   const base = (await store()).alunni[A.id].allena.modi.scrivi.prove;

@@ -44,7 +44,7 @@ const ATT = require('../netlify/functions/lib/attivita');
   const ps = await (await br.newContext({ viewport: { width: 390, height: 844 } })).newPage(); const err = []; ps.on('pageerror', (e) => err.push(e.message));
   await ps.goto(C.B + '/allena?c=' + encodeURIComponent(A.codice));
   await ps.waitForSelector('.mode', { timeout: 15000 });
-  ck('pagina /allena: entra dal link con il codice', (await ps.textContent('body')).includes('Il tuo allenamento'));
+  ck('pagina /allena: entra dal link con il codice', (await ps.textContent('body')).includes('La tua preparazione'));
   await ps.click('.mode[data-m="scrivi"]');
   for (let i = 0; i < 3; i++) {
     await ps.waitForSelector('#r');
@@ -68,7 +68,7 @@ const ATT = require('../netlify/functions/lib/attivita');
   await p.click('[data-sez="prova"]'); await p.waitForTimeout(300);
   ck('fasi della prova con «Allenamento»', await p.$('.fstep [data-tab="allena"]') !== null);
   await p.click('.fstep [data-tab="allena"]'); await p.waitForTimeout(400);
-  ck('pagina quiz: comando dell\'allenamento con l\'elenco', await p.$('#allenaDoc [data-allena-riga]') !== null && /Aperto/.test(await p.textContent('#allenaStato')));
+  ck('pagina quiz: comando dell\'allenamento con l\'elenco', await p.$('#allenaDoc [data-allena-riga]') !== null && /Apert/.test(await p.textContent('#allenaStato')));
   await p.evaluate((id) => schedaStudente(id), A.id); await p.waitForTimeout(300);
   const sk = await p.$('[data-allena]');
   ck('scheda studente: riga «Allenamento per l\'orale»', sk !== null, sk ? await sk.innerText() : 'manca');
@@ -80,20 +80,19 @@ const ATT = require('../netlify/functions/lib/attivita');
   let [w] = await Promise.all([ctx.waitForEvent('page'), p.evaluate(() => reportPdf())]);
   w.on('pageerror', (e) => err.push('report: ' + e.message)); await w.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const rep = await w.evaluate((ids) => {
-    const tutte = [...document.querySelectorAll('section.pg')], i = tutte.findIndex((s) => s.dataset.studio === ids[0]);
-    const prima = tutte[i - 1] && tutte[i - 1].classList.contains('al') ? tutte[i - 1] : null; // subito dopo, prima del modulo privacy
-    const sB = document.querySelector('section.pg[data-studio="' + ids[1] + '"]');
-    const al = [...document.querySelectorAll('section.pg.al')].find((s) => s.querySelector('h1').textContent === ids[2]);
-    return { n: document.querySelectorAll('section.pg[data-studio]').length, nAl: document.querySelectorAll('section.pg.al').length, dopo: prima && prima.querySelector('h1').textContent, testo: i >= 0 ? tutte[i].innerText.replace(/\s+/g, ' ') : '', b: sB ? sB.innerText.replace(/\s+/g, ' ') : '', riep: al ? al.innerText.replace(/\s+/g, ' ') : '', piede: tutte[tutte.length - 1].querySelector('footer') ? tutte[tutte.length - 1].querySelector('footer').innerText : '' };
-  }, [A.id, B.id, A.nome]);
-  ck('report: una pagina «Studio di allenamento» per studente', rep.n === rep.nAl, rep.n + ' / ' + rep.nAl);
-  ck('report: dopo la pagina dello studente', rep.dopo === A.nome, rep.dopo);
-  ck('report: giorni e minuti di allenamento', /Si è collegato nei giorni .* per un totale di 37 minuti/.test(rep.testo), rep.testo.slice(0, 260));
-  ck('report: modalità e termini pronti per area', /Scrivi il termine/.test(rep.testo) && /Termini pronti per area/i.test(rep.testo));
-  ck('report: chi non si è allenato', /Non ha usato l'allenamento/.test(rep.b), rep.b.slice(0, 160));
-  ck('report: voce nel riepilogo e «di cui» nel tempo totale', /Allenamento per l'orale/.test(rep.riep) && /di allenamento per l'orale/.test(rep.riep));
+    const tutte = [...document.querySelectorAll('section.pg')];
+    const sch = (n) => [...document.querySelectorAll('section.pg.al')].find((s) => s.querySelector('h1').textContent === n);
+    const a = sch(ids[0]), b = sch(ids[1]);
+    return { nStudio: document.querySelectorAll('section.pg[data-studio]').length, a: a ? a.innerText.replace(/\s+/g, ' ') : '', b: b ? b.innerText.replace(/\s+/g, ' ') : '', gauge: a ? a.querySelectorAll('.ga').length : 0, piede: [...document.querySelectorAll('footer')].pop().innerText, nSez: tutte.length,
+      cop: /Report per la scuola/.test(document.body.innerText) && /Schede degli studenti/.test(document.querySelector('.ncop').innerText), reg: /Registro della classe/.test(document.body.innerText) };
+  }, [A.nome, B.nome]);
+  ck('report: la preparazione è nella scheda, non più su una pagina a parte', rep.nStudio === 0 && /Preparazione all'interrogazione/.test(rep.a), rep.nStudio);
+  ck('report: minuti e livello della preparazione nella scheda', /37 min/.test(rep.a) && /livello raggiunto/.test(rep.a), rep.a.slice(0, 300));
+  ck('report: quattro gauge nella scheda', rep.gauge === 4, rep.gauge);
+  ck('report: chi non si è preparato', /Non ha usato la preparazione all'interrogazione/.test(rep.b), rep.b.slice(0, 160));
+  ck('report: copertina con indice e registro di classe', rep.cop && rep.reg);
   const tot = rep.piede.match(/(\d+) \/ (\d+)/);
-  ck('report: numeri di pagina coerenti', tot && tot[1] === tot[2], rep.piede);
+  ck('report: numeri di pagina coerenti', tot && +tot[2] === rep.nSez, rep.piede + ' / ' + rep.nSez);
   await w.close();
   // 6) app studente: scheda «Allenati ora»; chiuso → sparisce e /allena rifiuta
   const pa = await C.entraApp(br, A.codice, { viewport: { width: 390, height: 844 } });

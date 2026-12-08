@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Allenamento per l’interrogazione</title>
+<title>Preparazione all’interrogazione</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <meta name="robots" content="noindex">
 <style>/*FONTI*/</style>
 <style>
 /* VOICE: palestra seria e incoraggiante, come un'app di allenamento sportivo ma da laboratorio
-   IDEA: una scheda d'allenamento con la «mappa della memoria» dei 260 termini
+   IDEA: una scheda di preparazione con la «mappa della memoria» dei 260 termini
    PICTURE: l'indicatore della probabilità di superare l'orale e la griglia dei termini
    COLOUR/TYPE: blu notte come l'app, verde per ciò che è saputo, arancio per i fragili; Space Grotesk + Inter
    LAYOUT: una colonna da telefono, larga fino a 760px su schermi grandi */
@@ -153,7 +153,7 @@ function svuota() {
   const corpo = PEND[0]; inVolo = true;
   api(corpo).then(j => {
     inVolo = false;
-    if (j.ok || j.errore) { PEND = PEND.filter(x => x !== corpo); scriviPend(); return svuota(); } // errore del server (es. allenamento chiuso): non si ripete
+    if (j.ok || j.errore) { PEND = PEND.filter(x => x !== corpo); scriviPend(); return svuota(); } // errore del server (es. preparazione chiusa): non si ripete
     setTimeout(svuota, 15000);
   }).catch(() => { inVolo = false; setTimeout(svuota, 15000); });
 }
@@ -185,7 +185,7 @@ const livello = (pr, ob) => { const f = ob ? pr / ob : 0; let i = 0; SOGLIE_LIV.
 const oggiG = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d || new Date());
 function giorniDiFila() {
   if (!S.giorni || !S.giorni.size) return 0;
-  let n = 0, d = new Date(); if (!S.giorni.has(oggiG(d))) d = new Date(d.getTime() - 86400000); // conta anche se oggi non si è ancora allenato
+  let n = 0, d = new Date(); if (!S.giorni.has(oggiG(d))) d = new Date(d.getTime() - 86400000); // conta anche se oggi non si è ancora preparato
   while (S.giorni.has(oggiG(d))) { n++; d = new Date(d.getTime() - 86400000); }
   return n;
 }
@@ -204,14 +204,14 @@ let demoBar = '';
 
 /* ---------- accesso ---------- */
 function login(err, cod) {
-  show('<h1>Allenamento per l’interrogazione</h1><p class="mut">Glossario odontotecnico · IIS «E. Barsanti» · sede Salvetti</p>' +
+  show('<h1>Preparazione all’interrogazione</h1><p class="mut">Glossario odontotecnico · IIS «E. Barsanti» · sede Salvetti</p>' +
     '<form id="fl" class="card" style="margin-top:14px"><label for="cod" style="font-weight:600">Il tuo codice personale</label>' +
     '<input id="cod" class="scr" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin:8px 0 12px" value="' + esc(cod || '') + '">' + (err ? '<p style="color:var(--ko);margin:0 0 10px">' + esc(err) + '</p>' : '') +
     '<button class="btn" style="width:100%">Entra</button><p class="mut" style="font-size:13px;margin:10px 0 0">È lo stesso codice dell’app e del quiz.</p></form>');
   document.getElementById('fl').onsubmit = e => { e.preventDefault(); const v = document.getElementById('cod').value.trim(); if (!v) return login('Scrivi il tuo codice.'); entra(v); };
 }
 function entra(cod) {
-  show('<p class="mut">Carico il tuo allenamento…</p>');
+  show('<p class="mut">Carico la tua preparazione…</p>');
   const resto = leggiPend(cod);
   const manda = () => resto.length ? api({ azione: 'allenaesito', codice: String(cod).trim(), lotti: resto.slice(-40) }) : Promise.resolve();
   manda().then(() => { try { localStorage.removeItem(KEYP(cod)); } catch (e) {} }, () => {}).then(() => api({ azione: 'allenaentra', codice: cod })).then(j => {
@@ -230,7 +230,7 @@ function entra(cod) {
     home(); presenza();
   }).catch(() => login('Il server non risponde: controlla la connessione e riprova.', cod));
 }
-/* tempo di allenamento: conta solo il tempo davvero giocato. Ogni minuto parte un segnale solo se nell'ultimo minuto
+/* tempo di preparazione: conta solo il tempo davvero giocato. Ogni minuto parte un segnale solo se nell'ultimo minuto
    lo studente ha toccato, scritto o risposto con la pagina in primo piano; senza segnali il server chiude il tratto. */
 let PING = null, ATTIVO = 0;
 ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(ev => addEventListener(ev, () => { ATTIVO = Date.now(); }, { passive: true, capture: true }));
@@ -271,34 +271,34 @@ const fineCorso = () => { corso(null); svuota(); };
 /* ---------- home ---------- */
 function home() {
   const st = stima(), pr = pronti(), ob = OBIETTIVO(), prima = S.prima; const all = pool().filter(x => S.f[x.id]).length; S.prima = { media: st.media, pronti: pr, prob: st.prob, all: all };
-  const delta = prima && (all !== prima.all || pr !== prima.pronti) ? '<div style="margin-top:8px;font-size:13px;color:#7FD39A;font-weight:600">Dall’ultima volta: +' + Math.max(0, all - prima.all) + ' termini allenati, +' + Math.max(0, pr - prima.pronti) + ' pronti · da ' + prima.media.toFixed(1).replace('.', ',') + ' a ' + st.media.toFixed(1).replace('.', ',') + ' su 10</div>' : '';
+  const delta = prima && (all !== prima.all || pr !== prima.pronti) ? '<div style="margin-top:8px;font-size:13px;color:#7FD39A;font-weight:600">Dall’ultima volta: +' + Math.max(0, all - prima.all) + ' termini ripassati, +' + Math.max(0, pr - prima.pronti) + ' pronti · da ' + prima.media.toFixed(1).replace('.', ',') + ' a ' + st.media.toFixed(1).replace('.', ',') + ' su 10</div>' : '';
   const r = 52, c = 2 * Math.PI * r, off = c * (1 - st.prob / 100);
   const fr = pool().filter(x => S.f[x.id] && pTermine(x.id) < 0.5).sort((a, b) => pTermine(a.id) - pTermine(b.id)).slice(0, 6);
   const visti = pool().filter(x => S.f[x.id]).length, sicuri = pool().filter(x => pTermine(x.id) >= 0.8).length;
-  const msg = st.prob >= 85 ? 'Sei pronto: continua a ripassare un po’ ogni giorno.' : st.prob >= 60 ? 'Sei sulla buona strada: lavora sui termini fragili.' : !visti ? 'Comincia con gli abbinamenti: 5 minuti bastano.' : 'Allenati ogni giorno: i termini tornano quando stai per dimenticarli.';
+  const msg = st.prob >= 85 ? 'Sei pronto: continua a ripassare un po’ ogni giorno.' : st.prob >= 60 ? 'Sei sulla buona strada: lavora sui termini fragili.' : !visti ? 'Comincia con gli abbinamenti: 5 minuti bastano.' : 'Preparati ogni giorno: i termini tornano quando stai per dimenticarli.';
   const lv = livello(pr, ob), prossimo = lv < 4 ? Math.ceil(SOGLIE_LIV[lv + 1] * ob) : ob, daLv = lv < 4 ? Math.ceil(SOGLIE_LIV[lv] * ob) : ob;
   const perc = lv < 4 ? Math.max(0, Math.min(100, Math.round((pr - daLv) / Math.max(1, prossimo - daLv) * 100))) : 100;
   const fila = giorniDiFila(), og = Math.min(S.oggi || 0, OBIETTIVO_OGGI), rg = 25, cg = 2 * Math.PI * rg;
   const fuoco = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>';
-  show(demoBar + '<div class="lvtop" style="align-items:center"><div class="mut" style="font-size:14px">Ciao ' + esc(S.nome) + '</div><div style="display:flex;gap:8px;align-items:center;flex:none"><span class="streak' + (S.minuti ? '' : ' zero') + '" id="minuti" title="Minuti di allenamento davvero giocati">' + pillMinuti() + '</span><button class="btn sec" id="esci" style="min-height:40px;padding:0 12px">Esci</button></div></div><h1 style="margin:6px 0 0">Il tuo allenamento</h1>' +
+  show(demoBar + '<div class="lvtop" style="align-items:center"><div class="mut" style="font-size:14px">Ciao ' + esc(S.nome) + '</div><div style="display:flex;gap:8px;align-items:center;flex:none"><span class="streak' + (S.minuti ? '' : ' zero') + '" id="minuti" title="Minuti di preparazione davvero giocati">' + pillMinuti() + '</span><button class="btn sec" id="esci" style="min-height:40px;padding:0 12px">Esci</button></div></div><h1 style="margin:6px 0 0">La tua preparazione</h1>' +
     '<div class="hero2"><div class="hcard"><div class="ring" role="img" aria-label="Probabilità di superare l’orale: ' + st.prob + ' per cento"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="#24384B" stroke-width="12"/><circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + (st.prob >= 60 ? '#4CD3A1' : '#F2B544') + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + st.prob + '%<small>supero l’orale</small></b></div>' +
     '<div id="livello"><div class="lvk">Livello ' + (lv + 1) + ' di 5</div><div class="lvn">' + LIVELLI[lv] + '</div><div class="lvbar"><i style="width:' + perc + '%"></i></div><div class="lvnext">' + (lv < 4 ? 'ancora <b style="color:#fff">' + Math.max(0, prossimo - pr) + '</b> termini pronti per <b style="color:#fff">' + LIVELLI[lv + 1] + '</b>' : 'hai raggiunto l’obiettivo: ripassa per restare qui') + '</div></div></div>' +
     '<div class="lvl" aria-label="Livelli">' + LIVELLI.map((n, i) => '<div class="' + (i < lv ? 'ok' : i === lv ? 'on' : '') + '"><span>' + (i + 1) + '</span><small>' + n + '</small></div>').join('') + '</div>' +
     '<p class="hnote">Su 10 termini a caso ne sapresti circa <b style="color:#F2B544">' + st.media.toFixed(1).replace('.', ',') + '</b>: si supera con 6. ' + msg + ' <span style="color:#9FB0BF">' + pr + ' termini pronti su ' + pool().length + ', obiettivo ' + ob + '.</span></p>' + delta + '<div style="height:14px"></div></div>' +
     '<div class="goal" id="oggi"><div class="gr"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="' + rg + '" fill="none" stroke="#F1E7D6" stroke-width="8"/><circle cx="31" cy="31" r="' + rg + '" fill="none" stroke="#FFB547" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + cg.toFixed(1) + '" stroke-dashoffset="' + (cg * (1 - og / OBIETTIVO_OGGI)).toFixed(1) + '"/></svg><b>' + og + '</b></div>' +
     '<div style="flex:1;min-width:0"><div style="font:600 16px \'Space Grotesk\',sans-serif">' + (og >= OBIETTIVO_OGGI ? 'Obiettivo di oggi raggiunto!' : 'Obiettivo di oggi') + '</div><div class="mut" style="font-size:13px">' + og + ' risposte giuste su ' + OBIETTIVO_OGGI + (og < OBIETTIVO_OGGI ? ' · ancora ' + (OBIETTIVO_OGGI - og) : ' · puoi continuare') + '</div></div><button class="btn" id="vaiOggi" style="min-height:44px">Vai</button></div>' +
-    '<div class="card" id="nonvoti" style="margin-top:14px;background:#EEF4FA;border-color:#C9DCEF;font-size:14px;line-height:1.5"><b>Questa pagina non dà voti.</b> Quello che fai qui non entra nel voto dello scritto, dell’orale né in quello finale. Serve solo ad allenarti per l’interrogazione e a capire da solo quanto sei preparato. Il professore vedrà quanto ti sei allenato e quale livello hai raggiunto.</div>' +
+    '<div class="card" id="nonvoti" style="margin-top:14px;background:#EEF4FA;border-color:#C9DCEF;font-size:14px;line-height:1.5"><b>Questa pagina non dà voti.</b> Quello che fai qui non entra nel voto dello scritto, dell’orale né in quello finale. Serve solo a prepararti per l’interrogazione e a capire da solo quanto sei preparato. Il professore vedrà quanto ti sei preparato e quale livello hai raggiunto.</div>' +
     bannerCorso() +
-    '<h2>Allenati</h2><div class="modes">' +
+    '<h2>Esercitati</h2><div class="modes">' +
     '<button class="mode c-ab" data-m="abbina"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h-2a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>Abbinamenti</b><span>5 termini, 5 definizioni: collegali.</span></button>' +
     '<button class="mode c-sc" data-m="scrivi"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Scrivi il termine</b><span>Leggi la definizione, scrivi il termine.</span></button>' +
     '<button class="mode c-ch" data-m="chiave"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4M16 7l2 2M14 9l2 2"/></svg>Parole chiave</b><span>Ricostruisci la definizione dalle sue parole chiave.</span></button>' +
     '<button class="mode c-ca" data-m="carte"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/></svg>Carte</b><span>Dilla a voce, gira la carta, sii sincero.</span></button>' +
     '<button class="mode sim" data-m="simula"><b class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M9 13l2 2 4-4"/></svg>Simulazione d’interrogazione</b><span>' + (S.simUlt ? 'ultima: ' + String(S.simUlt.punti).replace('.', ',') + '/' + S.simUlt.n + (S.record ? ' · record ' + String(S.record.punti).replace('.', ',') + '/' + S.record.n : '') : '10 termini a caso, esclusi i tuoi dello scritto. Si supera con 6.') + '</span></button></div>' +
     (fr.length ? '<h2>Termini fragili da ripassare</h2><div class="card"><ul class="fragili" style="margin:0;padding-left:18px">' + fr.map(x => '<li><b>' + esc(x.t) + '</b> <span class="mut">· ' + esc(AREE[x.a].it) + '</span></li>').join('') + '</ul></div>' : '') +
-    '<h2>La mappa della memoria</h2><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><span><b>' + visti + '</b> termini allenati su ' + pool().length + '</span><span><b>' + sicuri + '</b> sicuri</span></div>' +
+    '<h2>La mappa della memoria</h2><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px;font-size:14px"><span><b>' + visti + '</b> termini ripassati su ' + pool().length + '</span><span><b>' + sicuri + '</b> sicuri</span></div>' +
     DATI.aree.filter(a => T.some(x => x.a === a.n)).map(a => '<div style="margin:10px 0 4px" class="area"><i style="background:' + a.c + '"></i>' + esc(a.it) + '</div><div class="map">' + T.filter(x => x.a === a.n).map(x => '<i title="' + esc(x.t) + '" class="' + (S.own.has(x.id) ? 'own' : '') + '" style="background:' + colore(pTermine(x.id)) + '"></i>').join('') + '</div>').join('') +
-    '<div class="leg"><span><i style="background:#C9D1D8"></i>mai allenato</span><span><i style="background:#F2B544"></i>fragile</span><span><i style="background:#7CC08A"></i>quasi</span><span><i style="background:#2E7D32"></i>sicuro</span><span><i style="background:#C9D1D8;border-radius:50%;box-shadow:inset 0 0 0 3px #C9D1D8;background:radial-gradient(#fff 40%,#C9D1D8 42%)"></i>tuoi dello scritto (non all’orale)</span></div></div>' +
+    '<div class="leg"><span><i style="background:#C9D1D8"></i>mai ripassato</span><span><i style="background:#F2B544"></i>fragile</span><span><i style="background:#7CC08A"></i>quasi</span><span><i style="background:#2E7D32"></i>sicuro</span><span><i style="background:#C9D1D8;border-radius:50%;box-shadow:inset 0 0 0 3px #C9D1D8;background:radial-gradient(#fff 40%,#C9D1D8 42%)"></i>tuoi dello scritto (non all’orale)</span></div></div>' +
     '<p class="mut" style="font-size:13px;margin-top:14px">La probabilità di superare l’orale è una stima che l’app calcola dalle tue risposte per aiutarti a capire a che punto sei: non è un voto e non conta per la valutazione. Un termine non ripassato da più di 2 giorni perde un po’ di forza: ripassa ogni giorno.</p>' +
     '');
   app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ abbina, scrivi, chiave, carte, simula })[b.dataset.m]());
@@ -307,7 +307,7 @@ function home() {
   const ls = document.getElementById('lascia'); if (ls) ls.onclick = () => { corso(null); svuota(); home(); };
   document.getElementById('esci').onclick = () => { svuota(); spedisciTutto(); COD = ''; try { localStorage.removeItem('glossario3e_allena'); } catch (e) {} clearInterval(PING); PING = null; login(); };
 }
-const testa = (tit, i, n) => '<button class="back" id="indietro">← Torna all’allenamento</button><div class="prog"><span>' + tit + '</span><span>' + (i + 1) + ' di ' + n + '</span></div>';
+const testa = (tit, i, n) => '<button class="back" id="indietro">← Torna alla preparazione</button><div class="prog"><span>' + tit + '</span><span>' + (i + 1) + ' di ' + n + '</span></div>';
 const area = x => '<span class="area"><i style="background:' + AREE[x.a].c + '"></i>' + esc(AREE[x.a].it) + '</span>';
 const indietro = () => { const b = document.getElementById('indietro'); if (b) b.onclick = home; };
 
@@ -454,11 +454,11 @@ function simula(rip) {
 }
 function esito(p, n) {
   const sup = p >= 6;
-  show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">Simulazione d’interrogazione</div><div style="font:700 64px/1 \'Space Grotesk\',sans-serif;margin:10px 0;color:' + (sup ? 'var(--ok)' : 'var(--ko)') + '">' + String(p).replace('.', ',') + '/' + n + '</div><h1 style="font-size:24px">' + (sup ? 'Interrogazione superata!' : 'Non ancora: servono 6 su 10') + '</h1><p class="mut">' + (sup ? 'Ripeti la simulazione nei prossimi giorni per tenerti in forma.' : 'I termini sbagliati torneranno subito negli allenamenti.') + '</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Un’altra simulazione</button><button class="btn sec" id="ho">Torna all’allenamento</button></div></div>');
+  show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">Simulazione d’interrogazione</div><div style="font:700 64px/1 \'Space Grotesk\',sans-serif;margin:10px 0;color:' + (sup ? 'var(--ok)' : 'var(--ko)') + '">' + String(p).replace('.', ',') + '/' + n + '</div><h1 style="font-size:24px">' + (sup ? 'Interrogazione superata!' : 'Non ancora: servono 6 su 10') + '</h1><p class="mut">' + (sup ? 'Ripeti la simulazione nei prossimi giorni per tenerti in forma.' : 'I termini sbagliati torneranno subito nei ripassi.') + '</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Un’altra simulazione</button><button class="btn sec" id="ho">Torna alla preparazione</button></div></div>');
   document.getElementById('ri').onclick = () => simula(); document.getElementById('ho').onclick = home;
 }
 function fineSerie(nome, p, n, ancora) {
-  show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">' + esc(nome) + '</div>' + (p == null ? '<h1>Serie finita</h1><p class="mut">Le carte che non sapevi torneranno presto.</p>' : '<div style="font:700 56px/1 \'Space Grotesk\',sans-serif;margin:10px 0">' + String(p).replace('.', ',') + '/' + n + '</div><p class="mut">Termini pronti: <b style="color:var(--ok)">' + pronti() + '</b> su ' + pool().length + (S.prima ? ' (prima ' + S.prima.pronti + ')' : '') + '. Probabilità di superare l’orale: ' + stima().prob + '%.</p>') + '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Ancora</button><button class="btn sec" id="ho">Torna all’allenamento</button></div></div>');
+  show('<div class="card" style="text-align:center;padding:26px 18px"><div class="mut">' + esc(nome) + '</div>' + (p == null ? '<h1>Serie finita</h1><p class="mut">Le carte che non sapevi torneranno presto.</p>' : '<div style="font:700 56px/1 \'Space Grotesk\',sans-serif;margin:10px 0">' + String(p).replace('.', ',') + '/' + n + '</div><p class="mut">Termini pronti: <b style="color:var(--ok)">' + pronti() + '</b> su ' + pool().length + (S.prima ? ' (prima ' + S.prima.pronti + ')' : '') + '. Probabilità di superare l’orale: ' + stima().prob + '%.</p>') + '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="ri">Ancora</button><button class="btn sec" id="ho">Torna alla preparazione</button></div></div>');
   document.getElementById('ri').onclick = ancora; document.getElementById('ho').onclick = home;
 }
 window._termini = () => T; // per le prove automatiche

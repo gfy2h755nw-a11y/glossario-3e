@@ -185,7 +185,7 @@ function schedaOrale() {
     '<div><span class="kl">Tempo nel quiz</span><b>' + (q.sessioni ? tempoMs(q.ms) : '—') + '</b><small>' + (q.sessioni ? q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + (q.superata ? ' · ' + tempoMs(q.msFine) + ' per superarlo' : '') + (q.dimezzate ? ' · «Dimezza» ' + q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte') : '') : 'nessuna sessione') + '</small></div>' +
     '<div><span class="kl">Risposte nel quiz</span><b>' + q.corrette + ' / ' + q.risposte + '</b><small>' + (q.risposte ? Math.round(q.corrette / q.risposte * 100) + '% corrette · ' + (q.errori || 0) + ' errori' : 'nessuna risposta') + '</small></div>' +
     (function () { var x = ((S.d.admin || {}).attivita || {})[o.alunno] || {}; return '<div><span class="kl">Ripasso sulla pagina pubblica</span><b>' + (x.minutiPubblica ? durata(x.minutiPubblica) : '—') + '</b><small>' + (x.minutiPubblica ? (x.sessioniPubblica || 0) + (x.sessioniPubblica === 1 ? ' sessione' : ' sessioni') + (x.ripassoPrep != null ? ' · ' + durata(x.ripassoPrep) + ' da quando è programmata' : '') + (x.ultimoPubblica ? ' · ultimo ' + esc(dataBreve(x.ultimoPubblica)) : '') : 'nessun ripasso registrato') + '</small></div>' +
-      (x.minutiAllena || ((S.d.admin || {}).allena || {})[o.alunno] ? (function () { var z = ((S.d.admin || {}).allena || {})[o.alunno], ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null; return '<div data-kallena><span class="kl">Allenamento per l\'orale</span><b>' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</b><small>' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + (z ? ' · probabilità stimata ' + z.stima.prob + '%' : '') + (ul ? ' · ultima simulazione ' + String(ul.punti).replace('.', ',') + '/' + ul.n : '') + '</small></div>'; })() : '') +
+      (x.minutiAllena || ((S.d.admin || {}).allena || {})[o.alunno] ? (function () { var z = ((S.d.admin || {}).allena || {})[o.alunno], ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null; return '<div data-kallena><span class="kl">Preparazione all\'interrogazione</span><b>' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</b><small>' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + (z ? ' · probabilità stimata ' + z.stima.prob + '%' : '') + (ul ? ' · ultima simulazione ' + String(ul.punti).replace('.', ',') + '/' + ul.n : '') + '</small></div>'; })() : '') +
       '<div><span class="kl">Tempo totale in app</span><b>' + (x.minuti ? durata(x.minuti) : '—') + '</b><small>' + (x.minutiAlGiorno != null && x.minuti ? durata(x.minutiAlGiorno) + ' al giorno su ' + x.giorniAttivita + ' giorni · ' : '') + (x.giorni ? x.giorni + (x.giorni === 1 ? ' giorno attivo' : ' giorni attivi') : 'nessun accesso') + '</small></div>'; })() +
     '<div><span class="kl">Termini indovinati</span><b>' + q.indovinati + ' / ' + q.soglia + '</b><small>' + (q.superata ? 'quiz superato il ' + esc(dataBreve(q.superata)) : 'quiz non superato') + '</small></div></div>' +
     (r.escluso ? '<div class="note warn"><b>Alunno escluso dallo scritto:</b> all\'orale può arrivare al massimo a ' + fv(RG().orale.maxEsclusi) + ' (' + fv(RG().orale.base) + ' + ' + frz(RG().orale.passoEsclusi) + ' per punto).</div>' : '')) +
@@ -588,31 +588,31 @@ function aggiornaSpie() {
 window.addEventListener('online', function () { aggiornaSpie(); inviaCoda(); });
 window.addEventListener('offline', aggiornaSpie);
 
-/* allenamento per l'interrogazione (/allena): lo apre e lo chiude il docente titolare; elenco con tempo e probabilità stimata */
+/* preparazione all'interrogazione (/allena): lo apre e lo chiude il docente titolare; elenco con tempo e probabilità stimata */
 function cardAllenamentoDoc(righe) {
   var A = S.d.admin || {}; if (!A.allenamento || !S.d.utente || !S.d.utente.admin) return '';
   var ap = A.allenamento.aperto, AL = A.allena || {}, att = A.attivita || {};
-  var h = '<section class="card stack" id="allenaDoc"><h2 style="margin:0;font-size:22px">Allenamento per l\'interrogazione</h2>' +
-    '<p class="muted" style="margin:0">Pagina <b>' + esc(location.host) + '/allena</b>: lo studente entra con il suo codice e si allena sui termini che possono uscire all\'orale (esclusi quelli del suo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni. L\'app stima la probabilità di superare l\'orale solo dalle prove che controlla. Il tempo di allenamento entra nel tempo totale in app e ha una sua voce; nel report, dopo la pagina di ogni studente, c\'è la pagina «Studio di allenamento».</p>' +
-    '<div class="row" style="gap:8px;align-items:center"><span class="chip ' + (ap ? 's-approvata' : 's-vuota') + '" id="allenaStato">' + (ap ? 'Aperto agli studenti' : 'Chiuso: gli studenti non lo vedono') + '</span>' +
-    '<button class="btn' + (ap ? ' sec' : '') + '" id="allenaApri" onclick="impostaAllenamento(' + (ap ? 'false' : 'true') + ', this)">' + (ap ? 'Chiudi l\'allenamento' : 'Apri l\'allenamento agli studenti') + '</button>' +
+  var h = '<section class="card stack" id="allenaDoc"><h2 style="margin:0;font-size:22px">Preparazione all\'interrogazione</h2>' +
+    '<p class="muted" style="margin:0">Pagina <b>' + esc(location.host) + '/allena</b>: lo studente entra con il suo codice e si prepara sui termini che possono uscire all\'orale (esclusi quelli del suo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni. L\'app stima la probabilità di superare l\'orale solo dalle prove che controlla. Il tempo di preparazione entra nel tempo totale in app e ha una sua voce; nel report, dopo la pagina di ogni studente, c\'è la pagina «Preparazione all’interrogazione».</p>' +
+    '<div class="row" style="gap:8px;align-items:center"><span class="chip ' + (ap ? 's-approvata' : 's-vuota') + '" id="allenaStato">' + (ap ? 'Aperta agli studenti' : 'Chiusa: gli studenti non la vedono') + '</span>' +
+    '<button class="btn' + (ap ? ' sec' : '') + '" id="allenaApri" onclick="impostaAllenamento(' + (ap ? 'false' : 'true') + ', this)">' + (ap ? 'Chiudi la preparazione' : 'Apri la preparazione agli studenti') + '</button>' +
     '<a class="btn sec" id="allenaProva" href="/allena?c=' + encodeURIComponent(S.codice || '') + (S.att && S.att !== 'main' ? '&att=' + encodeURIComponent(S.att) : '') + '" target="_blank" rel="noopener">Prova come uno studente</a></div>' +
-    (S.d.codiciAlunni ? '<div class="row" id="accessiAllena">' + CLASSI().map(function (c) { return '<button class="btn sec" onclick="stampaAccessiAllena(\'' + c + '\')">Fogli accessi allenamento · ' + c + '</button>'; }).join('') + '</div>' : '') +
-    '<p class="muted" style="margin:0;font-size:14px">Nella prova entri con il tuo codice da docente: vedi tutti i termini e niente viene salvato. Quando è aperto, nell\'app di ogni studente compare la scheda «Allenati ora».</p>';
+    (S.d.codiciAlunni ? '<div class="row" id="accessiAllena">' + CLASSI().map(function (c) { return '<button class="btn sec" onclick="stampaAccessiAllena(\'' + c + '\')">Fogli accessi preparazione · ' + c + '</button>'; }).join('') + '</div>' : '') +
+    '<p class="muted" style="margin:0;font-size:14px">Nella prova entri con il tuo codice da docente: vedi tutti i termini e niente viene salvato. Quando è aperto, nell\'app di ogni studente compare la scheda «Preparati ora».</p>';
   var conDati = righe.filter(function (r) { return AL[r.id] || (att[r.id] || {}).minutiAllena; });
   if (conDati.length) {
     h += '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Alunno</th><th style="text-align:right">Tempo</th><th style="text-align:right">Giorni</th><th>Livello</th><th style="text-align:right">Pronti</th><th style="text-align:right">Ultima simulazione</th><th style="text-align:right">Probabilità</th></tr></thead><tbody>' +
       conDati.map(function (r) { var z = AL[r.id], x = att[r.id] || {}, ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null;
         return '<tr data-allena-riga="' + esc(r.id) + '"><td>' + linkScheda(r) + '</td><td class="n">' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</td><td class="n">' + (x.giorniAllena || []).length + '</td><td>' + (z ? esc(nomeLivello(z)) : '—') + '</td><td class="n">' + (z ? z.stima.pronti + ' / ' + z.stima.pool : '—') + '</td><td class="n">' + (ul ? String(ul.punti).replace('.', ',') + '/' + ul.n : '—') + '</td><td class="n"><b>' + (z ? z.stima.prob + '%' : '—') + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
-  } else if (A.allenamento.dal) h += '<p class="muted" style="margin:0">Nessuno studente si è ancora allenato.</p>';
+  } else if (A.allenamento.dal) h += '<p class="muted" style="margin:0">Nessuno studente si è ancora preparato.</p>';
   return h + '</section>';
 }
 function impostaAllenamento(ap, btn) {
   if (btn) btn.disabled = true;
-  api('allenamentoimposta', { aperto: !!ap }).then(function () { return ricarica(ap ? 'Allenamento aperto: gli studenti lo trovano nell\'app.' : 'Allenamento chiuso.'); })
+  api('allenamentoimposta', { aperto: !!ap }).then(function () { return ricarica(ap ? 'Preparazione aperta: gli studenti la trovano nell\'app.' : 'Preparazione chiusa.'); })
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e)); });
 }
-/* fogli di accesso all'allenamento: una pagina A4 per studente con QR, indirizzo e codice personale (si stampa o si salva in PDF) */
+/* fogli di accesso alla preparazione: una pagina A4 per studente con QR, indirizzo e codice personale (si stampa o si salva in PDF) */
 function stampaAccessiAllena(classe) {
   var host = location.origin.replace(/^https?:\/\//, ''), ed = (S.d.config && S.d.config.edizione) || {};
   var lista = (S.d.codiciAlunni || []).filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
@@ -620,10 +620,10 @@ function stampaAccessiAllena(classe) {
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
     return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.logo(17) + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
-      '<div class="tit">Allenamento per l\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
+      '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
       '<div class="qr">' + qrSvg(link, 70) + '</div>' +
       '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +
-      '<div class="come"><b>Come funziona.</b> Inquadra il QR: entri direttamente. Ti alleni sui termini che possono uscire all\'interrogazione (esclusi quelli del tuo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni d\'interrogazione. L\'app ti dice quanti termini sono pronti e quanto è probabile che tu superi l\'orale. Allenati un po\' ogni giorno: i termini tornano quando stai per dimenticarli.</div>' +
+      '<div class="come"><b>Come funziona.</b> Inquadra il QR: entri direttamente. Ti prepari sui termini che possono uscire all\'interrogazione (esclusi quelli del tuo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni d\'interrogazione. L\'app ti dice quanti termini sono pronti e quanto è probabile che tu superi l\'orale. Preparati un po\' ogni giorno: i termini tornano quando stai per dimenticarli.</div>' +
       '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +
       '<footer>' + esc(docenteAtt()) + '</footer></section>';
   }).join('');
@@ -639,7 +639,7 @@ function stampaAccessiAllena(classe) {
     '.warn{margin-top:auto;border:1pt solid #E5B9B4;background:#FBEDEB;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10pt}footer{margin-top:3mm;font-size:9pt;color:#5B6976;text-align:right}';
   var w = window.open('', '_blank');
   if (!w) { toast('Consenti le finestre popup per stampare', true); return; }
-  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Accessi allenamento ' + esc(classe && classe !== 'tutte' ? classe : CLASSI().join('-')) + '</title>' +
+  w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Accessi preparazione ' + esc(classe && classe !== 'tutte' ? classe : CLASSI().join('-')) + '</title>' +
     '<style>' + cssFonti(location.origin) + css + '</style></head><body>' + pagine +
     scriptStampa('document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)') + '</body></html>');
   w.document.close();

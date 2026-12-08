@@ -737,7 +737,7 @@ var Quiz = (function () {
   function quandoIt(iso) { return new Date(iso).toLocaleString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); }
   function numeri() {
     var pc = Math.min(100, Math.round(st.indovinati / st.soglia * 100));
-    return (st.superata ? '<div class="qz-su">Quiz superato: sei ammesso all\'interrogazione. Puoi continuare ad allenarti: ora gli errori non tolgono più nulla.</div>' : '') +
+    return (st.superata ? '<div class="qz-su">Quiz superato: sei ammesso all\'interrogazione. Puoi continuare a prepararti: ora gli errori non tolgono più nulla.</div>' : '') +
       '<div class="qz-mini qz-num"><span>' + esc(nome) + '</span><span><b id="qzInd">' + st.indovinati + ' / ' + st.soglia + '</b> termini indovinati</span>' +
       (ses && ses.r ? '<span>oggi ' + ses.c + (ses.c === 1 ? ' giusta' : ' giuste') + ', ' + (ses.e || 0) + ((ses.e || 0) === 1 ? ' errore' : ' errori') + '</span>' : '') + '</div>' +
       '<div class="qz-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + st.soglia + '" aria-valuenow="' + Math.min(st.indovinati, st.soglia) + '" aria-label="Termini indovinati"><i style="width:' + pc + '%"></i></div>' +
@@ -794,7 +794,7 @@ var Quiz = (function () {
       domanda(d.domanda);
     }).catch(function (e) { accesso(e.message); });
   }
-  // quiz già superato: non si riparte con una domanda, si dice com'è andata; allenarsi è facoltativo
+  // quiz già superato: non si riparte con una domanda, si dice com'è andata; prepararsi è facoltativo
   // «Quiz terminato» solo quando lo studente ha indovinato tutti i termini del suo quiz (la soglia) ed è superato
   function terminato() { return !PROVA && !!(st && st.superata && st.indovinati >= st.soglia); }
   function fatto() {

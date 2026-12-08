@@ -6,7 +6,7 @@
 var FASI_P = [
   { pag: 'revisione', n: 1, t: 'Scritto', col: '#1F5FA8' },
   { pag: 'quiz', n: 2, t: 'Quiz', col: '#6B4FA0' },
-  { pag: 'allena', n: 3, t: 'Allenamento', col: '#0F6E56' },
+  { pag: 'allena', n: 3, t: 'Preparazione', col: '#0F6E56' },
   { pag: 'orale', n: 4, t: 'Orale', col: '#B4511A' },
   { pag: 'voti', n: 5, t: 'Voti', col: '#15212B' }
 ];
@@ -30,7 +30,7 @@ function statoFase(pag) {
   if (pag === 'allena') {
     var al = A.allenamento; if (!al) return { t: '—', st: 'prima' };
     var n = PAN.filter(function (r) { return (A.allena || {})[r.id]; }).length;
-    return al.aperto ? { t: 'aperto · ' + n + ' si allenano', st: 'on' } : al.dal ? { t: 'chiuso · ' + n + ' si sono allenati', st: 'fatto' } : { t: 'chiuso', st: 'prima' };
+    return al.aperto ? { t: 'aperta · ' + n + ' si preparano', st: 'on' } : al.dal ? { t: 'chiusa · ' + n + ' si sono preparati', st: 'fatto' } : { t: 'chiusa', st: 'prima' };
   }
   if (pag === 'orale') {
     var fatti = PAN.filter(function (r) { return votiDi(r.id).orale; }).length, amm = PAN.filter(function (r) { return quizDi(r.id).superata; }).length;
@@ -59,7 +59,7 @@ var FILTRI_ST = [
   ['quiz_corso', 'Quiz in corso'],
   ['quiz_sup', 'Quiz superato'],
   ['orale_da', 'Orale da fare'],
-  ['mai_allenati', 'Mai allenati'],
+  ['mai_allenati', 'Mai entrati'],
   ['prob_bassa', 'Probabilità sotto il 40%'],
   ['consenso', 'Senza consenso'],
   ['esclusi', 'Esclusi']
@@ -96,7 +96,7 @@ function paginaStudenti() {
     return '<button class="qchip' + (x[0] === f ? ' on' : '') + '" data-stf="' + x[0] + '" aria-pressed="' + (x[0] === f) + '" onclick="vaiStudenti(\'' + x[0] + '\')">' + x[1] + ' <b>' + conta[x[0]] + '</b></button>';
   }).join('') + '</div>';
   if (!righe.length) return h + '<p class="muted" style="margin:0">Nessuno studente in questo elenco.</p></section>';
-  h += '<div style="overflow-x:auto"><table class="tbl stud"><thead><tr><th>Studente</th><th>Scritto</th><th>Quiz</th>' + (A.allenamento ? '<th>Allenamento</th>' : '') + '<th>Orale</th><th style="text-align:right">Voto</th><th style="text-align:right">Tempo in app</th>' + (CNS ? '<th>Consenso</th>' : '') + '</tr></thead><tbody>' +
+  h += '<div style="overflow-x:auto"><table class="tbl stud"><thead><tr><th>Studente</th><th>Scritto</th><th>Quiz</th>' + (A.allenamento ? '<th>Preparazione</th>' : '') + '<th>Orale</th><th style="text-align:right">Voto</th><th style="text-align:right">Tempo in app</th>' + (CNS ? '<th>Consenso</th>' : '') + '</tr></thead><tbody>' +
     righe.map(function (r) {
       var q = quizDi(r.id), sq = statoQuizBreve(q), v = votiDi(r.id), z = AL[r.id], x = att[r.id] || {}, sc = scrittoDi(r);
       return '<tr data-st="' + esc(r.id) + '"><td><button class="lnk" onclick="schedaStudente(\'' + esc(r.id) + '\')"><b>' + esc(r.nome) + '</b></button> <span class="muted" style="font-size:13px">' + esc(etich(r)) + '</span></td>' +
@@ -114,7 +114,7 @@ function paginaStudenti() {
 }
 
 /* ---------- elenco dei termini con filtri e scheda del termine ---------- */
-var FILTRI_TE = [['tutti', 'Tutti'], ['inviata', 'Da rivedere'], ['correggere', 'Rimandati'], ['vuota', 'Senza risposta'], ['approvata', 'Approvati'], ['difficili', 'Più sbagliati nell\'allenamento']];
+var FILTRI_TE = [['tutti', 'Tutti'], ['inviata', 'Da rivedere'], ['correggere', 'Rimandati'], ['vuota', 'Senza risposta'], ['approvata', 'Approvati'], ['difficili', 'Più sbagliati nella preparazione']];
 function erroriAllenamento() {
   var AL = (S.d.admin || {}).allena || {}, n = {};
   Object.keys(AL).forEach(function (id) { if (!inClasse(id)) return; (AL[id].difficili || []).forEach(function (d) { n[d.t] = (n[d.t] || 0) + 1; }); });
@@ -166,7 +166,7 @@ function schedaTermine(id) {
     '<section><h4 class="sk-h f2">Storia</h4>' + riga('Studente', '<button class="lnk" onclick="schedaStudente(\'' + esc(t.alunno) + '\')">' + esc(nomeAlunno(t.alunno)) + '</button>', t.alunnoOrig ? 'prima era di ' + esc(nomeAlunno(t.alunnoOrig)) : '') +
       riga('Tentativi', String(t.tentIt || 0), t.primoOkIt ? 'giusta al primo colpo' : '') +
       ((t.storiaIt || []).length ? riga('Risposte date', '', (t.storiaIt || []).map(function (x) { return (x.ok ? '✓ ' : '✕ ') + esc(dataBreve(x.at)) + ' · ' + esc(String(x.t).slice(0, 90)) + (String(x.t).length > 90 ? '…' : ''); }).join('<br>')) : '') +
-      (err ? riga('Nell\'allenamento', err + (err === 1 ? ' studente' : ' studenti'), 'lo hanno fra i termini più difficili') : '') + '</section></div>';
+      (err ? riga('Nella preparazione', err + (err === 1 ? ' studente' : ' studenti'), 'lo hanno fra i termini più difficili') : '') + '</section></div>';
   var az = [];
   if (PUO('revisione') && !RO()) az.push({ t: 'Apri nella revisione dello scritto', f: function () { S.filtro.area = String(t.area); S.filtro.stato = 'tutti'; S.filtro.lingua = 'it'; vai('revisione'); setTimeout(function () { var c = document.querySelector('[data-tid="' + id + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('trovato'); } }, 60); } });
   az.push({ t: 'Vedi il cartellone dell\'area', f: function () { S.poster = t.area; vai('cartelloni'); } });
@@ -186,7 +186,7 @@ function extraSchedaStudente(id) {
   var x = ((S.d.admin || {}).attivita || {})[id] || {};
   var miei = S.d.termini.filter(function (t) { return t.alunno === id; }).sort(function (a, b) { return a.area - b.area || a.it.localeCompare(b.it, 'it'); });
   var tempi = x.minuti ? '<section class="sk-tempo"><h4 class="sk-h f5">Tempo in app</h4><div class="sk-r"><span>Totale</span><b>' + durata(x.minuti) + '</b><small>' + (x.giorni || 0) + (x.giorni === 1 ? ' giorno' : ' giorni') +
-    [['minutiQuiz', 'quiz'], ['minutiAllena', 'allenamento per l\'orale'], ['minutiPubblica', 'pagina pubblica']].filter(function (k) { return x[k[0]]; }).map(function (k) { return ' · ' + k[1] + ' ' + durata(x[k[0]]); }).join('') + '</small></div></section>' : '';
+    [['minutiQuiz', 'quiz'], ['minutiAllena', 'preparazione all\'interrogazione'], ['minutiPubblica', 'pagina pubblica']].filter(function (k) { return x[k[0]]; }).map(function (k) { return ' · ' + k[1] + ' ' + durata(x[k[0]]); }).join('') + '</small></div></section>' : '';
   var term = miei.length ? '<section><h4 class="sk-h f1">I suoi termini</h4><div class="sk-te">' + miei.map(function (t) {
     var a = area(t.area) || {};
     return '<button class="sk-t" onclick="schedaTermine(\'' + esc(t.id) + '\')"><i style="background:' + esc(a.colore || '#15212B') + '"></i>' + esc(t.it) + '<span class="chip s-' + (t.statoIt || 'vuota') + '">' + esc(statoBreve(t.statoIt)) + '</span></button>';
@@ -212,15 +212,15 @@ function bloccoOcchio() {
   }).join('') + (out.length > 8 ? '<p class="muted" style="margin:6px 0 0;font-size:13px">E altri ' + (out.length - 8) + '. </p>' : '') + '</section>';
 }
 
-/* ---------- «Oggi»: allenamento per l'orale in breve, con i numeri che aprono l'elenco filtrato ---------- */
+/* ---------- «Oggi»: preparazione all'interrogazione in breve, con i numeri che aprono l'elenco filtrato ---------- */
 function riquadroAllenaOggi() {
   var A = S.d.admin || {}; if (RO() || !A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var PAN = (S.d.panoramica || []).filter(function (r) { return inClasse(r.id) && !r.escluso; }), AL = A.allena || {};
   var con = PAN.filter(function (r) { return AL[r.id]; }), media = con.length ? Math.round(con.reduce(function (s, r) { return s + AL[r.id].stima.prob; }, 0) / con.length) : 0;
   var mai = righeStudenti('mai_allenati').length, bassa = righeStudenti('prob_bassa').length;
   var k = function (v, t, f) { return '<button class="card kcard" onclick="' + (f ? 'vaiStudenti(\'' + f + '\')' : 'vai(\'allena\')') + '"><div class="kv">' + v + '</div><div class="muted ks">' + t + '</div></button>'; };
-  return '<h2 class="dsez">Allenamento per l\'orale' + (A.allenamento.aperto ? '' : ' <span class="muted" style="font-size:14px;font-weight:500">· chiuso</span>') + '</h2><section class="kpis" id="allenaOggi">' +
-    k(con.length, 'si sono allenati', '') + k(con.length ? media + '%' : '—', 'probabilità media all\'orale', '') + k(mai, 'mai allenati', 'mai_allenati') + k(bassa, 'sotto il 40%', 'prob_bassa') + '</section>';
+  return '<h2 class="dsez">Preparazione all\'interrogazione' + (A.allenamento.aperto ? '' : ' <span class="muted" style="font-size:14px;font-weight:500">· chiuso</span>') + '</h2><section class="kpis" id="allenaOggi">' +
+    k(con.length, 'si sono preparati', '') + k(con.length ? media + '%' : '—', 'probabilità media all\'orale', '') + k(mai, 'mai entrati', 'mai_allenati') + k(bassa, 'sotto il 40%', 'prob_bassa') + '</section>';
 }
 
 /* ---------- ricerca: anche le pagine dell'app ---------- */
@@ -230,14 +230,14 @@ function pagineCercabili(q) {
   });
 }
 function giornoBreve(g) { var p = String(g).split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.getDate() + ' ' + MESI[d.getMonth()]; }
-var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli dell'allenamento (lib/allenamento.js)
+var LIV_NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro']; // livelli della preparazione (lib/allenamento.js)
 function nomeLivello(z) { return z && z.stima && z.stima.livello != null ? LIV_NOMI[z.stima.livello] : ''; }
 
 /* «Oggi»: le novità in breve, con il collegamento alla pagina completa */
 function riquadroNovitaOggi() {
   if (!ADM() || RO() || !S.d.novita) return '';
   var n = S.d.novita.nonLetti || 0;
-  return '<button class="card kcard novoggi" id="novOggi" onclick="vai(\'novita\')" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%"><span class="kv" style="min-width:44px">' + n + '</span><span style="flex:1"><b style="display:block;font-size:16px">' + (n ? (n === 1 ? 'Novità non letta' : 'Novità non lette') : 'Novità') + '</b><span class="muted" style="font-size:13px">risposte inviate, quiz superati, allenamenti, consensi arrivati</span></span><span style="font-weight:600">Apri →</span></button>';
+  return '<button class="card kcard novoggi" id="novOggi" onclick="vai(\'novita\')" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%"><span class="kv" style="min-width:44px">' + n + '</span><span style="flex:1"><b style="display:block;font-size:16px">' + (n ? (n === 1 ? 'Novità non letta' : 'Novità non lette') : 'Novità') + '</b><span class="muted" style="font-size:13px">risposte inviate, quiz superati, preparazioni, consensi arrivati</span></span><span style="font-weight:600">Apri →</span></button>';
 }
 /* emblema del glossario (alloro e dente) per la barra laterale */
 var EMBLEMA = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#F5EDDC" stroke="#7A2E21" stroke-width="2"/><ellipse cx="66.0" cy="79.7" rx="3" ry="7" transform="rotate(120 66.0 79.7)" fill="#3B6D11"/><ellipse cx="74.5" cy="72.6" rx="3" ry="7" transform="rotate(100 74.5 72.6)" fill="#3B6D11"/><ellipse cx="80.1" cy="62.9" rx="3" ry="7" transform="rotate(80 80.1 62.9)" fill="#3B6D11"/><ellipse cx="82.0" cy="52.0" rx="3" ry="7" transform="rotate(60 82.0 52.0)" fill="#3B6D11"/><ellipse cx="80.1" cy="41.1" rx="3" ry="7" transform="rotate(40 80.1 41.1)" fill="#3B6D11"/><ellipse cx="74.5" cy="31.4" rx="3" ry="7" transform="rotate(20 74.5 31.4)" fill="#3B6D11"/><ellipse cx="34.0" cy="79.7" rx="3" ry="7" transform="rotate(240 34.0 79.7)" fill="#3B6D11"/><ellipse cx="25.5" cy="72.6" rx="3" ry="7" transform="rotate(260 25.5 72.6)" fill="#3B6D11"/><ellipse cx="19.9" cy="62.9" rx="3" ry="7" transform="rotate(280 19.9 62.9)" fill="#3B6D11"/><ellipse cx="18.0" cy="52.0" rx="3" ry="7" transform="rotate(300 18.0 52.0)" fill="#3B6D11"/><ellipse cx="19.9" cy="41.1" rx="3" ry="7" transform="rotate(320 19.9 41.1)" fill="#3B6D11"/><ellipse cx="25.5" cy="31.4" rx="3" ry="7" transform="rotate(340 25.5 31.4)" fill="#3B6D11"/><path d="M41 30C33 30 30 37 31 45C32 53 35 61 37 66C38 69 41 69 42 65L44 57C45 54 49 54 50 57L52 65C53 69 56 69 57 66C59 61 62 53 63 45C64 37 61 30 53 30C50 30 48 33 47 33C46 33 44 30 41 30Z" transform="translate(3,2)" fill="#fff" stroke="#7A2E21" stroke-width="2.6"/></svg>';

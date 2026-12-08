@@ -1177,10 +1177,10 @@ function stampaStrisciaConsenso() {
   w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* niente */ } }, 500);
 }
 
-/* allenamento per l'orale nella scheda studente: tempo, probabilità stimata, ultima simulazione */
+/* preparazione all'interrogazione nella scheda studente: tempo, probabilità stimata, ultima simulazione */
 function rigaAllenaScheda(id) {
   var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
-  var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora allenato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
-  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Allenamento per l\'orale</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
+  var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora preparato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
+  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Preparazione all\'interrogazione</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
 }

@@ -63,14 +63,14 @@ function attestatiPdf(ids, opz) {
     tess.push([String(ts.length), ts.length === 1 ? 'termine curato' : 'termini curati', (area ? 'area «' + area.it + '» · ' : '') + appr + (appr === 1 ? ' definizione approvata' : ' definizioni approvate') + (EN_ ? ', in italiano e in inglese' : '')]);
     if (q.superata) tess.push(['✓', 'quiz superato', 'il ' + giornoIt(q.superata) + ': ' + q.soglia + ' termini riconosciuti dalla definizione']);
     else if (q.sessioni) tess.push([q.indovinati + '/' + q.soglia, 'quiz svolto', 'termini riconosciuti dalla definizione']);
-    if (x.minutiAllena) tess.push([durata(x.minutiAllena), 'di allenamento', 'per l\'interrogazione' + (nGiorniAll ? ', in ' + nGiorniAll + (nGiorniAll === 1 ? ' giorno' : ' giorni') : '') + (liv ? ' · livello raggiunto: ' + liv : '') + (nSim ? ' · ' + nSim + (nSim === 1 ? ' simulazione' : ' simulazioni') : '')]);
+    if (x.minutiAllena) tess.push([durata(x.minutiAllena), 'di preparazione', 'per l\'interrogazione' + (nGiorniAll ? ', in ' + nGiorniAll + (nGiorniAll === 1 ? ' giorno' : ' giorni') : '') + (liv ? ' · livello raggiunto: ' + liv : '') + (nSim ? ' · ' + nSim + (nSim === 1 ? ' simulazione' : ' simulazioni') : '')]);
     if (v.orale) tess.push(['✓', 'interrogazione', 'sostenuta' + (v.orale.data ? ' il ' + giornoIt(v.orale.data) : '') + ' sui termini del glossario']);
-    if (x.minuti) tess.push([durata(x.minuti), 'di studio in totale', 'tra scritto, quiz e allenamento' + (x.giorni ? ', in ' + x.giorni + (x.giorni === 1 ? ' giorno' : ' giorni') : '')]);
+    if (x.minuti) tess.push([durata(x.minuti), 'di studio in totale', 'tra scritto, quiz e preparazione' + (x.giorni ? ', in ' + x.giorni + (x.giorni === 1 ? ' giorno' : ' giorni') : '')]);
     var comp = ['Conoscenza e uso corretto del lessico tecnico del laboratorio odontotecnico' + (EN_ ? ', in italiano e in inglese' : ''),
       'Lettura critica: riconoscere la definizione corretta tra definizioni simili',
       'Uso consapevole di strumenti digitali per lo studio e la documentazione',
       'Autovalutazione, rispetto delle scadenze e gestione del proprio tempo di studio'];
-    if (x.minutiAllena) comp.push('Allenamento autonomo e verifica del proprio grado di preparazione');
+    if (x.minutiAllena) comp.push('Preparazione autonoma all\'interrogazione e verifica del proprio livello');
     if (v.orale) comp.push('Esposizione orale di contenuti tecnici');
     var esito = opz.voti && (v.voto != null || (v.orale && v.orale.voto != null) || v.finale != null) ?
       '<div class="esito">' + [['Scritto', v.voto], ['Orale', v.orale ? v.orale.voto : null], ['Voto finale', v.finale]].map(function (k, i) {

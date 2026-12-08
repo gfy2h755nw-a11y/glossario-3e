@@ -54,7 +54,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '07/12/2026 · 2';
+var VERSIONE = '08/12/2026 · 1';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -344,13 +344,13 @@ function schermataAmmesso(h, qv) {
   }
   $('app').innerHTML = h + card + (v.orale ? '' : cardAllena()) + rigaConcessione() + '</main>';
 }
-// allenamento per l'interrogazione (/allena): la scheda compare solo quando il docente lo apre
+// preparazione all'interrogazione (/allena): la scheda compare solo quando il docente lo apre
 function cardAllena() {
   if (!S.d || !S.d.allenamento || !S.d.allenamento.aperto) return '';
   var link = location.origin + '/allena?c=' + encodeURIComponent(S.codice || '');
-  return '<section class="card stack" id="cardAllena" style="border-top:8px solid #0E7C66;gap:10px"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:#0E7C66">Allenamento per l\'interrogazione</div>' +
-    '<p style="margin:0;font-size:17px;line-height:1.5">Allenati sui termini che ti possono uscire all\'interrogazione: abbinamenti, scrivi il termine, parole chiave, carte e simulazioni. L\'app ti dice quanto sei pronto.</p>' +
-    '<a class="btn" id="vaiAllena" href="' + esc(link) + '" style="justify-content:center;min-height:52px;font-size:18px;text-decoration:none;background:#0E7C66;border-color:#0E7C66">Allenati ora →</a></section>';
+  return '<section class="card stack" id="cardAllena" style="border-top:8px solid #0E7C66;gap:10px"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:#0E7C66">Preparazione all\'interrogazione</div>' +
+    '<p style="margin:0;font-size:17px;line-height:1.5">Preparati sui termini che ti possono uscire all\'interrogazione: abbinamenti, scrivi il termine, parole chiave, carte e simulazioni. L\'app ti dice quanto sei pronto.</p>' +
+    '<a class="btn" id="vaiAllena" href="' + esc(link) + '" style="justify-content:center;min-height:52px;font-size:18px;text-decoration:none;background:#0E7C66;border-color:#0E7C66">Preparati ora →</a></section>';
 }
 function vistaAlunno() {
   var u = S.d.utente, a = area(u.gruppo);
@@ -930,7 +930,7 @@ function reportPdfScrivi(w, IMG) {
     return '<table class="tab riep"><thead><tr><th style="width:19%">Riepilogo</th><th class="c" style="width:13%">Valore</th><th style="width:34%">Dettaglio</th><th>Date</th></tr></thead><tbody>' +
       riga('Tempo in app', x.ultimo ? durata(x.minuti) : '—', 'tutte le sessioni con il suo codice (app, quiz, ripasso) · ' + (x.accessi || 0) + ' accessi · ' + (x.giorni || 0) + ' giorni attivi' + (x.ultimo && x.minutiAlGiorno != null ? '<br><b>' + durata(x.minutiAlGiorno) + ' al giorno</b> su ' + x.giorniAttivita + (x.giorniAttivita === 1 ? ' giorno' : ' giorni') + ' (dall\'inizio dello scritto ' + (o ? 'all\'interrogazione' : 'a oggi') + ')' : ''), x.ultimo ? 'primo accesso ' + ggmm(x.primo) + '<br>ultimo accesso ' + ggmm(x.ultimo) : '<span class="m">nessun accesso</span>') +
       (x.minutiPubblica ? riga('Ripasso sulla pagina pubblica', durata(x.minutiPubblica), (x.sessioniPubblica || 0) + (x.sessioniPubblica === 1 ? ' sessione' : ' sessioni') + ' · già compreso nel tempo in app' + (x.ripassoPrep != null ? '<br><b>per l\'interrogazione: ' + durata(x.ripassoPrep) + '</b> (' + durata(x.ripassoPrepAlGiorno) + ' al giorno su ' + x.giorniPrep + (x.giorniPrep === 1 ? ' giorno' : ' giorni') + ', dalla programmazione ' + (o ? 'all\'interrogazione' : 'a oggi') + ')' : ''), x.ultimoPubblica ? 'ultimo ripasso ' + ggmm(x.ultimoPubblica) : '') : '') +
-      (x.minutiAllena ? riga('Allenamento per l\'orale', durata(x.minutiAllena), (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + ' · già compreso nel tempo in app' + ((S.d.admin.allena || {})[r.id] ? '<br><b>probabilità stimata di superare l\'orale: ' + S.d.admin.allena[r.id].stima.prob + '%</b>' : ''), x.ultimoAllena ? 'ultimo allenamento ' + ggmm(x.ultimoAllena) : '—') : '') +
+      (x.minutiAllena ? riga('Preparazione all\'interrogazione', durata(x.minutiAllena), (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + ' · già compreso nel tempo in app' + ((S.d.admin.allena || {})[r.id] ? '<br><b>probabilità stimata di superare l\'orale: ' + S.d.admin.allena[r.id].stima.prob + '%</b>' : ''), x.ultimoAllena ? 'ultima preparazione ' + ggmm(x.ultimoAllena) : '—') : '') +
       riga('Tempo sul quiz', q.sessioni ? tq(q.ms) : '—', q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + ' · ' + q.corrette + ' corrette e ' + (q.errori || 0) + ' errori su ' + q.risposte + ' risposte · ' + (q.persi || 0) + ' termini persi · ' + q.indovinati + ' / ' + q.soglia + ' indovinati' + (q.massimo > q.indovinati ? ' (massimo ' + q.massimo + ')' : ''),
         (q.sessioni ? 'prima sessione ' + ggmm(q.prima) + '<br>ultima sessione ' + ggmm(q.ultima) : '<span class="m">nessuna sessione</span>') + (q.scadenza ? '<br>scadenza ' + ggmm(q.scadenza) + (q.proroga ? ' (proroga individuale)' : '') : '')) +
       riga('Tempo fino al termine', q.sessioni ? tq(q.msFine) : '—', q.stato === 'superato' ? 'tempo passato sul quiz fino al superamento (il ripasso successivo non conta)' : q.stato === 'scaduto' ? 'tutto il tempo passato sul quiz fino alla scadenza' : q.sessioni ? 'quiz ancora in corso: tempo finora' : '<span class="m">nessuna sessione</span>',
@@ -945,7 +945,7 @@ function reportPdfScrivi(w, IMG) {
       '</tbody></table>';
   }
 
-  /* --- «Studio di allenamento»: subito dopo la pagina di ogni studente (prima del suo modulo privacy), solo se l'allenamento è stato aperto almeno una volta --- */
+  /* --- «Preparazione all’interrogazione»: subito dopo la pagina di ogni studente (prima del suo modulo privacy), solo se la preparazione è stata aperta almeno una volta --- */
   var AL = A.allena || {}, conAllena = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
   var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'], GGB = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
   var dG = function (g) { var p = String(g).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
@@ -958,18 +958,18 @@ function reportPdfScrivi(w, IMG) {
   function studioAllenamento(r, x) {
     var c = r.classe || '3E', z = AL[r.id], gs = (x.giorniAllena || []).filter(function (g) { return g.min > 0; });
     var h = '<section class="pg" data-studio="' + esc(r.id) + '"><div class="in">' + testata(titoloCl) +
-      '<div class="ah"><div><h1>Studio di allenamento · ' + esc(r.nome) + '</h1><p class="sub"><i class="dot" style="background:' + colCl(c) + '"></i>Classe ' + esc(c) + ' · allenamento per l\'interrogazione orale' + (gs.length ? ' · dati dal ' + dG(gs[0].g).getDate() + ' ' + MESI[dG(gs[0].g).getMonth()] + ' al ' + dG(gs[gs.length - 1].g).getDate() + ' ' + MESI[dG(gs[gs.length - 1].g).getMonth()] + ' ' + dG(gs[gs.length - 1].g).getFullYear() : '') + '</p></div>';
+      '<div class="ah"><div><h1>Preparazione all’interrogazione · ' + esc(r.nome) + '</h1><p class="sub"><i class="dot" style="background:' + colCl(c) + '"></i>Classe ' + esc(c) + ' · preparazione all\'interrogazione orale' + (gs.length ? ' · dati dal ' + dG(gs[0].g).getDate() + ' ' + MESI[dG(gs[0].g).getMonth()] + ' al ' + dG(gs[gs.length - 1].g).getDate() + ' ' + MESI[dG(gs[gs.length - 1].g).getMonth()] + ' ' + dG(gs[gs.length - 1].g).getFullYear() : '') + '</p></div>';
     if (!z && !x.minutiAllena) {
-      return h + '</div><div class="box" style="font-size:10pt;line-height:1.5;margin-top:4mm"><b>Non ha usato l\'allenamento.</b> Nessun accesso alla pagina di allenamento per l\'interrogazione' + (A.allenamento.dal ? ' (aperta dal ' + esc(quando(A.allenamento.dal)) + ')' : '') + '.</div></div>' + piede() + '</section>';
+      return h + '</div><div class="box" style="font-size:10pt;line-height:1.5;margin-top:4mm"><b>Non ha usato la preparazione.</b> Nessun accesso alla pagina di preparazione all\'interrogazione' + (A.allenamento.dal ? ' (aperta dal ' + esc(quando(A.allenamento.dal)) + ')' : '') + '.</div></div>' + piede() + '</section>';
     }
-    z = z || { stima: { prob: 0, media: 0, pronti: 0, sicuri: 0, fragili: 0, allenati: 0, pool: 0, obiettivo: 0 }, modi: {}, prove: 0, giuste: 0, sim: [], storia: {}, difficili: [], perArea: {} };
+    z = z || { stima: { prob: 0, media: 0, pronti: 0, sicuri: 0, fragili: 0, ripassati: 0, pool: 0, obiettivo: 0 }, modi: {}, prove: 0, giuste: 0, sim: [], storia: {}, difficili: [], perArea: {} };
     var st = z.stima, ok = st.prob >= 60, ult = z.sim.length ? z.sim[z.sim.length - 1] : null, nG = gs.length;
     var arco = gs.length ? Math.round((dG(gs[gs.length - 1].g) - dG(gs[0].g)) / 86400000) + 1 : 0;
     h += '<div class="voto" style="border-color:' + (ok ? '#2E7D32' : '#B0304A') + '"><b>' + st.prob + '%</b><span>probabilità stimata</span><em>di superare l\'orale' + (nomeLivello(z) ? ' · livello ' + nomeLivello(z) : '') + '</em></div></div>' +
-      '<div class="box" style="font-size:9.5pt;line-height:1.45"><b>' + (nG ? 'Si è collegato ' + (nG === 1 ? 'il giorno ' : 'nei giorni ') + elencoGiorni(gs.map(function (g) { return g.g; })) + ' per un totale di ' + durataLunga(x.minutiAllena || 0) : 'Tempo di allenamento non ancora registrato') + '</b>' +
-      (nG ? ' (' + nG + (nG === 1 ? ' giorno' : ' giorni') + (arco > nG ? ' su ' + arco : '') + ', ' + (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ', in media ' + durata(Math.round((x.minutiAllena || 0) / nG)) + ' al giorno di allenamento)' : '') + '.' +
-      (x.ultimoAllena ? ' Ultimo allenamento: ' + esc(quando(x.ultimoAllena)) + '.' : '') + '</div>' +
-      '<div class="kpi k6">' + [[durata(x.minutiAllena || 0), 'tempo di allenamento'], [nG, 'giorni di allenamento'], [z.prove, 'prove controllate dall\'app'], [z.prove ? perc(z.giuste, z.prove) + '%' : '—', 'risposte giuste'], [st.pronti + ' / ' + st.pool, 'termini pronti (obiettivo ' + st.obiettivo + ')'], [ult ? vg(ult.punti) + ' / ' + ult.n : '—', 'ultima simulazione']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
+      '<div class="box" style="font-size:9.5pt;line-height:1.45"><b>' + (nG ? 'Si è collegato ' + (nG === 1 ? 'il giorno ' : 'nei giorni ') + elencoGiorni(gs.map(function (g) { return g.g; })) + ' per un totale di ' + durataLunga(x.minutiAllena || 0) : 'Tempo di preparazione non ancora registrato') + '</b>' +
+      (nG ? ' (' + nG + (nG === 1 ? ' giorno' : ' giorni') + (arco > nG ? ' su ' + arco : '') + ', ' + (x.sessioniAllena || 0) + (x.sessioniAllena === 1 ? ' sessione' : ' sessioni') + ', in media ' + durata(Math.round((x.minutiAllena || 0) / nG)) + ' al giorno di preparazione)' : '') + '.' +
+      (x.ultimoAllena ? ' Ultima preparazione: ' + esc(quando(x.ultimoAllena)) + '.' : '') + '</div>' +
+      '<div class="kpi k6">' + [[durata(x.minutiAllena || 0), 'tempo di preparazione'], [nG, 'giorni di preparazione'], [z.prove, 'prove controllate dall\'app'], [z.prove ? perc(z.giuste, z.prove) + '%' : '—', 'risposte giuste'], [st.pronti + ' / ' + st.pool, 'termini pronti (obiettivo ' + st.obiettivo + ')'], [ult ? vg(ult.punti) + ' / ' + ult.n : '—', 'ultima simulazione']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>';
     // minuti per giorno (dal primo all'ultimo giorno, al massimo gli ultimi 14) e probabilità giorno per giorno
     var giorni = []; if (gs.length) { var d0 = dG(gs[0].g), d1 = dG(gs[gs.length - 1].g); if ((d1 - d0) / 86400000 > 13) d0 = new Date(d1.getTime() - 13 * 86400000); for (var d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) giorni.push(new Date(d)); }
     var minDi = {}; gs.forEach(function (g) { minDi[g.g] = g.min; });
@@ -978,7 +978,7 @@ function reportPdfScrivi(w, IMG) {
     var bar1 = giorni.map(function (d) { var m = minDi[chiaveG(d)] || 0; return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1mm"><div style="height:22mm;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:' + (m ? Math.max(4, Math.round(m / mx * 100)) : 2) + '%;background:' + (m ? '#1F5FA8' : '#D3DCE3') + ';border-radius:1mm 1mm 0 0"></div></div><b style="font-size:8pt">' + (m ? m + '′' : '—') + '</b><span class="m" style="font-size:7pt">' + GGB[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1) + '</span></div>'; }).join('');
     var sg = Object.keys(z.storia || {}).sort().slice(-10);
     var bar2 = sg.map(function (g) { var p = z.storia[g].prob || 0, d = dG(g); return '<div style="flex:1;text-align:center"><div style="height:16mm;display:flex;align-items:flex-end"><div style="width:100%;height:' + Math.max(2, p) + '%;background:' + (p >= 60 ? '#2E7D32' : '#F2B544') + ';border-radius:1mm 1mm 0 0"></div></div><b style="font-size:8pt">' + p + '%</b><span class="m" style="display:block;font-size:7pt">' + d.getDate() + '/' + (d.getMonth() + 1) + '</span></div>'; }).join('');
-    h += '<div class="g2"><div class="gr"><h3>Minuti di allenamento per giorno</h3>' + (bar1 ? '<div style="display:flex;gap:2mm">' + bar1 + '</div>' : '<p class="m" style="margin:0">—</p>') + '</div>' +
+    h += '<div class="g2"><div class="gr"><h3>Minuti di preparazione per giorno</h3>' + (bar1 ? '<div style="display:flex;gap:2mm">' + bar1 + '</div>' : '<p class="m" style="margin:0">—</p>') + '</div>' +
       '<div class="gr"><h3>Probabilità stimata di superare l\'orale</h3>' + (bar2 ? '<div style="display:flex;gap:2mm">' + bar2 + '</div>' : '<p class="m" style="margin:0">—</p>') +
       '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">Calcolata solo sulle prove controllate dall\'app; su ' + RG().orale.domande + ' termini a caso oggi ne saprebbe in media ' + vg(st.media) + '. Si supera con ' + (RG().orale.soglia != null ? RG().orale.soglia : 6) + '.</p></div></div>';
     var M = z.modi || {}, mm = function (k) { return M[k] || {}; };
@@ -994,9 +994,9 @@ function reportPdfScrivi(w, IMG) {
       sims.map(function (q) { var sup = q.punti >= (RG().orale.soglia != null ? RG().orale.soglia : 6) * q.n / 10; return '<tr><td>' + esc(quando(q.at)) + '</td><td class="c"><b>' + vg(q.punti) + '/' + q.n + '</b></td><td class="c">' + (sup ? '<span class="ok">superata</span>' : '<span class="no">non superata</span>') + '</td></tr>'; }).join('') + '</tbody></table>' + (z.sim.length > sims.length ? '<p class="m" style="margin:1mm 0 0;font-size:7.5pt">Ultime ' + sims.length + ' di ' + z.sim.length + '.</p>' : '') : '<p class="m" style="margin:0">Nessuna simulazione.</p>') +
       '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">10 termini a caso, esclusi quelli del suo scritto; risposte controllate dall\'app (mezzo punto per una risposta incompleta).</p></div>' +
       '<div class="gr"><h3>Termini pronti per area</h3><table class="mini" style="margin:0"><tbody>' + S.d.aree.filter(function (a) { return (z.perArea || {})[a.n]; }).map(function (a) { var q = z.perArea[a.n], w = q.tot ? Math.round(q.pronti / q.tot * 100) : 0; return '<tr><td><i class="dot" style="background:' + esc(a.colore) + '"></i>' + esc(a.it) + '</td><td class="c"><b>' + q.pronti + '</b> / ' + q.tot + '</td><td class="vb" style="width:38%"><div class="bv"><i style="width:' + w + '%;background:' + esc(a.colore) + '"></i></div></td></tr>'; }).join('') + '</tbody></table>' +
-      '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">Termini allenati: ' + st.allenati + ' su ' + st.pool + ' · sicuri: ' + st.sicuri + ' · fragili: ' + st.fragili + ' · mai allenati: ' + Math.max(0, st.pool - st.allenati) + '.</p></div></div>' +
+      '<p class="m" style="margin:2mm 0 0;font-size:7.5pt">Termini ripassati: ' + st.allenati + ' su ' + st.pool + ' · sicuri: ' + st.sicuri + ' · fragili: ' + st.fragili + ' · mai entrati: ' + Math.max(0, st.pool - st.allenati) + '.</p></div></div>' +
       '<div class="gr"><h3>Termini più difficili</h3><p style="margin:0;line-height:1.6">' + (z.difficili.length ? z.difficili.map(function (d, i) { return esc(d.t) + (i ? ' (' + d.n + ')' : ' (' + d.n + (d.n === 1 ? ' errore' : ' errori') + ')'); }).join(' · ') : '<span class="m">nessun errore</span>') + '</p></div>' +
-      '<p class="m" style="margin:0;font-size:7.5pt">Un termine è «pronto» quando l\'app stima almeno il 65% di probabilità che lo sappia, in base alle risposte giuste e a quanto tempo è passato dall\'ultimo ripasso. Le carte (autovalutazione) servono solo a scegliere cosa riproporre e non entrano nella stima. Il tempo di allenamento è già compreso nel «tempo totale in app».</p>';
+      '<p class="m" style="margin:0;font-size:7.5pt">Un termine è «pronto» quando l\'app stima almeno il 65% di probabilità che lo sappia, in base alle risposte giuste e a quanto tempo è passato dall\'ultimo ripasso. Le carte (autovalutazione) servono solo a scegliere cosa riproporre e non entrano nella stima. Il tempo di preparazione è già compreso nel «tempo totale in app».</p>';
     return h + '</div>' + piede() + '</section>';
   }
 
@@ -1025,9 +1025,9 @@ function reportPdfScrivi(w, IMG) {
       (v.manuale != null ? '<div class="box">Voto inserito dal docente; voto calcolato dall\'app: ' + fv(v.calcolato) + '.</div>' : '') +
       '<table class="tab' + (lungo ? ' fitto' : '') + '"><thead><tr><th class="c" style="width:5%">N.</th><th style="width:24%">Termine</th><th class="c" style="width:10%">Tentativi</th><th class="c" style="width:8%">Punti</th><th>Definizione scelta</th><th class="c" style="width:13%">Stato</th></tr></thead><tbody>' + righe + '</tbody></table>' +
       '<p style="margin:2mm 0 0;font-size:8.5pt">Punti persi: <b>' + punti(r.errate) + '</b> (' + r.errate + ' risposte errate × ' + fv(PEN) + ') · si parte da ' + fv(v.votoMax || imp.votoMax) + ', voto minimo ' + fv(imp.votoMin) + '.</p>' +
-      '<p class="m" style="margin-top:1mm">Tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + (function () { var dc = []; if (x.minutiPubblica) dc.push(durata(x.minutiPubblica) + ' di ripasso sulla pagina pubblica'); if (x.minutiAllena) dc.push(durata(x.minutiAllena) + ' di allenamento per l\'orale'); return dc.length ? ' (di cui ' + dc.join(' e ') + ')' : ''; })() + ' · primo accesso ' + esc(quando(x.primo)) + ' · ultimo accesso ' + esc(quando(x.ultimo)) + ' · giorni attivi ' + (x.giorni || 0) + '</p></div>' +
+      '<p class="m" style="margin-top:1mm">Tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + (function () { var dc = []; if (x.minutiPubblica) dc.push(durata(x.minutiPubblica) + ' di ripasso sulla pagina pubblica'); if (x.minutiAllena) dc.push(durata(x.minutiAllena) + ' di preparazione all\'interrogazione'); return dc.length ? ' (di cui ' + dc.join(' e ') + ')' : ''; })() + ' · primo accesso ' + esc(quando(x.primo)) + ' · ultimo accesso ' + esc(quando(x.ultimo)) + ' · giorni attivi ' + (x.giorni || 0) + '</p></div>' +
       piede() + '</section>' +
-      // «Studio di allenamento» subito dopo la pagina dello studente, poi il modulo di consenso privacy firmato, così com'è arrivato
+      // «Preparazione all’interrogazione» subito dopo la pagina dello studente, poi il modulo di consenso privacy firmato, così com'è arrivato
       (conAllena ? studioAllenamento(r, x) : '') +
       (IMG[r.id] ? '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>' : '');
   }).join('');
@@ -1041,6 +1041,236 @@ function reportPdfScrivi(w, IMG) {
       return '<tr><td>' + esc(r.nome) + '</td><td class="c">' + esc(etich(r)) + '</td><td class="c"><b class="' + (st === 'si' ? 'ok' : st === 'no' ? 'no' : 'm') + '">' + (st === 'si' ? '✓ dato' : st === 'no' ? '✕ negato' : '– manca') + '</b></td><td>' + (c ? esc(c.firm) + ' (' + (c.chi === 'studente' ? 'studente' : 'genitori') + ')' : '') + '</td><td>' + (c ? esc(c.luogo) + ', ' + esc(String(c.data).split('-').reverse().join('/')) : '') + '</td><td class="c m">' + (c ? esc(c.ver) : '') + '</td></tr>';
     }).join('') + '</tbody></table>' + piede() + '</section>';
 
+  /* =====================  REPORT PER LA SCUOLA (dicembre 2026)  =====================
+     copertina · sintesi · il progetto · registro di ogni classe · cosa hanno imparato · una scheda per studente · allegati.
+     Le pagine «vecchie» qui sopra servono ancora come fonte di alcuni blocchi (come funziona, interrogazioni, consensi). */
+  npag = 0;
+  var GO = '#8A6A2F', GOL = '#E8DCC2', GV = '#3B6D11', GK = '#2A1F1A', GM = '#6E6155', GR = '#A33A2A', GCT = '#F6EFDF';
+  var hm = function (m) { m = Math.round(m || 0); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + ('0' + (m % 60)).slice(-2) : ''); };
+  var ggb = function (t) { if (t == null) return ''; var d = new Date(t); return d.getDate() + ' ' + MESI[d.getMonth()].slice(0, 3); };
+  var gg2 = function (a, b) { return a == null ? '' : (b == null || ggb(a) === ggb(b)) ? ggb(a) : ggb(a) + ' – ' + ggb(b); };
+  var anno = function (t) { return t == null ? '' : new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  var dataG = function (g) { var p = String(g && g.g || g).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); };
+  /* i tempi di ogni attività: lo scritto è il tempo in app tolti quiz, preparazione e ripasso sulla pagina pubblica */
+  function tempi(id) {
+    var x = att[id] || {}, q = quizDi(id), qz = x.minutiQuiz != null ? x.minutiQuiz : Math.round((q.ms || 0) / 60000), pr = x.minutiAllena || 0;
+    var sc = Math.max(0, (x.minuti || 0) - qz - pr - (x.minutiPubblica || 0));
+    return { scr: sc, quiz: qz, prep: pr, tot: sc + qz + pr };
+  }
+  var STC = {};
+  classi.forEach(function (c) {
+    var tt = PAN.filter(function (r) { return (r.classe || '3E') === c; }).map(function (r) { return tempi(r.id); }), o = {};
+    ['scr', 'quiz', 'prep', 'tot'].forEach(function (k) { var xs = tt.map(function (t) { return t[k]; }); o[k] = { max: Math.max.apply(null, xs.concat([1])), media: xs.length ? Math.round(xs.reduce(function (a, b) { return a + b; }, 0) / xs.length) : 0 }; });
+    STC[c] = o;
+  });
+  /* gauge proporzionale: la scala arriva al tempo più alto della classe (arrotondato); ago = studente, triangolino = media della classe */
+  function gauge(min, st, tit, sotto, col, grande) {
+    var passo = grande ? 60 : 30, base = Math.max(passo, Math.ceil(st.max / passo) * passo), media = st.media;
+    var W = grande ? 150 : 120, cx = W / 2, cy = grande ? 72 : 60, r = grande ? 56 : 46, sw = grande ? 11 : 9;
+    var fr = Math.min(min / base, 1), fm = Math.min(media / base, 1);
+    var pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+    var arc = function (f0, f1) { var p0 = pt(Math.PI * (1 - f0), r), p1 = pt(Math.PI * (1 - f1), r); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+    var tk = '';
+    for (var i = 0; i <= 4; i++) {
+      var an = Math.PI * (1 - i / 4), a0 = pt(an, r + sw / 2 + 1), a1 = pt(an, r + sw / 2 + 4), al = pt(an, r + sw / 2 + 11);
+      tk += '<line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="#B9A57C" stroke-width="1"/>';
+      if (i % 2 === 0) tk += '<text x="' + al[0].toFixed(1) + '" y="' + (al[1] + 3).toFixed(1) + '" text-anchor="' + (i === 0 ? 'end' : i === 4 ? 'start' : 'middle') + '" font-size="7" fill="' + GM + '">' + (i === 0 ? '0' : hm(base * i / 4)) + '</text>';
+    }
+    var am = Math.PI * (1 - fm), m0 = pt(am, r - sw / 2 - 1.5), m1 = pt(am + 0.07, r - sw / 2 - 7), m2 = pt(am - 0.07, r - sw / 2 - 7), nn = pt(Math.PI * (1 - fr), r - sw / 2 - 3);
+    var sotto_ = min < media, conf = (min === media ? 'nella media della classe' : (sotto_ ? 'sotto' : 'sopra') + ' la media della classe') + ' (' + hm(media) + ')';
+    return '<div class="ga' + (grande ? ' gg' : '') + (sotto_ ? ' sotto' : '') + '"><svg viewBox="-22 -14 ' + (W + 44) + ' ' + (cy + 38) + '" width="100%"><path d="' + arc(0, 1) + '" fill="none" stroke="' + GOL + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+      (fr > 0 ? '<path d="' + arc(0, fr) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
+      '<path d="M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' L' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1) + ' L' + m2[0].toFixed(1) + ' ' + m2[1].toFixed(1) + 'Z" fill="' + GR + '"/>' +
+      '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="' + GK + '" stroke-width="2" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="' + GK + '"/>' +
+      '<text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-weight="700" font-size="' + (grande ? 15 : 12.5) + '" fill="' + GK + '">' + hm(min) + '</text></svg>' +
+      '<b>' + tit + '</b><span>' + sotto + '</span><span class="gcf">' + conf + '</span></div>';
+  }
+  function testataN(dx) { return '<header class="nh"><div class="hl">' + (SIGR ? '<span class="sg">' + SIGR + '</span>' : logo(11)) + '<div><b>IIS «E. Barsanti» · sede Salvetti · Massa (MS)</b><span>' + (Poster.materia() ? esc(Poster.materia()) + ' · ' : '') + 'a.s. ' + esc((S.d.config.edizione || {}).as || '2026/27') + '</span></div></div><div class="hr"><b>' + esc(Poster.titolo()) + '</b><span>' + esc(dx) + '</span></div></header>'; }
+  function piedeN() { npag++; return '<footer class="nf"><span>Report per la scuola · ' + esc(Poster.titolo()) + ' · ' + esc(titoloCl) + ' · ' + esc(Poster.conc() ? Poster.conc().docente + ' · Per gentile concessione del Prof. Danilo Cerrato' : 'Prof. Danilo Cerrato - Laboratorio Odontotecnico') + ' · generato il ' + esc(oggi) + '</span><span>' + npag + ' / __TOTPAG__</span></footer>'; }
+  var SIGR = !Poster.conc() && Poster.sigillo ? Poster.sigillo(30).replace(/width="[^"]*" height="[^"]*"/, 'width="100%" height="100%"') : '';
+  var tick = { ok: '<span class="ok">✓</span>', no: '<span class="no">✕</span>', m: '<span class="m">–</span>' };
+  var finali = PAN.map(function (r) { return (voti[r.id] || {}).finale; }).filter(function (x) { return x != null; });
+  var qOk = PAN.filter(function (r) { return quizDi(r.id).stato === 'superato'; }).length;
+  var conPrep = PAN.filter(function (r) { return ((att[r.id] || {}).minutiAllena || 0) > 0; });
+  var minPrep = PAN.reduce(function (a, r) { return a + ((att[r.id] || {}).minutiAllena || 0); }, 0);
+  var orali = PAN.filter(function (r) { return (voti[r.id] || {}).orale; });
+  var dOr = orali.map(function (r) { return new Date(voti[r.id].orale.data).getTime(); });
+  var appr = conta(TT, 'approvata');
+  var IDX = {};
+
+  /* --- copertina --- */
+  npag++;
+  var cop = '<section class="pg ncop"><div class="cf">' + (SIGR ? '<div class="sigc">' + SIGR + '</div>' : '<div style="margin-top:20mm">' + logo(40) + '</div>') +
+    '<div class="ets">Report per la scuola</div><h1 class="ct">' + esc(Poster.titolo()) + '</h1><div class="cs">' + esc(titoloCl) + ' · anno scolastico ' + esc((S.d.config.edizione || {}).as || '2026/27') + '</div>' +
+    '<div class="cp">' + (imp.partenza ? 'Progetto iniziato il ' + esc(anno(imp.partenza)) + ' · ' : '') + 'situazione al ' + esc(oggi) + '</div>' +
+    '<div class="cidx"><div class="ih">Contenuto</div>__INDICE__</div>' +
+    '<div class="cfirma">' + esc(Poster.conc() ? Poster.conc().docente : 'Prof. Danilo Cerrato - Laboratorio Odontotecnico') + '<br><span>IIS «E. Barsanti» · sede Salvetti · Massa (MS)</span></div></div></section>';
+
+  /* --- sintesi --- */
+  IDX.sint = npag + 1;
+  var nonEscl = PAN.filter(function (r) { return !(voti[r.id] || {}).escluso; }).length;
+  var kpiN = [[PAN.length, PAN.length === 1 ? 'alunno' : 'alunni', classi.map(function (c) { return c + ' ' + PAN.filter(function (r) { return (r.classe || '3E') === c; }).length; }).join(' · ')],
+    [TT.length, 'termini curati', TPA() + ' per alunno'], [perc(appr, TT.length) + '%', 'definizioni approvate', appr + ' su ' + TT.length],
+    [qOk + '/' + PAN.length, 'quiz superati', 'ammessi all\'interrogazione'], [hm(minPrep), 'di preparazione', conPrep.length + ' alunni all\'interrogazione'],
+    [finali.length ? fv(media(finali)) : '—', 'voto finale medio', finali.length + ' alunni valutati']];
+  var scadQd = CLASSI().map(function (c) { return (((A.impostazioni || {}).quiz || { scadenze: {} }).scadenze || {})[c]; }).filter(Boolean).map(function (d) { return new Date(d).getTime(); });
+  var fasiN = [['Scritto', imp.partenza ? gg2(new Date(imp.partenza).getTime(), new Date(imp.scadenzaIt).getTime()) : 'scadenza ' + ggb(new Date(imp.scadenzaIt).getTime()), TPA() + ' termini a testa, definizione scelta tra 8', nonEscl + ' su ' + PAN.length + ' nei tempi'],
+    ['Quiz', scadQd.length ? 'fino al ' + ggb(Math.max.apply(null, scadQd)) : '', 'riconoscere i termini dalla definizione', qOk + ' superati'],
+    ['Preparazione', A.allenamento && A.allenamento.dal ? 'dal ' + ggb(new Date(A.allenamento.dal).getTime()) + (A.allenamento.aperto ? ', aperta' : '') : 'non aperta', 'facoltativa, non entra nel voto', conPrep.length + ' alunni · ' + hm(minPrep)],
+    ['Interrogazione', dOr.length ? gg2(Math.min.apply(null, dOr), Math.max.apply(null, dOr)) : 'da svolgere', RG().orale.domande + ' termini dal glossario degli altri', orali.length + ' interrogati' + (orali.length ? ' · media ' + fv(media(orali.map(function (r) { return voti[r.id].orale.voto; }))) : '')]];
+  function graficoFinali() {
+    var xs = []; for (var v = 4; v <= 10; v += 0.5) xs.push(v);
+    var n = xs.map(function (v) { return finali.filter(function (f) { return Math.abs(f - v) < 0.01 || (v === 4 && f < 4); }).length; }), mx = Math.max.apply(null, n.concat([1]));
+    var bw = 334 / xs.length, s = '';
+    xs.forEach(function (v, i) { var h = n[i] / mx * 90, x = 8 + i * bw; s += (n[i] ? '<rect x="' + (x + 3).toFixed(1) + '" y="' + (110 - h).toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (v >= 6 ? GO : '#C9B48A') + '"/><text x="' + (x + bw / 2).toFixed(1) + '" y="' + (106 - h).toFixed(1) + '" text-anchor="middle" font-size="8" fill="' + GK + '">' + n[i] + '</text>' : '') + '<text x="' + (x + bw / 2).toFixed(1) + '" y="123" text-anchor="middle" font-size="7.5" fill="' + GM + '">' + fv(v) + '</text>'; });
+    return '<svg viewBox="0 0 350 128" width="100%">' + s + '<line x1="6" y1="110" x2="344" y2="110" stroke="' + GOL + '"/></svg>';
+  }
+  var perAreaP = S.d.aree.map(function (a) { var p = primo(TT.filter(function (t) { return t.area == a.n; })); return { a: a, v: p.n ? perc(p.ok, p.n) : null }; }).filter(function (x) { return x.v != null; }).sort(function (x, y) { return y.v - x.v; });
+  var forza = [], debole = [];
+  if (TT.length) (perc(appr, TT.length) >= 85 ? forza : debole).push('Definizioni approvate: ' + perc(appr, TT.length) + '% (' + appr + ' su ' + TT.length + ').');
+  if (perAreaP.length > 1) { forza.push('Area più solida: «' + perAreaP[0].a.it + '», ' + perAreaP[0].v + '% di risposte esatte al primo tentativo.'); debole.push('Area più difficile: «' + perAreaP[perAreaP.length - 1].a.it + '», ' + perAreaP[perAreaP.length - 1].v + '% di risposte esatte al primo tentativo.'); }
+  if (PAN.length) (qOk >= PAN.length * 0.8 ? forza : debole).push('Quiz superato da ' + qOk + ' alunni su ' + PAN.length + '.');
+  var maiPrep = PAN.length - conPrep.length; if (A.allenamento && A.allenamento.dal) (maiPrep ? debole : forza).push(maiPrep ? maiPrep + (maiPrep === 1 ? ' alunno non ha mai usato' : ' alunni non hanno mai usato') + ' la preparazione all\'interrogazione.' : 'Tutti gli alunni hanno usato la preparazione all\'interrogazione.');
+  var confronto = classi.length > 1 ? '<div class="bx"><h3>Le classi a confronto</h3><table class="mt"><tr><th></th>' + classi.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + [
+    ['Definizioni approvate', function (rr, ts) { return perc(conta(ts, 'approvata'), ts.length) + '%'; }],
+    ['Esatte al primo tentativo', function (rr, ts) { var p = primo(ts); return p.n ? perc(p.ok, p.n) + '%' : '—'; }],
+    ['Quiz superati', function (rr) { return rr.filter(function (r) { return quizDi(r.id).stato === 'superato'; }).length + '/' + rr.length; }],
+    ['Preparazione (media)', function (rr) { return hm(rr.length ? rr.reduce(function (a, r) { return a + ((att[r.id] || {}).minutiAllena || 0); }, 0) / rr.length : 0); }],
+    ['Voto scritto medio', function (rr) { var m = media(rr.map(function (r) { return (voti[r.id] || {}).voto; })); return m != null ? fv(m) : '—'; }],
+    ['Voto orale medio', function (rr) { var m = media(rr.map(function (r) { return ((voti[r.id] || {}).orale || {}).voto; })); return m != null ? fv(m) : '—'; }],
+    ['Voto finale medio', function (rr) { var m = media(rr.map(function (r) { return (voti[r.id] || {}).finale; })); return m != null ? fv(m) : '—'; }]].map(function (k) {
+      return '<tr><td>' + k[0] + '</td>' + classi.map(function (c) { var rr = PAN.filter(function (r) { return (r.classe || '3E') === c; }), ts = TT.filter(function (t) { return classeAl(t.alunno) === c; }); return '<td>' + k[1](rr, ts) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</table></div>' : '<div class="bx"><h3>Avanzamento dei termini</h3>' + graficoStati() + '</div>';
+  var sint = '<section class="pg">' + testataN('Sintesi') + '<h1 class="n1">Sintesi</h1><p class="sub">Situazione al ' + esc(oggi) + '.</p>' +
+    '<div class="kp">' + kpiN.map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span><em>' + esc(k[2]) + '</em></div>'; }).join('') + '</div>' +
+    '<h2 class="n2"><span>Le fasi</span></h2><div class="fasi">' + fasiN.map(function (f, i) { return '<div class="fa"><div class="fn">' + (i + 1) + '</div><b>' + f[0] + '</b><span class="fd">' + esc(f[1]) + '</span><span>' + esc(f[2]) + '</span><em>' + esc(f[3]) + '</em></div>'; }).join('') + '</div>' +
+    '<div class="g2n"><div class="bx"><h3>Voti finali</h3>' + (finali.length ? graficoFinali() + '<p class="nt">In oro i voti sufficienti: ' + finali.filter(function (f) { return f >= 6; }).length + ' alunni su ' + finali.length + ' valutati.</p>' : '<p class="nt">Nessun voto finale ancora.</p>') + '</div>' + confronto + '</div>' +
+    '<div class="g2n"><div class="bx pf"><h3>Punti di forza</h3><ul>' + (forza.length ? forza : ['—']).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div><div class="bx cr"><h3>Da migliorare</h3><ul>' + (debole.length ? debole : ['—']).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div></div>' +
+    piedeN() + '</section>';
+
+  /* --- il progetto: obiettivi, fasi e criteri --- */
+  IDX.prog = npag + 1;
+  var come = (function () { var i = pag3.indexOf('<div class="box"><b>Come funziona.'); if (i < 0) return ''; return pag3.slice(i, pag3.indexOf('</div>', i) + 6); })();
+  var crit = (function () { var i = pag1.indexOf('<div class="box"><b>Criterio di valutazione.'); if (i < 0) return ''; return pag1.slice(i, pag1.indexOf('</div>', i) + 6); })();
+  var prog = '<section class="pg">' + testataN('Il progetto') + '<h1 class="n1">Il progetto</h1><p class="sub">Obiettivi, fasi e criteri di valutazione.</p>' +
+    '<h2 class="n2"><span>Obiettivi</span></h2><ul class="ob"><li>Conoscere e usare correttamente il lessico tecnico del laboratorio odontotecnico' + (EN() ? ', in italiano e in inglese' : '') + '.</li><li>Leggere in modo critico: riconoscere la definizione corretta tra definizioni simili.</li><li>Usare strumenti digitali per lo studio e la documentazione.</li><li>Autovalutarsi, rispettare le scadenze e gestire il proprio tempo di studio.</li><li>Esporre oralmente contenuti tecnici.</li></ul>' +
+    '<h2 class="n2"><span>Le fasi</span></h2><div class="fasi">' + fasiN.map(function (f, i) { return '<div class="fa"><div class="fn">' + (i + 1) + '</div><b>' + f[0] + '</b><span class="fd">' + esc(f[1]) + '</span><span>' + esc(f[2]) + '</span></div>'; }).join('') + '</div>' +
+    '<h2 class="n2"><span>Criteri di valutazione</span></h2>' + crit + come +
+    '<div class="box">La <b>preparazione all\'interrogazione</b> è facoltativa e non entra nel voto: serve allo studente per esercitarsi e capire da solo a che punto è. Il docente vede quanto si è preparato e il livello raggiunto (Base, Elementare, Intermedio, Avanzato, Pro).</div>' +
+    piedeN() + '</section>';
+
+  /* --- registro di ogni classe --- */
+  var reg = classi.map(function (c, ic) {
+    if (!ic) IDX.reg = npag + 1;
+    var rr = PAN.filter(function (r) { return (r.classe || '3E') === c; });
+    var md = function (f) { var m = media(rr.map(f)); return m != null ? fv(m) : '—'; };
+    return '<section class="pg">' + testataN('Registro ' + c) + '<div class="th"><div><h1 class="n1">Registro della classe ' + esc(c) + '</h1><p class="sub">Tutte le fasi in una tabella. La preparazione all\'interrogazione è facoltativa e non entra nel voto.</p></div><div class="leg"><span>' + tick.ok + ' fatto / dato</span><span>' + tick.no + ' no</span><span>' + tick.m + ' manca</span></div></div>' +
+      '<table class="rg"><thead><tr><th rowspan="2" style="text-align:left">Alunno</th><th colspan="2">Scritto</th><th colspan="2">Quiz</th><th colspan="2">Preparazione</th><th>Orale</th><th rowspan="2" class="fin">Voto<br>finale</th>' + (CONS ? '<th rowspan="2">Consenso<br>nome</th>' : '') + '</tr>' +
+      '<tr><th>approvate</th><th>voto</th><th>sessioni</th><th>esito</th><th>tempo</th><th>livello</th><th>voto</th></tr></thead><tbody>' +
+      rr.map(function (r) {
+        var v = voti[r.id] || {}, q = quizDi(r.id), x = att[r.id] || {}, lv = nomeLivello(AL[r.id]);
+        return '<tr' + (v.escluso ? ' class="ex"' : '') + '><td class="nm">' + esc(r.nome) + (v.escluso ? ' <span class="tg">escluso</span>' : '') + '</td><td>' + r.approvate + '/' + r.termini + '</td><td>' + (v.escluso ? '—' : fv(v.voto)) + '</td><td>' + (q.sessioni || '—') + '</td>' +
+          '<td>' + (q.stato === 'superato' ? tick.ok : q.stato === 'scaduto' ? tick.no : tick.m) + '</td><td>' + (x.minutiAllena ? hm(x.minutiAllena) : '—') + '</td><td>' + (lv && x.minutiAllena ? '<span class="lv">' + esc(lv) + '</span>' : '—') + '</td><td>' + (v.orale ? fv(v.orale.voto) : '—') + '</td>' +
+          '<td class="fin">' + (v.finale != null ? fv(v.finale) : '<span class="m">' + (q.stato === 'scaduto' ? 'senza voto' : '—') + '</span>') + '</td>' + (CONS ? '<td>' + tick[{ si: 'ok', no: 'no', manca: 'm' }[statoConsenso(CONS[r.id])]] + '</td>' : '') + '</tr>';
+      }).join('') +
+      '<tr class="md"><td>Media della classe</td><td>' + perc(rr.reduce(function (a, r) { return a + r.approvate; }, 0), rr.reduce(function (a, r) { return a + r.termini; }, 0)) + '%</td><td>' + md(function (r) { return (voti[r.id] || {}).voto; }) + '</td><td></td><td>' + rr.filter(function (r) { return quizDi(r.id).stato === 'superato'; }).length + '/' + rr.length + '</td>' +
+      '<td>' + hm(rr.length ? rr.reduce(function (a, r) { return a + ((att[r.id] || {}).minutiAllena || 0); }, 0) / rr.length : 0) + '</td><td></td><td>' + md(function (r) { return ((voti[r.id] || {}).orale || {}).voto; }) + '</td><td class="fin">' + md(function (r) { return (voti[r.id] || {}).finale; }) + '</td>' + (CONS ? '<td>' + rr.filter(function (r) { return statoConsenso(CONS[r.id]) === 'si'; }).length + '/' + rr.length + '</td>' : '') + '</tr></tbody></table>' +
+      piedeN() + '</section>';
+  }).join('');
+
+  /* --- cosa hanno imparato --- */
+  IDX.imp = npag + 1;
+  var err = TT.map(function (t) { var st = T(t, 'it', 'storia') || []; return { t: t, e: st.filter(function (q) { return !q.ok; }).length }; }).filter(function (x) { return x.e > 0; }).sort(function (a, b) { return b.e - a.e; }).slice(0, 10);
+  var difP = {}; PAN.forEach(function (r) { ((AL[r.id] || {}).difficili || []).forEach(function (d) { difP[d.t] = (difP[d.t] || 0) + 1; }); });
+  var difL = Object.keys(difP).sort(function (a, b) { return difP[b] - difP[a]; }).slice(0, 10);
+  var impN = '<section class="pg">' + testataN('Cosa hanno imparato') + '<h1 class="n1">Cosa hanno imparato</h1><p class="sub">Dove la classe è più sicura e dove fa più fatica.</p>' +
+    '<div class="bx"><h3>Risposte esatte al primo tentativo, per area</h3>' + graficoAree() + '</div>' +
+    '<div class="g2n"><div class="bx"><h3>Termini con più errori nello scritto</h3>' + (err.length ? '<table class="mt">' + err.map(function (x) { var z = area(x.t.area) || {}; return '<tr><td><i class="dot" style="background:' + esc(z.colore || GK) + '"></i>' + esc(x.t.it) + '</td><td>' + x.e + (x.e === 1 ? ' errore' : ' errori') + '</td></tr>'; }).join('') + '</table>' : '<p class="nt">Nessun errore.</p>') + '</div>' +
+    '<div class="bx"><h3>Più difficili nella preparazione</h3>' + (difL.length ? '<table class="mt">' + difL.map(function (t) { return '<tr><td>' + esc(t) + '</td><td>' + difP[t] + (difP[t] === 1 ? ' alunno' : ' alunni') + '</td></tr>'; }).join('') + '</table>' : '<p class="nt">Nessun dato della preparazione.</p>') + '</div></div>' +
+    '<div class="bx" style="margin-top:4mm"><h3>Avanzamento dei termini</h3>' + graficoStati() + '</div>' +
+    piedeN() + '</section>';
+
+  /* --- schede degli studenti --- */
+  IDX.sch = npag + 1;
+  var schede = PAN.map(function (r) {
+    var v = voti[r.id] || {}, ts = termDi(r.id), x = att[r.id] || {}, c = r.classe || '3E', p = primo(ts), q = quizDi(r.id), o = v.orale, z = AL[r.id], tm = tempi(r.id), st = STC[c];
+    var rs = []; ts.forEach(function (t) { (T(t, 'it', 'storia') || []).forEach(function (k) { var d = dataAt(k.at); if (d) rs.push(d); }); });
+    var gA = (x.giorniAllena || []).filter(function (g) { return (g.min || 0) > 0; }).map(dataG);
+    var passi = [
+      ['Scritto', rs.length ? gg2(Math.min.apply(null, rs), Math.max.apply(null, rs)) : '', v.escluso ? 'escluso dal compito' : r.approvate + '/' + r.termini + ' approvate · voto ' + fv(v.voto), !!rs.length],
+      ['Quiz', q.superata ? ggb(new Date(q.superata).getTime()) : '', q.stato === 'superato' ? 'superato in ' + q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') : q.stato === 'scaduto' ? 'non completato: ' + q.indovinati + '/' + q.soglia : q.sessioni ? 'in corso: ' + q.indovinati + '/' + q.soglia : 'non iniziato', q.stato === 'superato'],
+      ['Preparazione', gA.length ? gg2(Math.min.apply(null, gA), Math.max.apply(null, gA)) : '', x.minutiAllena ? hm(x.minutiAllena) + (nomeLivello(z) ? ' · livello ' + nomeLivello(z) : '') : 'non usata', !!x.minutiAllena],
+      ['Interrogazione', o ? ggb(new Date(o.data).getTime()) : '', o ? fv(o.punti) + '/' + RG().orale.domande + ' · voto ' + fv(o.voto) : 'non ancora', !!o]];
+    var nomeA = S.d.aree[r.gruppo - 1] ? 'area «' + S.d.aree[r.gruppo - 1].it + '»' : 'termini di tutte le aree';
+    var vf = v.finale != null ? ['voto finale', fv(v.finale), 'scritto ' + fv(v.voto) + (o ? ' · orale ' + fv(o.voto) : '')] : ['voto scritto', v.escluso ? '—' : fv(v.voto), v.escluso ? 'escluso' : v.manuale != null ? 'voto del docente' : 'su ' + fv(v.votoMax || imp.votoMax)];
+    ts = ts.filter(function (t) { return !t.ereditato; }).concat(ts.filter(function (t) { return t.ereditato; }));
+    var lungo = ts.length > 12;
+    var righe = ts.map(function (t, i) {
+      var sto = T(t, 'it', 'storia') || [], fin = T(t, 'it', 'scelta'), za = area(t.area) || {};
+      var sep = t.ereditato && (i === 0 || !ts[i - 1].ereditato || ts[i - 1].alunnoOrig !== t.alunnoOrig) ? '<tr class="sez"><td colspan="4">Termini ricevuti da ' + esc(nomeAlunno(t.alunnoOrig)) + ' (escluso)</td></tr>' : '';
+      return sep + '<tr><td><i class="dot" style="background:' + esc(za.colore || GK) + '"></i><b>' + esc(t.it) + '</b></td><td class="c">' + (sto.length ? sto.map(function (k) { return k.ok ? '<span class="ok">✓</span>' : '<span class="no">✕</span>'; }).join(' ') : '<span class="m">—</span>') + '</td>' +
+        '<td>' + (fin ? esc(fin) : (sto.length ? '<span class="m">rimandata, in attesa di nuova scelta</span>' : '<span class="m">nessuna risposta</span>')) + '</td><td class="c"><span class="st s' + (T(t, 'it', 'stato') || 'v') + '">' + esc(STATO_TXT[T(t, 'it', 'stato') || '']) + '</span></td></tr>';
+    }).join('');
+    var dif = z && z.difficili && z.difficili.length ? z.difficili.slice(0, 3).map(function (d) { return d.t; }) : [];
+    return '<section class="pg al ns' + (lungo ? ' lungo' : '') + '"><div class="in">' + testataN('Scheda studente') +
+      '<div class="sh"><div><div class="ets2">Classe ' + esc(c) + ' · ' + esc(nomeA) + '</div><h1 class="snm">' + esc(r.nome) + '</h1></div><div class="vf"><span>' + vf[0] + '</span><b>' + vf[1] + '</b><em>' + esc(vf[2]) + '</em></div></div>' +
+      '<div class="perc">' + passi.map(function (s, i) { return '<div class="ps' + (s[3] ? '' : ' no') + '"><i>' + (i + 1) + '</i><b>' + s[0] + '</b><span class="d">' + esc(s[1] || '—') + '</span><span>' + esc(s[2]) + '</span></div>'; }).join('<div class="pl"></div>') + '</div>' +
+      '<h2 class="n2"><span>Impegno nelle attività</span></h2><div class="gauges">' +
+        gauge(tm.scr, st.scr, 'Scritto', ts.length + ' termini · ' + (p.n ? perc(p.ok, p.n) + '% esatte al 1°' : 'nessuna risposta'), GO) +
+        gauge(tm.quiz, st.quiz, 'Quiz', (q.sessioni || 0) + (q.sessioni === 1 ? ' sessione' : ' sessioni'), GO) +
+        gauge(tm.prep, st.prep, 'Preparazione all\'interrogazione', (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + (nomeLivello(z) && x.minutiAllena ? ' · ' + nomeLivello(z) : ''), GO) +
+        gauge(tm.tot, st.tot, 'Impegno complessivo', 'scritto + quiz + preparazione', GV, true) + '</div>' +
+      '<p class="nt">Ogni scala arriva al tempo dello studente più impegnato della classe in quell\'attività. L\'ago indica lo studente, il triangolino rosso la media della classe; il riquadro è rosso quando lo studente è sotto la media.</p>' +
+      dimezzaAlunno(r) + agevolazioniAlunno(r, v) +
+      (v.escluso ? '<div class="box no">Escluso dal compito: ' + esc(v.motivo || '') + (r.riassegnatoA ? ' I termini sono passati a ' + esc(nomeAlunno(r.riassegnatoA)) + '.' : '') + '</div>' : '') +
+      (v.ereditati ? '<div class="box">' + donatori(r.id).map(function (d) { var n = ts.filter(function (t) { return t.alunnoOrig === d && t.ereditato; }), sc = n[0] && n[0].scadIt; return 'Ha ricevuto <b>' + n.length + ' termini da ' + esc(nomeAlunno(d)) + '</b> (classe ' + esc(classeAl(d)) + '), escluso per la scadenza' + (sc ? '; scadenza per questi termini: ' + esc(oraIt(sc)) : '') + '.'; }).join('<br>') +
+        ' Voto massimo ' + fv(v.votoMax) + '.' + (v.tetto ? ' Non ha risposto in tempo ai termini ricevuti: voto finale limitato a 6.' : '') + '</div>' : '') +
+      (v.manuale != null ? '<div class="box">Voto inserito dal docente; voto calcolato dall\'app: ' + fv(v.calcolato) + '.</div>' : '') +
+      '<h2 class="n2"><span>I suoi ' + ts.length + ' termini</span></h2><table class="tt' + (lungo ? ' fitto' : '') + '"><thead><tr><th style="width:24%">Termine</th><th class="c" style="width:11%">Tentativi</th><th>Definizione scelta</th><th class="c" style="width:13%">Stato</th></tr></thead><tbody>' + righe + '</tbody></table>' +
+      '<p class="nt">Punti persi nello scritto: <b>' + punti(r.errate) + '</b> (' + r.errate + (r.errate === 1 ? ' risposta errata' : ' risposte errate') + ' × ' + fv(PEN) + ') · si parte da ' + fv(v.votoMax || imp.votoMax) + ', voto minimo ' + fv(imp.votoMin) + ' · tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + ', ' + (x.accessi || 0) + ' accessi in ' + (x.giorni || 0) + ' giorni.</p>' +
+      '<div class="g2n"><div class="bx"><h3>Preparazione all\'interrogazione</h3>' + (x.minutiAllena ? '<div class="alr"><div><b>' + hm(x.minutiAllena) + '</b><span>in ' + gA.length + (gA.length === 1 ? ' giorno' : ' giorni') + '</span></div><div><b>' + esc(nomeLivello(z) || '—') + '</b><span>livello raggiunto</span></div><div><b>' + (z && z.sim ? z.sim.length : 0) + '</b><span>simulazioni</span></div></div>' + (dif.length ? '<p class="nt"><b>Termini più difficili:</b> ' + esc(dif.join(', ')) + '.</p>' : '') : '<p class="nt"><b>Non ha usato la preparazione all\'interrogazione.</b></p>') + '</div>' +
+      '<div class="bx oss"><h3>Osservazioni del docente</h3><i></i><i></i><i></i></div></div>' +
+      '</div>' + piedeN() + '</section>';
+  }).join('');
+
+  /* --- allegati: interrogazioni, consensi e moduli firmati --- */
+  IDX.all = npag + 1;
+  var interr = (function () { var i = pag3.indexOf('<h1 style="margin-top:6mm">Interrogazioni'); if (i < 0) return ''; var j = pag3.indexOf('<footer', i); return pag3.slice(i, j).replace('<h1 style="margin-top:6mm">', '<h1 class="n1">'); })();
+  var allI = interr ? '<section class="pg">' + testataN('Allegati') + interr + piedeN() + '</section>' : '';
+  var allC = CONS ? pagCons.replace(/<header>[\s\S]*?<\/header>/, testataN('Allegati')).replace(/<footer>[\s\S]*?<\/footer>/, piedeN()) : '';
+  var moduli = PAN.filter(function (r) { return IMG[r.id]; }).map(function (r) { npag++; return '<section class="pg cons"><img src="' + IMG[r.id] + '" alt="Modulo di consenso di ' + esc(r.nome) + '"></section>'; }).join('');
+  var voci = [['Sintesi', IDX.sint], ['Il progetto: obiettivi, fasi e criteri', IDX.prog], [classi.length > 1 ? 'Registro delle classi' : 'Registro della classe', IDX.reg], ['Cosa hanno imparato', IDX.imp], ['Schede degli studenti', IDX.sch]].concat(allI || allC ? [['Allegati: interrogazioni e consensi', IDX.all]] : []);
+  cop = cop.replace('__INDICE__', voci.map(function (v) { return '<div class="ir"><span>' + v[0] + '</span><i></i><b>' + v[1] + '</b></div>'; }).join(''));
+  var NUOVO = cop + sint + prog + reg + impN + schede + allI + allC + moduli;
+  var cssN = cssFonti(location.origin) +
+    'body{font-family:"Atkinson Hyperlegible",Arial,sans-serif!important;color:' + GK + '!important}' +
+    '.nh{display:flex;justify-content:space-between;align-items:center;border-bottom:.35mm solid ' + GO + '!important;padding-bottom:2.5mm;margin-bottom:5mm}.nh .hl{display:flex;gap:2.5mm;align-items:center}.nh .sg{display:block;width:11mm;height:11mm}.nh b{display:block;font-size:9pt}.nh span{display:block;font-size:7.8pt;color:' + GM + '}.nh .hr{text-align:right}.nh .hr b{font-family:"Source Serif 4",Georgia,serif;color:' + GO + ';font-size:10pt}' +
+    '.nf{border-top:.25mm solid ' + GOL + '!important;color:' + GM + '!important}' +
+    'h1.n1,.ns h1,.pg h1{font-family:"Source Serif 4",Georgia,serif;color:' + GK + '}h1.n1{font-size:20pt}' +
+    'h2.n2{display:flex;align-items:center;gap:3mm;font-family:Archivo,Arial;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:' + GO + ';margin:4.5mm 0 2.5mm}h2.n2::after{content:"";flex:1;border-top:.25mm solid ' + GOL + '}' +
+    '.bx{border:.3mm solid ' + GOL + ';border-radius:2mm;padding:3.2mm 3.8mm;break-inside:avoid}.bx h3{font-family:Archivo,Arial;font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;color:' + GO + ';margin:0 0 2.2mm}.nt{font-size:7.8pt;color:' + GM + ';margin:1.5mm 0 0}' +
+    '.g2n{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm}.bx ul{margin:0;padding-left:4mm;font-size:8.5pt;line-height:1.45}.bx.pf{border-left:1.2mm solid ' + GV + '}.bx.pf h3{color:' + GV + '}.bx.cr{border-left:1.2mm solid ' + GR + '}.bx.cr h3{color:' + GR + '}' +
+    '.kp{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}.kp div{background:' + GCT + ';border-radius:2mm;padding:3mm 3mm 2.6mm;display:flex;flex-direction:column}.kp b{font-family:"Source Serif 4",Georgia,serif;font-size:16pt;color:' + GO + ';line-height:1}.kp span{font-weight:700;font-size:8.2pt;margin-top:1mm;line-height:1.2}.kp em{font-style:normal;font-size:7.3pt;color:' + GM + ';margin-top:.6mm}' +
+    '.fasi{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}.fa{border:.3mm solid ' + GOL + ';border-top:1.2mm solid ' + GO + ';border-radius:0 0 2mm 2mm;padding:2.6mm 3mm;display:flex;flex-direction:column;gap:.6mm;position:relative}.fn{position:absolute;right:2.5mm;top:2mm;font-family:"Source Serif 4";font-size:15pt;color:' + GOL + ';font-weight:700}.fa b{font-size:10pt}.fa .fd{color:' + GO + ';font-weight:700;font-size:8pt}.fa span{font-size:7.8pt;color:' + GM + ';line-height:1.3}.fa em{font-style:normal;font-size:8.2pt;font-weight:700;color:' + GV + ';margin-top:1mm}' +
+    '.mt{width:100%;border-collapse:collapse;font-size:8.3pt}.mt th{font-family:Archivo;color:' + GO + ';font-size:8pt;text-align:right;padding:1mm}.mt td{padding:1.15mm 1mm;border-bottom:.2mm solid #EFE7D6}.mt td+td{text-align:right;font-weight:700}' +
+    '.ob{margin:0;padding-left:5mm;font-size:9pt;line-height:1.55}' +
+    '.th{display:flex;justify-content:space-between;align-items:flex-start}.leg{display:flex;gap:3mm;font-size:7.8pt;color:' + GM + ';margin-top:2mm}' +
+    '.rg{width:100%;border-collapse:collapse;font-size:8.2pt}.rg th{font-family:Archivo,Arial;font-weight:700;font-size:7pt;color:#fff;background:' + GO + ';padding:1.3mm 1.1mm;text-align:center;border:.2mm solid #A3854D}.rg thead tr+tr th{background:#A3854D;font-size:6.8pt}' +
+    '.rg td{padding:1.15mm 1.1mm;border-bottom:.2mm solid #EFE7D6;text-align:center}.rg td.nm{text-align:left;font-weight:700}.rg tbody tr:nth-child(even) td{background:#FDFBF6}.rg .fin{background:' + GCT + '!important;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:9.5pt}.rg th.fin{background:' + GK + '!important;font-family:Archivo,Arial;font-size:7pt}' +
+    '.rg tr.ex td{color:' + GM + '}.tg{font-size:6.6pt;background:#F3DCD6;color:' + GR + ';padding:.2mm 1.2mm;border-radius:1mm;font-weight:700}.rg tr.md td{border-top:.5mm solid ' + GO + ';font-weight:700;background:#fff!important}.lv{font-size:6.8pt;font-weight:700;padding:.3mm 1.4mm;border-radius:1mm;background:#EEF0E6;color:' + GV + '}' +
+    '.ns .sh{display:flex;justify-content:space-between;align-items:flex-end}.ets2{font-family:Archivo,Arial;font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;color:' + GV + ';font-weight:700}.ns h1.snm{font-size:25pt;margin-top:1mm}' +
+    '.vf{min-width:38mm;background:' + GO + ';color:#fff;border-radius:2.5mm;padding:2.5mm 3mm;text-align:center}.vf span{font-size:7.3pt;letter-spacing:.14em;text-transform:uppercase;color:#F3EAD6}.vf b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:27pt;line-height:1.05}.vf em{font-style:normal;font-size:7.6pt;color:#F3EAD6}' +
+    '.perc{display:flex;align-items:flex-start;margin-top:5mm}.ps{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm}.ps i{font-style:normal;width:7.5mm;height:7.5mm;border-radius:50%;background:' + GV + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9pt;margin-bottom:1mm}.ps.no i{background:#C9C2B4}.ps b{font-size:9.3pt}.ps .d{color:' + GO + ';font-weight:700;font-size:7.8pt}.ps span{font-size:7.6pt;color:' + GM + ';line-height:1.25;max-width:40mm}.pl{flex:0 0 7mm;border-top:.5mm solid ' + GV + ';margin-top:3.8mm}' +
+    '.gauges{display:flex;justify-content:space-between;align-items:flex-start;gap:2.5mm}.ga{flex:0 0 40mm;display:flex;flex-direction:column;align-items:center;text-align:center;border:.3mm solid ' + GOL + ';border-radius:2mm;padding:1.5mm 1.5mm 2mm}.ga.gg{flex:0 0 52mm}.ga b{font-size:8.8pt;margin-top:.3mm}.ga span{font-size:7.3pt;color:' + GM + ';line-height:1.25}.ga.gg b{color:' + GV + ';font-size:9.8pt}' +
+    '.ga span.gcf{color:' + GV + ';font-weight:700;margin-top:.3mm}.ga.sotto{border:.5mm solid ' + GR + ';background:#FBEFEC}.ga.sotto span.gcf{color:' + GR + '}' +
+    '.tt{width:100%;border-collapse:collapse;font-size:8pt}.tt th{font-family:Archivo,Arial;font-size:7pt;letter-spacing:.06em;text-transform:uppercase;color:' + GM + ';text-align:left;padding:1mm 1.5mm;border-bottom:.3mm solid ' + GO + ';background:none}.tt td{padding:1.1mm 1.5mm;border-bottom:.2mm solid #EFE7D6;vertical-align:top;line-height:1.3}.tt .c{text-align:center;white-space:nowrap}.tt.fitto td{font-size:7.2pt;padding:.7mm 1.4mm}.tt tr.sez td{background:' + GCT + ';font-weight:700}' +
+    '.alr{display:flex;gap:4mm}.alr div{flex:1}.alr b{display:block;white-space:nowrap;font-family:"Source Serif 4",Georgia,serif;font-size:12.5pt;color:' + GO + '}.alr span{font-size:7.5pt;color:' + GM + '}.oss i{display:block;border-bottom:.25mm solid #CFC3AA;height:6.5mm}' +
+    '.ns .box{margin-top:3mm}.ns .gr{margin-top:3mm}' +
+    '.ncop{background:#FBF7EE;padding:9mm;height:297mm;min-height:0}.ncop .cf{height:100%;border:.5mm solid ' + GO + ';outline:.25mm solid ' + GO + ';outline-offset:-2.2mm;background:#FFFDF8;display:flex;flex-direction:column;align-items:center;padding:16mm 22mm 12mm;text-align:center}' +
+    '.sigc{width:48mm;height:48mm}.ets{font-family:Archivo,Arial;font-size:10pt;letter-spacing:.34em;text-transform:uppercase;color:' + GV + ';font-weight:700;margin-top:9mm}.ncop h1.ct{font-size:31pt;color:' + GO + ';margin-top:3mm;line-height:1.1}.cs{font-size:13pt;margin-top:3mm}.cp{color:' + GM + ';margin-top:2mm;font-size:10pt}' +
+    '.cidx{width:118mm;margin-top:9mm;text-align:left}.ih{font-family:Archivo,Arial;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:' + GO + ';border-bottom:.3mm solid ' + GO + ';padding-bottom:1.5mm;margin-bottom:2mm}.ir{display:flex;align-items:baseline;gap:2mm;font-size:10pt;padding:1.4mm 0}.ir i{flex:1;border-bottom:.3mm dotted #B9A57C}.ir b{color:' + GO + ';font-family:"Source Serif 4",Georgia,serif}' +
+    '.cfirma{margin-top:auto;padding-top:8mm;font-weight:700;font-size:10pt}.cfirma span{font-weight:400;font-size:8pt;color:' + GM + '}' +
+    '.tab th,.mini th{background:' + GO + '!important}.tab tr.sez td{background:' + GCT + '!important}.box{background:' + GCT + '!important}.box.no{background:#F8E1E6!important}';
   var css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#15212B;font-size:9pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.pg{width:210mm;min-height:297mm;padding:11mm 12mm 16mm;position:relative;break-after:page;page-break-after:always}.pg:last-of-type{break-after:auto}' +
     '.pg.cons{padding:0;height:297mm;overflow:hidden}.pg.cons img{display:block;width:210mm;height:297mm}' +
@@ -1064,7 +1294,7 @@ function reportPdfScrivi(w, IMG) {
     '.sb{display:flex;gap:2px;height:5mm}.sb i{border-radius:1mm}.st{font-size:7.5pt;font-weight:700;border-radius:1mm;padding:.3mm 1.5mm;white-space:nowrap}.sapprovata{background:#E3F1E4;color:#1B6E20}.sinviata{background:#E2ECF7;color:#1F5FA8}.scorreggere{background:#FCEBD9;color:#9A4A00}.sv{color:#5B6976}' +
     '.box{background:#EEF2F5;padding:2.5mm 3.5mm;border-radius:2mm;margin-bottom:3mm;font-size:8.5pt;line-height:1.35}.box.no{background:#F8E1E6;color:#7A1F31;font-weight:400}' +
     '@media screen{body{background:#C9D2DA}.pg{background:#fff;margin:6mm auto;box-shadow:0 1mm 4mm rgba(0,0,0,.2)}}';
-  var html = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report Glossario ' + esc(titoloCl) + '</title><style>' + css + '</style></head><body>' + (pag1 + pag2 + pag3 + stud + pagCons).split('__TOTPAG__').join(String(npag)) +
+  var html = '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Report per la scuola ' + esc(titoloCl) + '</title><style>' + css + cssN + '</style></head><body>' + NUOVO.split('__TOTPAG__').join(String(npag)) +
     // ogni scheda alunno occupa esattamente un foglio A4: il contenuto viene ingrandito o rimpicciolito (in proporzione, larghezza compresa) fino a riempire la pagina
     '<scr' + 'ipt>function adattaSchede(){[].forEach.call(document.querySelectorAll(".pg.al"),function(s){var q=s.querySelector(".in");if(!q)return;var cs=getComputedStyle(s),av=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),z=1;' +
     'q.style.transform="none";for(var i=0;i<8;i++){q.style.width=(100/z)+"%";var h=q.offsetHeight,n=Math.max(.5,Math.min(1.35,av/h*z>0?av/h:1));if(Math.abs(n-z)<.004){z=Math.min(z,n);break}z=n}' +
