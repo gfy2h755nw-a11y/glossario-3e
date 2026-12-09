@@ -11,7 +11,7 @@ const C = require('./_comune'), { api, store, ck } = C;
   p.on('pageerror', (e) => err.push(e.message));
   await p.goto(C.B + '/'); await p.fill('#cod', cer); await p.click('#bentra'); await p.waitForSelector('.dapp');
   const voci = await p.$$eval('.snav .sit', (b) => b.map((x) => x.dataset.sez));
-  ck('menu a 6 voci', JSON.stringify(voci) === JSON.stringify(['oggi', 'prova', 'studenti', 'termini', 'stampe', 'imp']), voci);
+  ck('menu a 7 voci (con Render)', JSON.stringify(voci) === JSON.stringify(['oggi', 'prova', 'studenti', 'termini', 'stampe', 'render', 'imp']), voci);
   // ogni pagina visibile si apre senza errori
   const pagine = await p.evaluate(() => PAGINE().map((x) => x.id));
   for (const id of pagine) {

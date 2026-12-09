@@ -67,6 +67,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/salute.js') + '''
 ''' + r('src/restyle.js') + '''
 ''' + r('src/organizza.js') + '''
+''' + r('src/render3d.js') + '''
 </script>
 </body>
 </html>

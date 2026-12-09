@@ -431,3 +431,10 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .dapp .op.on,.dapp .op:has(input:checked){border-color:var(--bord);background:var(--acc-ll)}
 .dapp .op.on .lt,.dapp .op:has(input:checked) .lt{background:var(--bord);color:#fff}
 .dapp .snuova{background:var(--bord)}.dapp .snuova:hover{background:#5E2218}
+/* render 3D dei cartelloni */
+.r3box{position:relative;width:100%;height:min(68vh,640px);min-height:340px;border-radius:14px;overflow:hidden;background:#BFB9AE;touch-action:none}
+.r3box canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.r3box canvas:active{cursor:grabbing}
+.r3box:fullscreen{height:100%;border-radius:0}
+.r3box.r3pieno{position:fixed;inset:0;z-index:80;height:auto;border-radius:0}
+.r3msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);padding:10px 16px;border-radius:999px;font-weight:700;z-index:2}
+.r3tit{position:absolute;left:12px;bottom:12px;right:12px;width:max-content;max-width:calc(100% - 24px);background:rgba(20,16,12,.72);color:#fff;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:600;z-index:2}
