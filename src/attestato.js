@@ -64,8 +64,10 @@ function attestatiPdf(ids, opz) {
     var ts = S.d.termini.filter(function (t) { return t.alunno === id; });
     var appr = ts.filter(function (t) { return t.statoIt === 'approvata'; }).length;
     var area = S.d.aree[(r.gruppo || 1) - 1];
-    var fine = (v.orale && v.orale.data) || (q.superata) || null;
-    var periodo = partenzaDi(c) ? 'dal ' + giornoIt(partenzaDi(c)) + (fine ? ' al ' + giornoIt(fine) : '') : '';
+    // fine del periodo: l'ultima attività registrata dall'app (interrogazione, quiz superato o ultimo accesso), la più recente
+    var fini = [v.orale && v.orale.data, q.superata, x.ultimo].filter(Boolean).map(function (d) { return new Date(d).getTime(); }).filter(function (t) { return !isNaN(t); });
+    var fine = fini.length ? new Date(Math.max.apply(null, fini)).toISOString() : null;
+    var periodo = partenzaDi(c) ? (fine ? 'nel periodo ' + giornoIt(partenzaDi(c)) + ' - ' + giornoIt(fine) : 'dal ' + giornoIt(partenzaDi(c))) : '';
     var liv = nomeLivello(z), nGiorniAll = (x.giorniAllena || []).length, nSim = z && z.sim ? z.sim.length : 0;
     /* tessere: [numero grande, etichetta, dettaglio] */
     var tess = [];
