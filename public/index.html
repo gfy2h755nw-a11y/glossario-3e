@@ -4628,7 +4628,7 @@ function reportPdfScrivi(w, IMG) {
   /* --- riepilogo personale: tempi e voti con le date --- */
   var dataAt = function (at) { var m = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/.exec(at || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]).getTime() : null; };
   var ggmm = function (v) { if (v == null) return '—'; var d = new Date(v), p2 = function (n) { return ('0' + n).slice(-2); }; return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
-  /* agevolazioni e misure personalizzate (BES e regole personali): solo qui, lo studente non vede etichette */
+  /* condizioni personali della prova (tempi, termini, proroghe): senza etichette BES, né qui né altrove */
   /* «Dimezza opzioni» in evidenza, subito sotto i numeri dello studente: quante volte l'ha usato (o mai) */
   function dimezzaAlunno(r) {
     var q = quizDi(r.id), n = q.dimezzate || 0;
@@ -4639,7 +4639,6 @@ function reportPdfScrivi(w, IMG) {
   function agevolazioniAlunno(r, v) {
     var q = quizDi(r.id), o = v.orale, B = q.bes, BES = !!B && B.etichetta !== false, R = RG(), voci = [];
     if (B) {
-      if (BES) voci.push('Studente con bisogni educativi speciali (BES).');
       if (BES || B.secondi != null) voci.push(B.secondi === 0 ? 'Quiz senza limite di tempo per rispondere (classe: ' + R.quiz.secondi + ' secondi).' : B.secondi ? 'Quiz con ' + B.secondi + ' secondi per rispondere (classe: ' + R.quiz.secondi + ').' : 'Quiz con lo stesso tempo della classe (' + R.quiz.secondi + ' secondi).');
       if (B.dimezza) { var usi = q.dimezzate != null ? q.dimezzate : (q.ultime || []).reduce(function (a, s) { return a + (s.d || 0); }, 0); voci.push('«Dimezza opzioni» nel quiz: ' + (usi ? 'usato ' + usi + (usi === 1 ? ' volta' : ' volte') : 'mai usato') + ' (pulsante che riduce le definizioni da ' + R.quiz.opzioni + ' a 2).'); }
       if (BES) voci.push('Interrogazione su ' + Math.max(1, Math.round(R.orale.domande / 2)) + ' termini invece di ' + R.orale.domande + ', con punteggio in proporzione (voto massimo invariato).');
@@ -4650,7 +4649,8 @@ function reportPdfScrivi(w, IMG) {
     if (r.proroga) voci.push('Proroga individuale dello scritto fino a ' + oraIt(r.proroga) + '.');
     if (o && o.manuale) voci.push('Voto orale assegnato dal docente: ' + fv(o.voto) + ' (calcolato dalle risposte: ' + fv(o.votoCalcolato) + ').');
     if (!voci.length) return '';
-    return '<div class="gr"><h3>Agevolazioni e misure personalizzate</h3>' + (BES ? '<div class="box"><b>Prova sostenuta con l\'ausilio di strumenti compensativi e dispensativi.</b></div>' : '') +
+    // nessuna etichetta BES nei report: solo le condizioni della prova (termini, secondi, proroghe…)
+    return '<div class="gr"><h3>Condizioni della prova</h3>' +
       '<ul style="margin:2mm 0 0;padding-left:5mm">' + voci.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
   }
   function riepilogoAlunno(r, v, x, ts) {

@@ -184,7 +184,6 @@ function fineQuiz(q, tq) {
 function agevolazioni(a, q, o, R, quando) {
   const voci = [], B = a.bes || null, BES = !!B && B.etichetta !== false;
   if (B) {
-    if (BES) voci.push('Studente con bisogni educativi speciali (BES).');
     if (BES || B.secondi != null) voci.push(B.secondi === 0 ? 'Quiz senza limite di tempo per rispondere (classe: ' + R.quiz.secondi + ' secondi).' : B.secondi ? 'Quiz con ' + B.secondi + ' secondi per rispondere (classe: ' + R.quiz.secondi + ').' : 'Quiz con lo stesso tempo della classe (' + R.quiz.secondi + ' secondi).');
     if (B.dimezza !== false) {
       const usi = ((a.quiz && a.quiz.sessioni) || []).reduce((s, x) => s + (x.d || 0), 0);
@@ -350,24 +349,17 @@ function creaReport(stato, attivita, now) {
           q.superata ? 'quiz superato il ' + quando(q.superata) : '-'],
         [{ t: 'Voto scritto', b: true }, x.v.escluso ? { t: 'escluso', c: ARANCIO, b: true } : { t: fv(x.v.voto), b: true }, x.v.escluso ? (x.v.motivo || 'escluso dal compito') : x.it.errori + ' risposte errate · ' + x.it.approvate + ' / ' + x.miei.length + ' approvate' + (x.v.manuale != null ? ' · voto del docente' : ''),
           risp.length ? 'prima risposta ' + risp[0] + ' · ultima ' + risp[risp.length - 1] : 'nessuna risposta'],
-        [{ t: 'Voto orale', b: true }, { t: o ? fv(o.voto) : '-', b: true }, o ? fv(o.punti) + ' punti su ' + ((o.termini && o.termini.length) || REG.di(stato.config).orale.domande) + (o.termini && o.termini.length && o.termini.length !== REG.di(stato.config).orale.domande ? ' (BES)' : '') + (o.manuale ? ' · voto del docente (calcolato ' + fv(o.votoCalcolato) + ')' : '') + (o.escluso ? ' · massimo ' + fv(REG.di(stato.config).orale.maxEsclusi) : '') + (o.docente ? ' · ' + o.docente : '') : 'non ancora interrogato', o ? 'interrogazione del ' + quando(o.data) : '-'],
+        [{ t: 'Voto orale', b: true }, { t: o ? fv(o.voto) : '-', b: true }, o ? fv(o.punti) + ' punti su ' + ((o.termini && o.termini.length) || REG.di(stato.config).orale.domande) + (o.termini && o.termini.length && o.termini.length !== REG.di(stato.config).orale.domande ? ' (interrogazione ridotta)' : '') + (o.manuale ? ' · voto del docente (calcolato ' + fv(o.votoCalcolato) + ')' : '') + (o.escluso ? ' · massimo ' + fv(REG.di(stato.config).orale.maxEsclusi) : '') + (o.docente ? ' · ' + o.docente : '') : 'non ancora interrogato', o ? 'interrogazione del ' + quando(o.data) : '-'],
         [{ t: 'Voto finale', b: true }, { t: fv(x.v.finale), b: true }, x.v.finale == null ? (q.stato === 'scaduto' ? 'senza voto: quiz non completato' : 'manca l\'orale') : x.v.escluso ? 'solo orale (escluso dallo scritto)' : (function () { const ps = REG.di(stato.config).finale.pesoScritto; return (ps === 50 ? 'media tra scritto ' : 'media pesata (' + ps + ' % scritto) tra scritto ') + fv(x.v.voto) + ' e orale ' + fv(o.voto) + ' = ' + fv(Math.round((x.v.voto * ps + o.voto * (100 - ps)) / 100 * 1000) / 1000); })(), x.v.finale != null ? 'definito il ' + quando(o.data) : '-']
       ]), { fs: 8 }) + 12;
       if (yy > doc.page.height - 140) { doc.addPage({ layout: 'portrait', margin: 36 }); yy = 40; }
       // quiz nel dettaglio: indicatori e sessioni (le più recenti)
       const ses = (x.a.quiz && x.a.quiz.sessioni) || [];
-      // agevolazioni e misure personalizzate (BES e regole personali): solo nel report, lo studente non vede etichette
+      // condizioni personali della prova (tempi, termini, proroghe): nessuna etichetta BES
       {
         const ag = agevolazioni(x.a, q, o, REG.di(stato.config), quando);
         if (ag.voci.length) {
-          doc.font('Helvetica-Bold').fontSize(11).fillColor(SCURO).text('Agevolazioni e misure personalizzate', 36, yy); yy = doc.y + 4;
-          if (ag.bes) {
-            const tx = 'Prova sostenuta con l\'ausilio di strumenti compensativi e dispensativi.';
-            doc.font('Helvetica-Bold').fontSize(9);
-            const h = doc.heightOfString(tx, { width: Wp - 20 }) + 12;
-            doc.roundedRect(36, yy, Wp, h, 4).fill('#EEF3FA');
-            doc.fillColor(SCURO).text(tx, 46, yy + 6, { width: Wp - 20 }); yy += h + 4;
-          }
+          doc.font('Helvetica-Bold').fontSize(11).fillColor(SCURO).text('Condizioni della prova', 36, yy); yy = doc.y + 4;
           // un solo paragrafo compatto, così la pagina dell'alunno resta di una pagina
           doc.font('Helvetica').fontSize(8.5).fillColor(SCURO).text(ag.voci.map((v) => v.replace(/\.$/, '')).join('  ·  ') + '.', 36, yy, { width: Wp, lineGap: 1 });
           yy = doc.y + 8;
