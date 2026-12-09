@@ -40,7 +40,9 @@ const C = require('./_comune'), { api, ck, store, patch } = C;
   });
   Object.keys(R).forEach((k) => {
     const x = R[k];
-    ck(k + ': nomi solo con modulo e definizione approvata, esclusi mai', x.si && !x.soloFirmato && !x.soloApprovato && !x.escluso, x);
+    // dal 09/12/2026 il cartellone alfabetico non riporta più nessun nome di studente
+    if (k === 'alfabetico') ck(k + ': nessun nome di studente sul cartellone', !x.si && !x.soloFirmato && !x.soloApprovato && !x.escluso, x);
+    else ck(k + ': nomi solo con modulo e definizione approvata, esclusi mai', x.si && !x.soloFirmato && !x.soloApprovato && !x.escluso, x);
     ck(k + ': niente metodologia, QR, «a cura di»', !x.metodo && !x.qr && !x.acura);
   });
   ck('nessun errore JS', !err.length, err.join(' | '));

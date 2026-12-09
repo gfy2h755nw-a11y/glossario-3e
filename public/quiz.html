@@ -558,8 +558,8 @@ var Poster = (function () {
       var ok = t.defIt && (!opz.soloApprovate || t.statoIt === 'approvata'), mio = opz.evidenzia && t.alunno === opz.evidenzia;
       var en = opz.en && t.posterEn ? t.posterEn : null;
       corpo += '<div class="pa-v"' + (mio ? ' style="background:#FFE98A;box-shadow:inset 1.4mm 0 0 #15212B;padding-left:2.6mm;padding-right:1.5mm"' : '') + '><h3>' + esc(t.it) + (en && en.t ? '<span class="pa-en" lang="en">' + esc(en.t) + '</span>' : '') + '</h3>' +
-        (ok ? '<p>' + esc(t.defIt) + (firma(t, nomi) && !(en && en.d) ? ' <em>— ' + esc(firma(t, nomi)) + '</em>' : '') + '</p>' +
-            (en && en.d ? '<p class="pa-den" lang="en">' + esc(en.d) + (firma(t, nomi) ? ' <em>— ' + esc(firma(t, nomi)) + '</em>' : '') + '</p>' : '')
+        (ok ? '<p>' + esc(t.defIt) + '</p>' + // niente nomi degli autori sui cartelloni (09/12/2026)
+            (en && en.d ? '<p class="pa-den" lang="en">' + esc(en.d) + '</p>' : '')
           : '<p class="pa-vuota">Definizione in arrivo</p>') + '</div>';
     });
     var AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (l) { return '<span style="flex:1;text-align:center;' + A + 'font-weight:800;font-size:9mm;line-height:1;color:' + (lettere[l] ? col : '#C9D1D8') + '">' + l + '</span>'; }).join('');
@@ -604,14 +604,12 @@ var Poster = (function () {
           '<b style="' + lab + '">A cura ' + (classi.length > 1 ? 'delle classi' : 'della classe') + '</b> &nbsp;<b>' + (classi.length > 1 ? classi.slice(0, -1).join(', ') + ' e ' + classi[classi.length - 1] : classi.join('')) + '</b>' +
           '<br><b style="' + lab + '">Docente</b> &nbsp;' + (conc() ? esc(conc().docente) + (conc().materia ? ' (' + esc(conc().materia) + ')' : '') + ' &nbsp;·&nbsp; <i>' + CONCESSIONE + '</i>' : 'Prof. Danilo Cerrato - Laboratorio Odontotecnico') + '</div></div>' +
       '<div style="position:absolute;left:34mm;right:34mm;top:179mm;display:flex;gap:1mm;padding:2.5mm 0;border-bottom:0.5mm solid #15212B">' + AZ + '</div>' +
-      '<div class="pa-corpo" style="position:absolute;left:34mm;right:34mm;top:200mm;height:642mm"><div class="pa-col">' + corpo + '</div><div class="pa-col"></div><div class="pa-col"></div></div>' +
-      (opz.firme === false ? '' : '<div style="position:absolute;left:34mm;right:34mm;bottom:128mm;height:22mm;border:0.7mm solid ' + col + ';border-radius:3mm;background:' + tinta(col, 0.07) + '">' +
-        '<div style="position:absolute;left:6mm;top:-3.8mm;background:' + col + ';color:#fff;padding:0.8mm 3mm;border-radius:1.5mm;' + A + 'font-size:4.2mm;font-weight:800;letter-spacing:0.4mm;text-transform:uppercase">Firme degli autori</div></div>') +
-      '<div style="position:absolute;left:0;right:0;bottom:64mm;height:56mm">' + nastroAlfa(n) +
+      '<div class="pa-corpo" style="position:absolute;left:34mm;right:34mm;top:200mm;height:' + (conc() ? 672 : 716) + 'mm"><div class="pa-col">' + corpo + '</div><div class="pa-col"></div><div class="pa-col"></div></div>' +
+      '<div style="position:absolute;left:0;right:0;bottom:' + (conc() ? 64 : 20) + 'mm;height:56mm">' + nastroAlfa(n) +
         '<div style="position:absolute;left:0;right:0;top:4mm;text-align:center;' + S + 'font-weight:600;font-size:' + fsM + 'mm;line-height:1;color:#15212B;-webkit-text-stroke:2.4mm #FBFAF7;paint-order:stroke fill">' + esc(MT) + '</div></div>' +
-      '<div style="position:absolute;left:34mm;right:34mm;bottom:14mm;height:46mm;box-sizing:border-box;border-top:0.6mm solid #15212B;padding-top:5mm;display:flex;align-items:center;gap:9mm;font-size:5mm;line-height:1.35;color:#2C3A47">' +
+      (conc() ? '<div style="position:absolute;left:34mm;right:34mm;bottom:14mm;height:46mm;box-sizing:border-box;border-top:0.6mm solid #15212B;padding-top:5mm;display:flex;align-items:center;gap:9mm;font-size:5mm;line-height:1.35;color:#2C3A47">' +
         '<div style="flex:1"></div>' + // niente metodologia né QR sui cartelloni (27/11/2026)
-        '<div style="text-align:right">' + (conc() ? '<i>' + CONCESSIONE + '</i>' : '') + '</div></div>' +
+        '<div style="text-align:right">' + (conc() ? '<i>' + CONCESSIONE + '</i>' : '') + '</div></div>' : '') +
       '</div>';
   }
   /* Distribuisce le voci nelle tre colonne e sceglie il carattere più grande con cui stanno tutte; restituisce la scala usata.
