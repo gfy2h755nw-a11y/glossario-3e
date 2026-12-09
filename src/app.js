@@ -54,7 +54,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '09/12/2026 · 1';
+var VERSIONE = '09/12/2026 · 2';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -1078,8 +1078,9 @@ function reportPdfScrivi(w, IMG) {
       if (i % 2 === 0) tk += '<text x="' + al[0].toFixed(1) + '" y="' + (al[1] + 3).toFixed(1) + '" text-anchor="' + (i === 0 ? 'end' : i === 4 ? 'start' : 'middle') + '" font-size="7" fill="' + GM + '">' + (i === 0 ? '0' : hm(base * i / 4)) + '</text>';
     }
     var am = Math.PI * (1 - fm), m0 = pt(am, r - sw / 2 - 1.5), m1 = pt(am + 0.07, r - sw / 2 - 7), m2 = pt(am - 0.07, r - sw / 2 - 7), nn = pt(Math.PI * (1 - fr), r - sw / 2 - 3);
-    var merito = opz.merito && media > 0 && min > media, sotto_ = opz.inverso ? min > media * 1.1 : (min < media && !opz.verifica);
-    var conf = merito ? 'oltre la media della classe: merito (' + hm(media) + ')' : opz.verifica ? 'rapido e preciso: da verificare (media ' + hm(media) + ')' : opz.inverso ? (min > media * 1.1 ? 'più tempo della media: da approfondire (' + hm(media) + ')' : 'in linea o più rapido della media (' + hm(media) + ')') : (min === media ? 'nella media della classe' : (min < media ? 'sotto' : 'sopra') + ' la media della classe') + ' (' + hm(media) + ')';
+    if (opz.scritto != null) { opz.verifica = opz.scritto === 'ai'; }
+    var merito = (opz.merito && media > 0 && min > media) || opz.scritto === 'attento', sotto_ = opz.scritto != null ? (opz.scritto === 'difficolta' || opz.scritto === 'fretta') : opz.inverso ? min > media * 1.1 : (min < media && !opz.verifica);
+    var conf = opz.scritto === 'difficolta' ? 'più tempo e molti errori: da approfondire (media ' + hm(media) + ')' : opz.scritto === 'fretta' ? 'rapido con molti errori: da approfondire (media ' + hm(media) + ')' : opz.scritto === 'attento' ? 'più tempo, risposte accurate (media ' + hm(media) + ')' : opz.scritto === '' ? 'nella norma della classe (media ' + hm(media) + ')' : merito ? 'oltre la media della classe: merito (' + hm(media) + ')' : opz.verifica ? 'rapido e preciso: da verificare (media ' + hm(media) + ')' : opz.inverso ? (min > media * 1.1 ? 'più tempo della media: da approfondire (' + hm(media) + ')' : 'in linea o più rapido della media (' + hm(media) + ')') : (min === media ? 'nella media della classe' : (min < media ? 'sotto' : 'sopra') + ' la media della classe') + ' (' + hm(media) + ')';
     return '<div class="ga' + (grande ? ' gg' : '') + (sotto_ ? ' sotto' : '') + (opz.verifica ? ' verif' : '') + (merito ? ' merito' : '') + '"><svg viewBox="-22 -14 ' + (W + 44) + ' ' + (cy + 38) + '" width="100%"><path d="' + arc(0, 1) + '" fill="none" stroke="' + GOL + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
       (fr > 0 ? '<path d="' + arc(0, fr) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
       '<path d="M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' L' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1) + ' L' + m2[0].toFixed(1) + ' ' + m2[1].toFixed(1) + 'Z" fill="' + GR + '"/>' +
@@ -1119,8 +1120,13 @@ function reportPdfScrivi(w, IMG) {
     F.co = ['Ha lavorato in ' + giu(g, 'giorno', 'giorni') + ' diversi, distribuendo l\'impegno nel periodo', 'Ha concentrato il lavoro in ' + giu(g, 'giorno', 'giorni') + (tardi > 40 ? ': il ' + tardi + '% delle risposte dello scritto è arrivato nelle ultime 48 ore prima della scadenza' : '')];
     // cura
     var pc = p.n ? perc(p.ok, p.n) : null, rip = ts.filter(function (t) { return (T(t, 'it', 'storia') || []).filter(function (k) { return !k.ok; }).length >= 2; }).length;
-    if (pc != null) { var cu = pc >= 85 ? 4 : pc >= 70 ? 3 : pc >= 50 ? 2 : 1; if (rip >= 3) cu = Math.max(1, cu - 1); D.cu = cu;
-      F.cu = ['Ha risposto con cura: il ' + pc + '% delle risposte è stato esatto al primo tentativo', 'Ha commesso diversi errori: il ' + pc + '% delle risposte è stato esatto al primo tentativo' + (rip ? ' e ' + giu(rip, 'termine è stato sbagliato', 'termini sono stati sbagliati') + ' più volte' : '')]; }
+    /* scritto: tempo (rispetto alla media della classe) incrociato con la precisione al primo tentativo
+       lento + molti errori (esatte < 70%) → difficoltà da approfondire · rapido (≤ metà media) + molti errori → approccio frettoloso
+       rapido + quasi nessun errore (esatte ≥ 90%) → sospetto, senza certezza, di uso dell'AI · lento + preciso (≥ 85%) → lavoro attento */
+    var okS = !v.escluso && rs.length >= 5 && pc != null && st.scr.media > 0, rS = okS ? tm.scr / st.scr.media : 1;
+    var sProf = !okS ? '' : rS > 1.2 && pc < 70 ? 'difficolta' : rS <= 0.5 && pc < 70 ? 'fretta' : rS <= 0.5 && pc >= 90 ? 'ai' : rS > 1.2 && pc >= 85 ? 'attento' : '';
+    if (pc != null) { var cu = pc >= 85 ? 4 : pc >= 70 ? 3 : pc >= 50 ? 2 : 1; if (rip >= 3) cu = Math.max(1, cu - 1); if (sProf === 'fretta') cu = Math.max(1, cu - 1); D.cu = cu;
+      F.cu = [sProf === 'attento' ? 'Ha lavorato allo scritto con attenzione: ' + hm(tm.scr) + ', più della media della classe (' + hm(st.scr.media) + '), con il ' + pc + '% di risposte esatte al primo tentativo' : 'Ha risposto con cura: il ' + pc + '% delle risposte è stato esatto al primo tentativo', 'Ha commesso diversi errori: il ' + pc + '% delle risposte è stato esatto al primo tentativo' + (rip ? ' e ' + giu(rip, 'termine è stato sbagliato', 'termini sono stati sbagliati') + ' più volte' : '')]; }
     // iniziativa
     if (prepAperta) {
       var pm = x.minutiAllena || 0, sim = z && z.sim ? z.sim.length : 0, mp = st.prep.media || 0;
@@ -1128,11 +1134,14 @@ function reportPdfScrivi(w, IMG) {
       F.in = ['Di propria iniziativa ha usato la preparazione all\'interrogazione (' + hm(pm) + (sim ? ', ' + giu(sim, 'simulazione', 'simulazioni') : '') + ')', pm ? 'Ha usato poco la preparazione all\'interrogazione (' + hm(pm) + ', media della classe ' + hm(mp) + ')' : 'Non ha usato la preparazione all\'interrogazione, che era facoltativa'];
     }
     // impegno
-    var rap = st.sp.media ? tm.sp / st.sp.media : 1;
+    var rap = st.tot.media ? tm.tot / st.tot.media : 1, qL_ = q.sessioni && st.quiz.media && tm.quiz > st.quiz.media * 1.1;
     D.im = rap >= 1.2 ? 4 : rap >= 0.8 ? 3 : rap >= 0.5 ? 2 : 1;
-    F.im = ['Tra scritto e preparazione ha dedicato ' + hm(tm.sp) + (rap >= 1 ? ', più della media della classe (' + hm(st.sp.media) + ')' : ', in linea con la media della classe (' + hm(st.sp.media) + ')'), 'Tra scritto e preparazione ha dedicato ' + hm(tm.sp) + ', meno della media della classe (' + hm(st.sp.media) + ')'];
+    if ((qL_ || sProf === 'difficolta') && D.im > 3) D.im = 3; // il tempo in più dovuto a difficoltà non è un merito
+    F.im = ['Tra scritto, quiz e preparazione ha dedicato ' + hm(tm.tot) + (rap >= 1 ? ', più della media della classe (' + hm(st.tot.media) + ')' : ', in linea con la media della classe (' + hm(st.tot.media) + ')'), 'Tra scritto, quiz e preparazione ha dedicato ' + hm(tm.tot) + ', meno della media della classe (' + hm(st.tot.media) + ')'];
     /* aspetti da approfondire: non sono giudizi, ma segnali da verificare con lo studente */
-    var AP = [], qLento = q.sessioni && st.quiz.media && tm.quiz > st.quiz.media * 1.1, sVeloce = !v.escluso && rs.length >= 5 && pc != null && pc >= 90 && st.scr.media && tm.scr <= st.scr.media * 0.5;
+    var AP = [], qLento = q.sessioni && st.quiz.media && tm.quiz > st.quiz.media * 1.1, sVeloce = sProf === 'ai', sDiff = sProf === 'difficolta', sFretta = sProf === 'fretta';
+    if (sDiff) AP.push({ k: 'scritto', t: 'Nello scritto ha impiegato ' + hm(tm.scr) + ', più della media della classe (' + hm(st.scr.media) + '), e solo il ' + pc + '% delle risposte è stato esatto al primo tentativo. Più tempo insieme a molti errori indica difficoltà nel riconoscere la definizione corretta: può dipendere dalla lettura del testo, dalla concentrazione, dalla conoscenza dei contenuti o da altri fattori. Da approfondire con lo studente.' });
+    if (sFretta) AP.push({ k: 'fretta', t: 'Ha completato lo scritto in ' + hm(tm.scr) + ' (media della classe ' + hm(st.scr.media) + ') con solo il ' + pc + '% di risposte esatte al primo tentativo. La rapidità unita a molti errori fa pensare a un approccio frettoloso o poco attento alla lettura delle definizioni. Da approfondire con lo studente.' });
     if (qLento) AP.push({ k: 'quiz', t: 'Nel quiz ha impiegato ' + hm(tm.quiz) + ', più della media della classe (' + hm(st.quiz.media) + ')' + (q.sessioni > 1 ? ', in ' + giu(q.sessioni, 'sessione', 'sessioni') : '') + '. Un tempo più lungo indica maggiore difficoltà nel riconoscere i termini: può dipendere da un approccio poco motivato, da difficoltà nella lettura del testo o di concentrazione, o da altri fattori. Da approfondire con lo studente.' });
     if (sVeloce) { var o_ = v.orale, gap = o_ && v.voto != null && o_.voto != null && v.voto - o_.voto >= 2;
       AP.push({ k: 'ai', t: 'Ha completato lo scritto in ' + hm(tm.scr) + ' (media della classe ' + hm(st.scr.media) + ') con il ' + pc + '% di risposte esatte al primo tentativo. Rapidità e precisione insieme possono far supporre, senza alcuna certezza, l\'uso di strumenti esterni come l\'intelligenza artificiale' + (gap ? '; il voto orale (' + fv(o_.voto) + ') è nettamente più basso di quello dello scritto (' + fv(v.voto) + ')' : '') + '. Da verificare, per esempio con domande in classe.' }); }
@@ -1149,7 +1158,7 @@ function reportPdfScrivi(w, IMG) {
     forti.forEach(function (k) { if (F[k] && F[k][0]) fr.push(F[k][0] + '.'); });
     if (debole && F[debole]) fr.push(F[debole][1] + '.'); else fr.push('Ha mantenuto un comportamento corretto in tutte le attività.');
     if (debole) fr.push(CONS_[debole]);
-    return { D: D, tot: tot, med: med, testo: fr.join(' '), tardi: tardi, AP: AP, qLento: qLento, sVeloce: sVeloce, MER: MER, prepMerito: prepMerito };
+    return { D: D, tot: tot, med: med, testo: fr.join(' '), tardi: tardi, AP: AP, qLento: qLento, sVeloce: sVeloce, sDiff: sDiff, sFretta: sFretta, sProf: sProf, MER: MER, prepMerito: prepMerito };
   }
   var NOMI_G = { pu: 'Puntualità', co: 'Costanza', cu: 'Cura', in: 'Iniziativa', im: 'Impegno' }, ART_G = { pu: 'la puntualità', co: 'la costanza', cu: 'la cura', in: 'l\'iniziativa', im: 'l\'impegno' };
   function tacche(l) { var s = ''; for (var i = 1; i <= 4; i++) s += '<i style="background:' + (i <= l ? COLG[l] : '#E9E2D3') + '"></i>'; return '<span class="tc">' + s + '</span>'; }
@@ -1293,13 +1302,15 @@ function reportPdfScrivi(w, IMG) {
         '<div class="bx"><h3>Giudizio complessivo degli alunni</h3><table class="mt">' + dist.map(function (d) { return '<tr><td><i class="dot" style="background:' + COLG[d[0]] + '"></i>' + LIVG[d[0]] + '</td><td>' + d[1] + '</td></tr>'; }).join('') + '</table>' +
         (nomiDa.length ? '<p class="nt"><b>Da seguire:</b> ' + esc(nomiDa.join(', ')) + '.</p>' : '') + '</div></div>' +
         (function () { var me = rr.filter(function (r) { return GIU[r.id].prepMerito; }); return me.length ? '<div class="apr mer" style="margin-top:3mm"><b>Merito</b><p><b>Preparazione all\'interrogazione oltre la media</b> (' + me.length + '): ' + esc(me.map(function (r) { return r.nome + ' ' + hm((att[r.id] || {}).minutiAllena); }).join(', ')) + '. Un impegno facoltativo in più, che il giudizio riconosce come merito.</p></div>' : ''; })() +
-        (function () { var ql = rr.filter(function (r) { return GIU[r.id].qLento; }), sv = rr.filter(function (r) { return GIU[r.id].sVeloce; }); if (!ql.length && !sv.length) return '';
+        (function () { var ql = rr.filter(function (r) { return GIU[r.id].qLento; }), sv = rr.filter(function (r) { return GIU[r.id].sVeloce; }), sd = rr.filter(function (r) { return GIU[r.id].sDiff; }), sf = rr.filter(function (r) { return GIU[r.id].sFretta; }); if (!ql.length && !sv.length && !sd.length && !sf.length) return '';
           return '<div class="apr" style="margin-top:3mm"><b>Aspetti da approfondire</b>' +
+            (sd.length ? '<p><b>Scritto lento con molti errori</b> (' + sd.length + '): ' + esc(sd.map(function (r) { return r.nome; }).join(', ')) + '. Più tempo della media e meno del 70% di risposte esatte al primo tentativo: difficoltà da approfondire.</p>' : '') +
+            (sf.length ? '<p><b>Scritto rapido con molti errori</b> (' + sf.length + '): ' + esc(sf.map(function (r) { return r.nome; }).join(', ')) + '. Metà del tempo medio o meno, con meno del 70% di risposte esatte: approccio frettoloso da approfondire.</p>' : '') +
             (ql.length ? '<p><b>Quiz più lento della media</b> (' + ql.length + '): ' + esc(ql.map(function (r) { return r.nome + ' ' + hm(tempi(r.id).quiz); }).join(', ')) + '. Più tempo nel quiz indica maggiore difficoltà: approccio poco motivato, lettura del testo, concentrazione o altri fattori.</p>' : '') +
             (sv.length ? '<p><b>Scritto rapido e preciso</b> (' + sv.length + '): ' + esc(sv.map(function (r) { return r.nome; }).join(', ')) + '. Tempo pari o inferiore a metà della media della classe con almeno il 90% di risposte esatte al primo tentativo: può far supporre, senza certezza, l\'uso dell\'intelligenza artificiale. Da verificare.</p>' : '') + '</div>'; })() +
         '<p class="cgt cgc">' + esc(testo) + '</p>';
     }).join('') +
-    '<div class="bx" style="margin-top:4mm"><h3>Come si legge</h3><p class="nt" style="margin:0">Cinque dimensioni, ognuna su quattro livelli. <b>Puntualità</b>: scritto e quiz rispetto alle scadenze. <b>Costanza</b>: giorni di lavoro e quota di risposte nelle ultime 48 ore. <b>Cura</b>: risposte esatte al primo tentativo e termini sbagliati più volte. <b>Iniziativa</b>: uso della preparazione all\'interrogazione, facoltativa. <b>Impegno</b>: tempo dedicato a scritto e preparazione rispetto alla media della classe (il tempo del quiz non conta: più tempo nel quiz è un segnale di difficoltà, non di impegno). Il giudizio complessivo è la media delle dimensioni; una preparazione all\'interrogazione oltre la media della classe è un merito e lo alza.</p></div>' +
+    '<div class="bx" style="margin-top:4mm"><h3>Come si legge</h3><p class="nt" style="margin:0">Cinque dimensioni, ognuna su quattro livelli. <b>Puntualità</b>: scritto e quiz rispetto alle scadenze. <b>Costanza</b>: giorni di lavoro e quota di risposte nelle ultime 48 ore. <b>Cura</b>: risposte esatte al primo tentativo e termini sbagliati più volte. <b>Iniziativa</b>: uso della preparazione all\'interrogazione, facoltativa. <b>Impegno</b>: tempo dedicato a scritto, quiz e preparazione rispetto alla media della classe; se il tempo in più nasce da difficoltà (quiz lento, scritto lento con molti errori) non sale oltre «adeguato». Lo <b>scritto</b> si legge incrociando tempo e precisione: lento con molti errori o rapido con molti errori sono aspetti da approfondire, rapido e quasi senza errori fa sorgere il sospetto dell\'uso dell\'intelligenza artificiale, lento e preciso è un lavoro attento. Il giudizio complessivo è la media delle dimensioni; una preparazione all\'interrogazione oltre la media della classe è un merito e lo alza.</p></div>' +
     piedeN() + '</section>';
   /* --- schede degli studenti --- */
   IDX.sch = npag + 1;
@@ -1327,11 +1338,11 @@ function reportPdfScrivi(w, IMG) {
       '<div class="sh"><div><div class="ets2">Classe ' + esc(c) + ' · ' + esc(nomeA) + '</div><h1 class="snm">' + esc(r.nome) + '</h1></div><div class="vf"><span>' + vf[0] + '</span><b>' + vf[1] + '</b><em>' + esc(vf[2]) + '</em></div></div>' +
       '<div class="perc">' + passi.map(function (s, i) { return '<div class="ps' + (s[3] ? '' : ' no') + '"><i>' + (i + 1) + '</i><b>' + s[0] + '</b><span class="d">' + esc(s[1] || '—') + '</span><span>' + esc(s[2]) + '</span></div>'; }).join('<div class="pl"></div>') + '</div>' +
       '<h2 class="n2"><span>Impegno nelle attività</span></h2><div class="gauges">' +
-        gauge(tm.scr, st.scr, 'Scritto', ts.length + ' termini · ' + (p.n ? perc(p.ok, p.n) + '% esatte al 1°' : 'nessuna risposta'), GO, false, { verifica: GIU[r.id].sVeloce }) +
+        gauge(tm.scr, st.scr, 'Scritto', ts.length + ' termini · ' + (p.n ? perc(p.ok, p.n) + '% esatte al 1°' : 'nessuna risposta'), GO, false, { scritto: GIU[r.id].sProf }) +
         gauge(tm.quiz, st.quiz, 'Quiz', (q.sessioni || 0) + (q.sessioni === 1 ? ' sessione' : ' sessioni'), GO, false, { inverso: true }) +
         gauge(tm.prep, st.prep, 'Preparazione all\'interrogazione', (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + (nomeLivello(z) && x.minutiAllena ? ' · ' + nomeLivello(z) : ''), GO, false, { merito: true }) +
-        gauge(tm.sp, st.sp, 'Impegno complessivo', 'scritto + preparazione', GV, true) + '</div>' +
-      '<p class="nt">Ogni scala arriva al tempo dello studente più impegnato della classe in quell\'attività. L\'ago indica lo studente, il triangolino rosso la media della classe; il riquadro è rosso quando lo studente è sotto la media; nel quiz, invece, è rosso quando impiega più tempo della media, segno di maggiore difficoltà; nella preparazione è verde quando supera la media, un merito.</p>' +
+        gauge(tm.tot, st.tot, 'Impegno complessivo', 'scritto + quiz + preparazione', GV, true) + '</div>' +
+      '<p class="nt">Ogni scala arriva al tempo dello studente più impegnato della classe in quell\'attività. L\'ago indica lo studente, il triangolino rosso la media della classe; il riquadro è rosso quando lo studente è sotto la media; nello scritto conta anche la precisione (rosso con molti errori, arancione se rapido e quasi senza errori); nel quiz, invece, è rosso quando impiega più tempo della media, segno di maggiore difficoltà; nella preparazione è verde quando supera la media, un merito.</p>' +
       dimezzaAlunno(r) + agevolazioniAlunno(r, v) +
       (v.escluso ? '<div class="box no">Escluso dal compito: ' + esc(v.motivo || '') + (r.riassegnatoA ? ' I termini sono passati a ' + esc(nomeAlunno(r.riassegnatoA)) + '.' : '') + '</div>' : '') +
       (v.ereditati ? '<div class="box">' + donatori(r.id).map(function (d) { var n = ts.filter(function (t) { return t.alunnoOrig === d && t.ereditato; }), sc = n[0] && n[0].scadIt; return 'Ha ricevuto <b>' + n.length + ' termini da ' + esc(nomeAlunno(d)) + '</b> (classe ' + esc(classeAl(d)) + '), escluso per la scadenza' + (sc ? '; scadenza per questi termini: ' + esc(oraIt(sc)) : '') + '.'; }).join('<br>') +
