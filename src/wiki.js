@@ -203,10 +203,10 @@ function wkInvia(j, o) {
 }
 /* bozze preparate da Claude e pubblicate con il sito: si caricano con un clic, una volta sola per area */
 var WK_LOTTO = '20261211';
-function wkPronte() { var l = (WK.dati && WK.dati.lotti) || {}; return [1, 2, 3, 4].filter(function (a) { return !l['claude-' + WK_LOTTO + '-a' + a]; }); }
+function wkPronte() { var l = (WK.dati && WK.dati.lotti) || {}; return [1, 2, 3, 4, 5, 6, 7, 8].filter(function (a) { return !l['claude-' + WK_LOTTO + '-a' + a]; }); }
 function wkPronteHtml() {
   var p = wkPronte(); if (!p.length) return '';
-  return '<div class="wkpronte"><div><b>Bozze di Claude pronte da caricare</b><span>' + (p.length === 4 ? 'Tutte e 4 le aree' : 'Aree ' + p.join(', ')) + ': testi e tavole originali. Sostituiscono le bozze non ancora approvate; le voci online non cambiano.</span></div>' +
+  return '<div class="wkpronte"><div><b>Bozze di Claude pronte da caricare</b><span>' + (p.length === 8 ? 'Tutte le 8 aree (terze e quarta)' : 'Aree ' + p.join(', ')) + ': testi e tavole originali. Sostituiscono le bozze non ancora approvate; le voci online non cambiano.</span></div>' +
     '<button class="btn" onclick="wkCaricaPronte()">Carica le bozze</button></div>';
 }
 function wkCaricaPronte() {
