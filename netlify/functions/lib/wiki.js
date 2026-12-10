@@ -11,28 +11,56 @@ const DATI = require('./dati');
 const ED = require('./edizioni');
 const DIS = require('./wiki-disegni');
 const SIGILLO = require('./wiki-sigillo');
+const Q4 = require('./wiki-4e');
+const CAT = require('./catalogo');
+const FS = require('./firestore');
+const TUTTE = DATI.AREE.concat(Q4.AREE);
 
 const err = (m) => { throw Object.assign(new Error(m), { utente: true }); };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function slug(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
 const oggi = () => new Date().toISOString();
 
-/* ---------- termini che possono avere una voce: quelli del glossario di laboratorio (4 aree) ---------- */
+/* ---------- termini che possono avere una voce: le 4 aree di laboratorio (terze) e le 4 aree della quarta ---------- */
+let CATALOGO = null;
 function catalogo() {
-  const aree = DATI.AREE;
-  const out = [];
-  aree.forEach((a) => DATI.TERMINI[a.n].forEach((t, k) => {
-    out.push({ slug: slug(t[0]), termine: t[0], area: a.n, areaNome: a.it, colore: a.colore, en: t[1] || (EN[t[0]] || [])[0] || '', rif: (DATI.DEFINIZIONI[a.n][k] || [''])[0] });
-  }));
-  return out;
+  if (!CATALOGO) {
+    CATALOGO = [];
+    DATI.AREE.forEach((a) => DATI.TERMINI[a.n].forEach((t, k) => {
+      CATALOGO.push({ slug: slug(t[0]), termine: t[0], area: a.n, areaNome: a.it, colore: a.colore, en: t[1] || (EN[t[0]] || [])[0] || '', rif: (DATI.DEFINIZIONI[a.n][k] || [''])[0], q: 3 });
+    }));
+    Q4.AREE.forEach((a) => Q4.TERMINI[a.n].forEach((t) => {
+      CATALOGO.push({ slug: slug(t[0]), termine: t[0], area: a.n, areaNome: a.it, colore: a.colore, en: (EN[t[0]] || [])[0] || '', rif: t[1], q: 4 });
+    }));
+  }
+  return CATALOGO.map((t) => Object.assign({}, t));
 }
 /* definizione che apre la voce: quella degli studenti già online sulla pagina pubblica; se non c'è, quella di riferimento del catalogo */
-async function definizioniPubbliche(d) {
-  const out = {};
+/* definizione che apre la voce: quella approvata in questo momento per i cartelloni (la stessa che il cartellone stampa),
+   per le terze dall'attività principale, per la quarta dall'attività con le sue aree; se manca, quella di riferimento */
+const DEFS = { t: 0, v: null };
+function defsDaStato(st, out, slugs) {
+  const P = CAT.con(st.config, () => logica.pubblicoDa(st));
+  (P.aree || []).forEach((a) => (a.termini || []).forEach((t) => { const k = slug(t.termine); if (t.def && slugs.has(k) && !out[k]) out[k] = t.def; }));
+}
+async function definizioniPubbliche(main) {
+  if (DEFS.v && Date.now() - DEFS.t < 60000) return DEFS.v;
+  const out = {}, cat = catalogo();
+  const s3 = new Set(cat.filter((t) => t.q === 3).map((t) => t.slug)), s4 = new Set(cat.filter((t) => t.q === 4).map((t) => t.slug));
+  try { defsDaStato(await main.leggiTutto(), out, s3); } catch (e) { /* attività non leggibile: restano quelle di riferimento */ }
   try {
-    const P = await ED.pubblico(d, {});
-    (P.aree || []).forEach((a) => (a.termini || []).forEach((t) => { const k = slug(t.termine); if (t.def && !out[k]) out[k] = t.def; }));
-  } catch (e) { /* glossario non leggibile: restano le definizioni di riferimento */ }
+    const nomi = new Set(Q4.AREE.map((a) => a.it.toLowerCase()));
+    const reg = main.leggiRegistro ? await main.leggiRegistro() : [];
+    for (const x of reg) {
+      if (!x || !x.id || x.id === 'main') continue;
+      const d4 = main.spazioDi ? main.spazioDi(x.id) : FS.db(x.id);
+      const st = await d4.leggiTutto();
+      const aree = (st.config && st.config.aree) || [];
+      if (!aree.some((a) => nomi.has(String(a.it || '').toLowerCase()))) continue;
+      defsDaStato(st, out, s4);
+    }
+  } catch (e) { /* la quarta non leggibile: restano le definizioni dei cartelloni stampati */ }
+  DEFS.t = Date.now(); DEFS.v = out;
   return out;
 }
 
@@ -64,7 +92,7 @@ async function elenco(d, p, main) {
   await soloAdmin(d, p);
   const [voci, defs, lotti] = await Promise.all([main.leggiWiki(), definizioniPubbliche(main), main.leggiLottiWiki ? main.leggiLottiWiki().catch(() => ({})) : {}]);
   const termini = catalogo().map((t) => Object.assign(t, { def: defs[t.slug] || t.rif, daStudenti: !!defs[t.slug] }));
-  return { termini, voci, lotti, aree: DATI.AREE.map((a) => ({ n: a.n, it: a.it, colore: a.colore })), disegni: DIS.EVID };
+  return { termini, voci, lotti, aree: TUTTE.map((a) => ({ n: a.n, it: a.it, colore: a.colore })), disegni: DIS.EVID };
 }
 function termineDi(s) { const t = catalogo().find((x) => x.slug === s); if (!t) err('Voce non trovata nel glossario.'); return t; }
 async function salva(d, p, main) {
@@ -180,6 +208,7 @@ async function indice(main) {
   const now = Date.now();
   if (CACHE.indice && now - CACHE.indice.t < CACHE_MS) return CACHE.indice.v;
   const ind = (await main.leggiIndiceWiki()) || { voci: {} };
+  try { const defs = await definizioniPubbliche(main); Object.keys(ind.voci || {}).forEach((k) => { if (defs[k]) ind.voci[k].d = String(defs[k]).slice(0, 180); }); } catch (e) { /* restano quelle salvate */ }
   CACHE.indice = { t: now, v: ind.voci || {} };
   return CACHE.indice.v;
 }
@@ -188,6 +217,7 @@ async function vocePubblica(main, s) {
   if (c && now - c.t < CACHE_MS) return c.v;
   const v = await main.leggiVoceWiki(s);
   const pub = v && v.pub ? Object.assign({ termine: v.termine, area: v.area }, v.pub) : null;
+  if (pub) { try { const d = (await definizioniPubbliche(main))[s]; if (d) pub.def = d; } catch (e) { /* resta quella dell'approvazione */ } }
   CACHE.voci[s] = { t: now, v: pub };
   return pub;
 }
@@ -202,7 +232,7 @@ function testo(t, ind, inline) {
 }
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 function dataIt(iso) { const d = new Date(iso); if (isNaN(d)) return ''; const r = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Rome' })); return r.getDate() + ' ' + MESI[r.getMonth()] + ' ' + r.getFullYear(); }
-const areaDi = (n) => DATI.AREE.find((a) => a.n === Number(n)) || { n, it: '', colore: '#1F5FA8' };
+const areaDi = (n) => TUTTE.find((a) => a.n === Number(n)) || { n, it: '', colore: '#1F5FA8' };
 
 const FONTI = [['Atkinson Hyperlegible', 400, 'normal', 'atkinson-hyperlegible-latin-400-normal'], ['Atkinson Hyperlegible', 700, 'normal', 'atkinson-hyperlegible-latin-700-normal'], ['Atkinson Hyperlegible', 400, 'italic', 'atkinson-hyperlegible-latin-400-italic'],
   ['Source Serif 4', 600, 'normal', 'source-serif-4-latin-600-normal'], ['Source Serif 4', 700, 'normal', 'source-serif-4-latin-700-normal'], ['Source Serif 4', 500, 'normal', 'source-serif-4-latin-500-normal'], ['Archivo', 600, 'normal', 'archivo-latin-600-normal']];
@@ -245,7 +275,7 @@ function pagina(titolo, descr, corpo, q) {
 function htmlVoce(v, ind, s) {
   const a = areaDi(v.area);
   const def = String(v.def || '');
-  const lead = def ? '<b>' + esc(v.termine) + '</b>: ' + esc(def.charAt(0).toLowerCase() + def.slice(1)) : '';
+  const lead = def ? '<b>' + esc(v.termine) + '</b> — ' + esc(def) : '';
   const corr = (v.correlate || []).map((x) => slug(x)).filter((k) => k !== s && ind[k]);
   const svg = v.disegno ? DIS.disegno(v.disegno) : '';
   const imgF = (f, cl) => '<figure class="' + cl + '"><a href="/wiki/img/' + f.img + '.jpg" target="_blank" rel="noopener" title="Apri l\'immagine grande"><img src="/wiki/img/' + f.img + '.jpg" alt="' + esc(f.didascalia || v.termine) + '" loading="lazy"></a>' + (f.didascalia ? '<span>' + testo(f.didascalia, ind, true) + '</span>' : '') + (f.credito ? '<em>' + esc(f.credito) + '</em>' : '') + '</figure>';
@@ -277,7 +307,7 @@ function htmlIndice(ind, q) {
   const tot = Object.keys(ind).length;
   let h = '<main class="wrap"><h1>Wiki del glossario</h1><div class="sub">' + (Q ? tutte.length + ' voci per «' + esc(q) + '»' : tot === 1 ? '1 voce approfondita' : tot + ' voci approfondite') + ' · ogni voce è rivista e approvata dal prof. Danilo Cerrato</div>';
   if (!tutte.length) h += '<div class="vuoto">' + (Q ? 'Nessuna voce trovata. <a href="/wiki">Tutte le voci</a>' : 'Le prime voci saranno online a breve. Intanto trovi tutti i termini nel <a href="/glossario">glossario</a>.') + '</div>';
-  DATI.AREE.forEach((a) => {
+  TUTTE.forEach((a) => {
     const vs = tutte.filter((x) => Number(x.a) === a.n); if (!vs.length) return;
     h += '<section id="area' + a.n + '" style="--c:' + esc(a.colore) + '"><div class="areah"><b>' + esc(a.it) + '</b><span>' + vs.length + (vs.length === 1 ? ' voce' : ' voci') + '</span></div><div class="voci">' +
       vs.map((x) => '<a href="/wiki/' + x.k + '"><b>' + esc(x.t) + '</b><span>' + esc(x.d.length > 110 ? x.d.slice(0, 108).replace(/\s+\S*$/, '') + '…' : x.d) + '</span></a>').join('') + '</div></section>';
@@ -288,4 +318,4 @@ function html404() {
   return pagina('Voce non trovata · Glossario odontotecnico', 'Voce non trovata', '<main class="wrap"><h1>Voce non trovata</h1><div class="sub">Questa voce non esiste o non è ancora online.</div><p><a href="/wiki">Tutte le voci della wiki</a> · <a href="/glossario">Il glossario</a></p></main>');
 }
 
-module.exports = { immagine, immaginePubblica, slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };
+module.exports = { definizioniPubbliche, DEFS, immagine, immaginePubblica, slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };

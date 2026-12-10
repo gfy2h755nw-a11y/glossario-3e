@@ -266,7 +266,7 @@ async function pubblicoInCache(d, p) {
   if (!TEST && c && now - c.t < PUBBLICO_MS) return c.dati;
   const dati = Object.assign(senzaNegati(await ED.pubblico(d, { ed: p.ed }), await d.leggiConfig()), { spazi: await SP.elencoPubblico(d), att: d.spazio });
   // voci della wiki già online: la pagina pubblica mostra «Approfondisci» accanto a quei termini
-  try { dati.wiki = (d.spazio || 'main') === 'main' ? Object.keys(((await d.leggiIndiceWiki()) || {}).voci || {}) : []; } catch (e) { dati.wiki = []; }
+  try { dati.wiki = Object.keys(((await db('main').leggiIndiceWiki()) || {}).voci || {}); } catch (e) { dati.wiki = []; }
   cachePubblico[k] = { t: now, dati };
   return dati;
 }

@@ -14,7 +14,7 @@ const fs = require('fs');
   const imp = await api({ azione: 'wikiimporta', codice: cer, file });
   ck('bozze importate', imp.ok && imp.dati.importate === file.voci.length, imp);
   let el = (await api({ azione: 'wiki', codice: cer })).dati;
-  ck('260 termini, bozze da rivedere', el.termini.length === 260 && el.voci.filter((v) => v.stato === 'bozza').length === file.voci.length);
+  ck('500 termini (terze e quarta), bozze da rivedere', el.termini.length === 500 && el.voci.filter((v) => v.stato === 'bozza').length === file.voci.length);
   // nessuna voce online prima dell'approvazione
   let r = await fetch(C.B + '/wiki/dentina'); ck('bozza non online (404)', r.status === 404);
   ck('indice vuoto', /Le prime voci saranno online/.test(await (await fetch(C.B + '/wiki')).text()));
@@ -46,6 +46,13 @@ const fs = require('fs');
   const bz = (await api({ azione: 'wiki', codice: cer })).dati.voci.find((v) => v.id === 'smalto').bozza;
   await api({ azione: 'wikiapprova', codice: cer, slug: 'smalto', bozza: Object.assign({}, bz, { figura: { img: im.dati.id, didascalia: 'Prova', credito: 'Foto di prova' } }) });
   ck('figura nella voce online', new RegExp('/wiki/img/' + im.dati.id).test(await (await fetch(C.B + '/wiki/smalto')).text()));
+  // quarta: voce dell'area Implantoprotesi con la definizione del cartellone
+  await api({ azione: 'wikiimporta', codice: cer, file: { voci: [{ termine: 'Scanbody', approfondimento: 'Prova della quarta.' }] } });
+  ck('approva Scanbody', (await api({ azione: 'wikiapprova', codice: cer, slug: 'scanbody' })).ok);
+  const def4 = require('../netlify/functions/lib/wiki-4e').TERMINI[7].find((t) => t[0] === 'Scanbody')[1];
+  h = await (await fetch(C.B + '/wiki/scanbody')).text();
+  ck('voce della quarta con la definizione del cartellone', h.indexOf(def4.replace(/'/g, '&#39;')) > 0 && /Implantoprotesi/.test(h));
+  ck('indice con le aree della quarta', /Implantoprotesi/.test(await (await fetch(C.B + '/wiki')).text()));
   // rimanda e ritira
   ck('rimanda senza nota: errore', !(await api({ azione: 'wikirimanda', codice: cer, slug: 'polpa-dentale', nota: '' })).ok);
   ck('rimanda con nota', (await api({ azione: 'wikirimanda', codice: cer, slug: 'polpa-dentale', nota: 'Più semplice' })).dati.voce.stato === 'rimandata');
@@ -53,7 +60,7 @@ const fs = require('fs');
   ck('Smalto non più online', (await fetch(C.B + '/wiki/smalto')).status === 404);
   // pagina pubblica del glossario: elenco delle voci online
   const pb = await api({ azione: 'pubblico' });
-  ck('pagina pubblica: elenco voci della wiki', JSON.stringify(pb.dati.wiki) === '["dentina"]', pb.dati.wiki);
+  ck('pagina pubblica: elenco voci della wiki', JSON.stringify(pb.dati.wiki.sort()) === '["dentina","scanbody"]', pb.dati.wiki);
   // sezione Wiki nell'app
   const br = await C.browser(), p = await C.entraApp(br, cer, { viewport: { width: 1400, height: 950 } }), err = [];
   p.on('pageerror', (e) => err.push(e.message));
