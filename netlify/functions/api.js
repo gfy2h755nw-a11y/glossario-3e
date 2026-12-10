@@ -16,6 +16,7 @@ const STAT = require('./lib/statistiche');
 const PUBB = require('./lib/pubblicazione');
 const SALUTE = require('./lib/salute');
 const CONS = require('./lib/consensi');
+const WIKI = require('./lib/wiki');
 
 const AZIONI = {
   login: (d, p) => logica.login(d, p),
@@ -123,6 +124,14 @@ const AZIONI = {
   riservataimposta: (d, p) => require('./lib/riservata').imposta(d, p),
   riservatacodice: (d, p) => require('./lib/riservata').cambiaCodice(d, p),
   riservatatogli: (d, p) => require('./lib/riservata').togli(d, p),
+  // wiki del glossario (solo prof. Cerrato): bozze, approvazione, voci online su /wiki
+  wiki: (d, p) => WIKI.elenco(d, p, db('main')),
+  wikisalva: (d, p) => WIKI.salva(d, p, db('main')),
+  wikiapprova: (d, p) => WIKI.approva(d, p, db('main')),
+  wikirimanda: (d, p) => WIKI.rimanda(d, p, db('main')),
+  wikiritira: (d, p) => WIKI.ritira(d, p, db('main')),
+  wikiimporta: (d, p) => WIKI.importa(d, p, db('main')),
+  wikianteprima: (d, p) => WIKI.anteprima(d, p, db('main')),
   banca: (d, p) => require('./lib/banca').banca(d, p),
   bancasalva: (d, p) => require('./lib/banca').salva(d, p),
   bozzawz: (d, p) => require('./lib/bozza').leggi(d, p),
@@ -237,7 +246,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
@@ -255,6 +264,8 @@ async function pubblicoInCache(d, p) {
   const k = (d.spazio || 'main') + '|' + (p.ed || ''), c = cachePubblico[k], now = Date.now();
   if (!TEST && c && now - c.t < PUBBLICO_MS) return c.dati;
   const dati = Object.assign(senzaNegati(await ED.pubblico(d, { ed: p.ed }), await d.leggiConfig()), { spazi: await SP.elencoPubblico(d), att: d.spazio });
+  // voci della wiki già online: la pagina pubblica mostra «Approfondisci» accanto a quei termini
+  try { dati.wiki = (d.spazio || 'main') === 'main' ? Object.keys(((await d.leggiIndiceWiki()) || {}).voci || {}) : []; } catch (e) { dati.wiki = []; }
   cachePubblico[k] = { t: now, dati };
   return dati;
 }
@@ -292,7 +303,7 @@ exports.handler = async (event) => {
     // dopo una modifica del docente il prossimo accesso rifà subito il controllo degli esclusi
     if (!SOLO_LETTURA[p.azione]) delete manutUltima[d.spazio || 'main'];
     // attività create, mandate LIVE o tolte: la pagina pubblica le mostra subito
-    if (p.azione === 'mandalive' || p.azione === 'nuovaattivita' || p.azione === 'rimuoviattivita' || p.azione === 'concessione' || p.azione === 'pubblicaglossario' || p.azione === 'ritiraglossario' || p.azione === 'consensoinvia') { Object.keys(cachePubblico).forEach((k) => delete cachePubblico[k]); cacheGlossari = null; }
+    if (p.azione === 'mandalive' || p.azione === 'nuovaattivita' || p.azione === 'rimuoviattivita' || p.azione === 'concessione' || p.azione === 'pubblicaglossario' || p.azione === 'ritiraglossario' || p.azione === 'consensoinvia' || p.azione === 'wikiapprova' || p.azione === 'wikiritira') { Object.keys(cachePubblico).forEach((k) => delete cachePubblico[k]); cacheGlossari = null; }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin && d.spazio === 'main') { try { await SP.pulisciResidui(d); } catch (e) { console.error('pulizia:', e.message); await segnala(e, 'pulizia', { livello: 'avviso' }); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { dati.salute = await SALUTE.riepilogo(db('main')); } catch (e) { console.error('salute:', e.message); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'alunno') dati.att = d.spazio; // link alla pagina pubblica della sua attività

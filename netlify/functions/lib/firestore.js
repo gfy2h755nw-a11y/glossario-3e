@@ -98,6 +98,13 @@ function db(spazio) {
       const ref = f.collection(COL.config).doc('_novita');
       return f.runTransaction(async (tx) => { const s = await tx.get(ref); const n = aggiorna(s.exists ? s.data() : null); tx.set(ref, n); return n; });
     },
+    /* ---- wiki del glossario (comune a tutte le attività): una voce per documento in «wiki», indice delle voci online in config/_wikiindice ---- */
+    async leggiWiki() { return docs(await f.collection('wiki').get()); },
+    async leggiVoceWiki(id) { const s = await f.collection('wiki').doc(String(id)).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null; },
+    async scriviVoceWiki(id, dati) { await f.collection('wiki').doc(String(id)).set(dati); },
+    async scriviVociWiki(elenco) { for (let i = 0; i < elenco.length; i += 400) { const b = f.batch(); elenco.slice(i, i + 400).forEach((v) => { const { id, ...r } = v; b.set(f.collection('wiki').doc(String(id)), r); }); await b.commit(); } },
+    async leggiIndiceWiki() { const s = await f.collection(COL.config).doc('_wikiindice').get(); return s.exists ? s.data() : null; },
+    async scriviIndiceWiki(dati) { await f.collection(COL.config).doc('_wikiindice').set(dati); },
     async leggiBanca() { const s = await f.collection(COL.config).doc('_banca').get(); return s.exists ? s.data() : null; },
     async scriviBanca(dati) { await f.collection(COL.config).doc('_banca').set(dati); },
     /* elenco delle attività parallele (senza la principale) */

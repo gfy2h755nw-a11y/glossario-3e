@@ -23,6 +23,18 @@
   force = true
 
 [[redirects]]
+  from = "/wiki"
+  to = "/.netlify/functions/wiki"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/wiki/*"
+  to = "/.netlify/functions/wiki/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/r/*"
   to = "/riservata.html"
   status = 200

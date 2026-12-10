@@ -438,3 +438,31 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .r3box.r3pieno{position:fixed;inset:0;z-index:80;height:auto;border-radius:0}
 .r3msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.9);padding:10px 16px;border-radius:999px;font-weight:700;z-index:2}
 .r3tit{position:absolute;left:12px;bottom:12px;right:12px;width:max-content;max-width:calc(100% - 24px);background:rgba(20,16,12,.72);color:#fff;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:600;z-index:2}
+
+/* ---------- Wiki del glossario (10/12/2026) ---------- */
+.wkkp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wkkp div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}.wkkp b{display:block;font-size:24px;line-height:1.15}.wkkp span{font-size:12.5px;color:var(--muted)}
+.wkfl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wksep{width:10px}
+.wkp{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.wkp.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.wkq{margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;min-width:0;flex:0 1 220px}
+.wksplit{display:flex;gap:12px;align-items:flex-start}
+.wklist{width:290px;flex:none;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:78vh;background:#fff}
+.wkli{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:0;border-bottom:1px solid #EEF1F0;background:none;font:inherit;font-size:14px;text-align:left;cursor:pointer;color:var(--ink)}
+.wkli:hover{background:var(--acc-ll)}.wkli.sel{background:var(--acc-l);box-shadow:inset 3px 0 0 var(--acc)}
+.wkst{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.wked{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:#fff}
+.wkvuoto{display:flex;flex-direction:column;gap:6px;padding:40px 10px;text-align:center;color:var(--muted)}.wkvuoto b{color:var(--ink);font-size:17px}
+.wket{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.wket h3{margin:2px 0 0;font-size:26px}.wkey{font-size:12.5px;color:var(--muted)}
+.wktg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.wktg button{border:0;background:#fff;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}.wktg button.on{background:var(--ink);color:#fff}
+.wknota{margin-top:10px;background:#FBEFEC;border:1px solid #F0C9C0;border-radius:10px;padding:8px 12px;font-size:14px}.wknota b{display:block;color:#A33A2A;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.wkl{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}.wkl i{text-transform:none;font-weight:400;letter-spacing:0}
+.wkro{background:var(--acc-ll);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.wked textarea,.wked input,.wked select{width:100%;border:1px solid #CBD4D1;border-radius:10px;padding:8px 11px;font:inherit;font-size:14.5px;line-height:1.5;background:#fff;color:var(--ink)}
+.wked textarea{resize:vertical}
+.wkg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wkchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wkchips span{display:inline-flex;align-items:center;gap:2px;background:#ECEFF1;border-radius:999px;padding:3px 4px 3px 11px;font-size:13.5px}
+.wkchips span button{border:0;background:none;font-size:16px;line-height:1;padding:2px 6px;cursor:pointer;color:var(--muted)}.wkchips input{width:180px;border-style:dashed;border-radius:999px;padding:5px 12px;font-size:13.5px}
+.wkaz{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.wkaz .wkrit{color:#A33A2A}
+.wkprev{width:100%;height:72vh;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#F6F4EF}
+@media (max-width:900px){.wksplit{flex-direction:column}.wklist{width:100%;max-height:40vh}.wkkp{grid-template-columns:repeat(3,minmax(0,1fr))}.wkg3{grid-template-columns:1fr}.wkq{margin-left:0;flex-basis:100%}}

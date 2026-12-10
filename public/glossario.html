@@ -166,6 +166,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.3rem,6vw,4rem);lin
 .pie button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muto);font:600 13.5px var(--ui);padding:7px 8px;border-radius:8px;cursor:pointer}
 .pie button:hover{background:var(--tinta);color:var(--ink)}
 .pie button svg{width:18px;height:18px}
+.pie .wkap{display:inline-flex;align-items:center;gap:6px;color:#1F5FA8;font:700 13.5px var(--ui);padding:7px 10px;border-radius:8px;text-decoration:none;background:#EEF3FA}.pie .wkap:hover{background:#E0EAF7}.pie .wkap svg{width:18px;height:18px}
 .pie button[aria-pressed="true"]{color:#A87800}.pie button[aria-pressed="true"] svg{fill:var(--giallo);stroke:#A87800}
 mark{background:var(--evid);color:inherit;border-radius:3px;padding:0 1px}
 .nulla,.caric{text-align:center;color:var(--muto);padding:40px 0}
@@ -225,7 +226,7 @@ footer .motto{font:500 italic 1.6rem var(--serif);color:var(--ink);margin-bottom
  .gbox{padding:20px 18px 22px;border-radius:18px}
  .cerca2 #stat{display:none}
 }
-@media print{.top,.cmd{position:static}.voce{break-inside:avoid}.pie button{display:none}}
+@media print{.top,.cmd{position:static}.voce{break-inside:avoid}.pie button,.pie .wkap{display:none}}
 </style>
 </head>
 <body>
@@ -255,6 +256,7 @@ footer .motto{font:500 italic 1.6rem var(--serif);color:var(--ink);margin-bottom
       <p class="lead"><b id="clh" hidden></b><span class="cura-pre">A cura del </span><b class="cura-doc">prof. Danilo Cerrato</b></p>
       <p class="conc-riga" hidden></p>
       <p class="ist">Uno spazio per approfondire termini e definizioni.</p>
+      <p class="ist" id="wkLink" hidden><a href="/wiki" style="color:#1F5FA8;font-weight:700">Le voci approfondite della wiki →</a></p>
       <div id="hCerca">
         <form class="hcerca" id="hForm" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label for="hq" class="vh">Cerca nel glossario</label><input id="hq" type="search" placeholder="Cerca tra termini e definizioni…" autocomplete="off" enterkeyhint="search"><button type="submit">Cerca</button></form>
         <div class="prova-c" id="hSugg"></div>
@@ -967,6 +969,7 @@ var ICO = {
   audio: '<svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
   link: '<svg class="i" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
   stella: '<svg class="i" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></svg>',
+  libro: '<svg class="i" viewBox="0 0 24 24"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H4z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H20z"/></svg>',
   freccia: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
   cond: '<svg class="i" viewBox="0 0 24 24" style="width:19px;height:19px"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg>',
   piu: '<svg class="i" viewBox="0 0 24 24" style="width:19px;height:19px"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'
@@ -1043,6 +1046,7 @@ function intestazione() {
   var cl = G.classiElenco && G.classiElenco.length ? G.classiElenco : Object.keys(G.classi || {});
   var tit = G.concessione ? (G.materia ? 'Glossario di ' + G.materia : 'Glossario') : 'Glossario odontotecnico';
   document.getElementById('sottotit').textContent = 'A cura del ' + (G.docente || 'Prof. Danilo Cerrato');
+  document.getElementById('wkLink').hidden = !(G.wiki && G.wiki.length);
   document.getElementById('tt').classList.add('una');
   document.getElementById('hAnno').textContent = '';
   document.getElementById('clh').textContent = elencoClassi(cl);
@@ -1130,9 +1134,9 @@ function lista() {
         var l = norm(t.termine).charAt(0).toUpperCase(), let = l !== ult ? '<div class="let" data-l="' + esc(l) + '">' + esc(l) + '</div>' : ''; ult = l;
         var k = a.n + '-' + slug(t.termine), si = sv.indexOf(k) >= 0;
         return let + '<article class="voce' + (t.def ? '' : ' vuota') + '" id="t-' + esc(k) + '" data-k="' + esc(k) + '"><h3>' + evid(t.termine) + '</h3>' +
-          (t.def ? '<p>' + evid(t.def) + '</p><div class="pie"><em>' + esc(t.autore) + '</em>' +
+          (t.def ? '<p>' + evid(t.def) + '</p><div class="pie"><em>' + esc(t.autore) + '</em>' + (G.wiki && G.wiki.indexOf(slug(t.termine)) >= 0 ? '<a class="wkap" href="/wiki/' + esc(slug(t.termine)) + '">' + ICO.libro + 'Approfondisci</a>' : '') +
             (PARLA ? '<button data-az="ascolta">' + ICO.audio + 'Ascolta</button>' : '') + '<button data-az="link">' + ICO.link + 'Link</button><button data-az="salva" aria-pressed="' + si + '">' + ICO.stella + (si ? 'Salvato' : 'Salva') + '</button></div>'
-            : '<p>Definizione non ancora disponibile.</p>') + '</article>';
+            : '<p>Definizione non ancora disponibile.</p>' + (G.wiki && G.wiki.indexOf(slug(t.termine)) >= 0 ? '<div class="pie"><a class="wkap" href="/wiki/' + esc(slug(t.termine)) + '">' + ICO.libro + 'Approfondisci</a></div>' : '')) + '</article>';
       }).join('') + '</section>';
   });
   document.getElementById('lista').innerHTML = h || (AREA === 'salvati' && !sv.length ? '<p class="nulla">Non hai ancora salvato nessun termine: tocca ☆ Salva accanto a una definizione.</p>' : G.nonPubblicato ? '<p class="nulla">Il glossario sarà online a breve.</p>' : '<p class="nulla">Nessun termine trovato per «' + esc(Q) + '».</p>');

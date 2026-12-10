@@ -21,6 +21,7 @@ var ICO = {
   quiz: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/>',
   orale: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4M8.5 21.5h7"/>',
   registro: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  wiki: '<path d="M4 4.5h6a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H4z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H20z"/><path d="M6.5 8.5h3M6.5 11.5h3M14.5 8.5h3M14.5 11.5h3"/>',
   render: '<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/>'
 };
 function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICO[k] || '') + '</svg>'; }
@@ -33,12 +34,13 @@ var SEZIONI = [
   { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'situazione', 'gestione', 'codici', 'consensi'] },
   { id: 'termini', t: 'Termini', gr: '', ico: 'riservata', pag: ['termini', 'riservata'] },
   { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
+  { id: 'wiki', t: 'Wiki', gr: '', ico: 'wiki', pag: ['wiki'] },
   { id: 'render', t: 'Render', gr: '', ico: 'render', pag: ['render'] },
   { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'promo', 'edizioni', 'registro'] }
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
@@ -85,6 +87,7 @@ function PAGINE() {
     { id: 'cartelloni', gr: 'Materiali', t: 'Cartelloni 70×100', vis: true },
     { id: 'revcart', gr: 'Materiali', t: 'Revisione cartelloni', vis: !!A && PUO('documenti') && !ro, bd: S.rc && Object.keys(S.rc.cambiate).length ? Object.keys(S.rc.cambiate).length : 0 },
     { id: 'documenti', gr: 'Materiali', t: 'Report, Word e slide', vis: !!A && PUO('documenti') },
+    { id: 'wiki', gr: 'Materiali', t: 'Wiki del glossario', vis: adm && !ro },
     { id: 'render', gr: 'Materiali', t: 'Render 3D dei cartelloni', vis: adm && !ro },
     { id: 'impostazioni', gr: 'Gestione', t: 'Scadenze e valutazione', vis: LOC() && !ro },
     { id: 'banca', gr: 'Gestione', t: 'Banca termini', vis: adm && !ro },
@@ -385,6 +388,7 @@ var PAGINA = {
   novita: function () { return paginaNovita(); },
   statpub: function () { return paginaStatPub(); },
   regole: function () { return paginaRegole(); },
+  wiki: function () { return paginaWiki(); },
   render: function () { return paginaRender(); },
   cartelloni: function () { return (LOC() && !RO() ? (S.d.areeMie ? bloccoAreeMie() : bloccoNumeri()) : '') + bloccoPoster(S.poster || (S.filtro.area !== 'tutte' ? S.filtro.area : 1)); },
   documenti: function () {
