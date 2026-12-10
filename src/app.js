@@ -281,7 +281,7 @@ function notaQuizAlunno(q) {
   if (!q || q.stato === 'chiuso') return '';
   var link = '<a href="/quiz" target="_blank" rel="noopener">Apri il quiz</a>';
   if (q.stato === 'superato') return q.piano ? '<div class="note ok" id="notaQuiz"><b>La tua interrogazione è fissata per ' + esc(giornoOrale(q.piano)) + '.</b> Hai superato il quiz e sei ammesso all\'interrogazione orale, la verifica finale. ' +
-      'Preparati ripassando i termini e le definizioni del glossario sulla pagina pubblica: <a href="' + esc(urlPubblico('msg')) + '" target="_blank" rel="noopener" onclick="window.open(urlPubblico(\'msg\'));return false"><b>apri la pagina pubblica del glossario</b></a> (puoi anche usare «Mettiti alla prova»).</div>'
+      (S.d && S.d.allenamento && S.d.allenamento.aperto ? 'Preparati con la <b>Preparazione all\'interrogazione</b>: <a href="' + esc(location.origin + '/allena?c=' + encodeURIComponent(S.codice || '')) + '"><b>apri la preparazione</b></a>.</div>' : 'Per prepararti userai la <b>Preparazione all\'interrogazione</b>: la trovi qui appena il docente la apre.</div>')
     : '<div class="note ok" id="notaQuiz"><b>Quiz superato:</b> sei ammesso all\'interrogazione orale. Il docente fisserà la data: la troverai qui.</div>';
   if (q.stato === 'scaduto') return '<div class="note warn" id="notaQuiz"><b>Quiz non completato entro la scadenza</b> (' + q.indovinati + ' termini su ' + q.soglia + '): non sei ammesso all\'interrogazione.</div>';
   return '<div class="note" id="notaQuiz"><b>Seconda parte della prova: il quiz.</b> Devi indovinare ' + q.soglia + ' termini entro ' + esc(oraIt(q.scadenza)) + ' per essere ammesso all\'interrogazione. Sei a <b>' + q.indovinati + ' su ' + q.soglia + '</b>. ' + link + '</div>';
@@ -334,8 +334,8 @@ function schermataAmmesso(h, qv) {
     card = '<section class="card stack" id="schermataAmmesso" data-tappa="data" style="border-top:8px solid #B4511A;gap:14px">' + tit('#B4511A', 'La tua interrogazione') +
       '<div>' + big(esc(gg.slice(0, sp)) + '<br>' + esc(gg.slice(sp + 1))) + (qv.piano.ora ? '<div style="font:700 20px/1.3 Archivo,system-ui,sans-serif;color:#B4511A;margin-top:6px">' + qv.piano.ora + 'ª ora</div>' : '') + '</div>' +
       par('Ciao <b>' + nome + '</b>, hai superato il quiz! Ora preparati all\'interrogazione, la verifica finale.') +
-      par('Esercitati sulla <b>pagina pubblica del glossario</b>: ripassa termini e definizioni e mettiti alla prova con i quiz.') +
-      '<a class="btn" id="esercitati" href="' + esc(urlPubblico('msg')) + '" target="_blank" rel="noopener" onclick="window.open(urlPubblico(\'msg\'));return false" style="justify-content:center;min-height:56px;font-size:19px;text-decoration:none">Esercitati ora →</a>' +
+      (S.d && S.d.allenamento && S.d.allenamento.aperto ? par('Preparati con la <b>Preparazione all\'interrogazione</b>: abbinamenti, scrivi il termine, parole chiave, carte e simulazioni.') +
+      '<a class="btn" id="esercitati" href="' + esc(location.origin + '/allena?c=' + encodeURIComponent(S.codice || '')) + '" style="justify-content:center;min-height:56px;font-size:19px;text-decoration:none">Preparati ora →</a>' : par('Per prepararti userai la <b>Preparazione all\'interrogazione</b>: comparirà qui appena il docente la apre.')) +
       '<p class="muted" style="margin:0;font-size:14px">In bocca al lupo!</p></section>';
   } else {
     card = '<section class="card stack" id="schermataAmmesso" data-tappa="superato" style="border-top:8px solid #2E7D32;gap:14px">' + tit('#2E7D32', 'Quiz superato') + big('Complimenti,<br>' + nome + '!') +
@@ -1573,7 +1573,7 @@ function stampaSchede(classe) {
       blocco('2', '#6B4EA2', '#EFEAF7', '#4B3480', 'Il quiz', qrSvg(linkQ, 25), host + '/quiz', a.codice, '<b>Stesso codice dello scritto</b>',
         'Si apre a fine scritto. Indovina i termini di tutto il glossario: superato il quiz sei ammesso all\'interrogazione, la verifica finale.') +
       blocco('3', '#2E7D32', '#E6F2E6', '#1E5E22', 'Il ripasso', qrSvg(linkP, 25), host + '/glossario', '', '<b>Senza codice</b>',
-        'Dopo che i quiz saranno terminati per ognuno, potrai esercitarti alla pagina <b>' + esc(host) + '/glossario</b> in vista dell\'interrogazione.') +
+        'Per approfondire termini e definizioni c\'è la pagina <b>' + esc(host) + '/glossario</b>. Per prepararti all\'interrogazione userai la Preparazione nell\'app.') +
       blocco('4', '#0E7C7B', '#E2F1F0', '#095F5E', 'Consenso privacy', qrSvg(linkC, 25), host + '/consenso', a.codice, '<b>Lo firma un genitore, o tu se maggiorenne</b>',
         'Serve per scrivere il tuo nome (es. «' + esc(Poster.nomePuntato(a.nome)) + '») sui cartelloni e sulla pagina web del glossario. Inquadra il QR: il codice è già inserito; si compila e si firma sul telefono.') +
       '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +

@@ -20,7 +20,9 @@ const C = require('./_comune'), { api, ck, store, patch } = C;
   await api({ azione: 'pubblicaglossario', codice: cer });
   const P = JSON.stringify((await api({ azione: 'pubblico' })).dati);
   const pub = (al) => require('../netlify/functions/lib/logica').nomePubblico(al.nome);
-  ck('pagina pubblica: c\'è chi ha firmato e ha definizioni approvate', P.indexOf(pub(A)) >= 0, pub(A));
+  // dal 10/12/2026 la pagina pubblica non mostra più nessun nome di studente, nemmeno con il consenso, né la scuola
+  ck('pagina pubblica: nessun nome, anche di chi ha firmato', P.indexOf(pub(A)) < 0, pub(A));
+  ck('pagina pubblica: nessun riferimento alla scuola', P.indexOf('Barsanti') < 0);
   ck('pagina pubblica: non c\'è chi ha negato il consenso', P.indexOf(pub(Bq)) < 0);
   ck('pagina pubblica: non c\'è chi non ha firmato', P.indexOf(pub(Cq)) < 0);
   // cartelloni (funzioni vere, nel browser)

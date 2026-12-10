@@ -244,12 +244,12 @@ async function manutenzioneSeServe(d) {
   await logica.manutenzione(d);
   manutUltima[k] = now;
 }
-/* privacy: sulla pagina pubblica il nome compare solo per chi ha firmato il consenso (né accanto alle definizioni né tra gli autori) */
+/* privacy (10/12/2026): la pagina pubblica è solo un luogo di approfondimento. Nessun nome di studente
+   (né accanto alle definizioni né tra gli autori) e nessun riferimento alla scuola; restano classi e docente. */
 function senzaNegati(P, cfg) {
   if (!P) return P;
-  const ok = new Set(((cfg && cfg.privacy_ok) || []).map((x) => x.nome));
-  const classi = {}; Object.keys(P.classi || {}).forEach((c) => { classi[c] = (P.classi[c] || []).filter((n) => ok.has(n)); });
-  return Object.assign({}, P, { classi, aree: (P.aree || []).map((a) => Object.assign({}, a, { termini: (a.termini || []).map((t) => (t.autore && !ok.has(String(t.autore).split(' · ')[0]) ? Object.assign({}, t, { autore: '' }) : t)) })) });
+  const classi = {}; Object.keys(P.classi || {}).forEach((c) => { classi[c] = []; });
+  return Object.assign({}, P, { scuola: '', classi, aree: (P.aree || []).map((a) => Object.assign({}, a, { termini: (a.termini || []).map((t) => Object.assign({}, t, { autore: '' })) })) });
 }
 async function pubblicoInCache(d, p) {
   const k = (d.spazio || 'main') + '|' + (p.ed || ''), c = cachePubblico[k], now = Date.now();
