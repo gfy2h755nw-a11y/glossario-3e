@@ -213,7 +213,178 @@ function biradicolato(evid) {
   return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Atkinson Hyperlegible,Arial,sans-serif">' + s + etichette(el, 250, 50, 290, [e]) + '</svg>';
 }
 
-const TIPI = { sezione, fdi, facce, molare, incisivo, contatto, biradicolato };
+
+/* ===================== area 2: occlusione e gnatologia ===================== */
+const SVG = (w, h, corpo) => '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Atkinson Hyperlegible,Arial,sans-serif">' + corpo + '</svg>';
+const T = (x, y, t, on, anc) => '<text x="' + x + '" y="' + y + '" font-size="12.5"' + (anc ? ' text-anchor="' + anc + '"' : '') + (on ? ' font-weight="700" fill="' + INK + '"' : ' fill="' + MUTO + '"') + '>' + esc(t) + '</text>';
+const FR = (id, col) => '<marker id="' + id + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="' + col + '"/></marker>';
+
+/* ---------- incisivi visti di lato (vestibolare a sinistra) ---------- */
+function incisivi(evid) {
+  const e = String(evid || '');
+  const forma = 'M-2 0 L5 0 C11 -20 16 -50 15 -75 L11 -150 L-10 -150 L-14 -75 C-16 -50 -8 -20 -2 0 Z';
+  let up = [128, 158], lo = [148, 140];
+  if (e === 'aperto') lo = [134, 184];
+  if (e === 'profondo') lo = [154, 110];
+  if (e === 'inverso') { lo = [108, 150]; up = [130, 156]; }
+  if (e === 'protrusione') lo = [126, 160];
+  let s = '<defs>' + FR('fi', ROSSO) + '</defs>';
+  s += '<g transform="translate(' + lo[0] + ' ' + lo[1] + ') scale(1 -1) rotate(16)"><path d="' + forma + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.3"/><path d="M-14 -75 L15 -75" stroke="#C9A66B" stroke-dasharray="3 2"/></g>';
+  if (e === 'protrusione') s += '<g transform="translate(148 140) scale(1 -1) rotate(16)" opacity=".35"><path d="' + forma + '" fill="none" stroke="#A88B5A" stroke-dasharray="4 3"/></g>';
+  s += '<g transform="translate(' + up[0] + ' ' + up[1] + ') rotate(22)"><path d="' + forma + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.3"/><path d="M-14 -75 L15 -75" stroke="#C9A66B" stroke-dasharray="3 2"/></g>';
+  if (e === 'overjet') s += '<path d="M' + (up[0] - 2) + ' ' + (up[1] + 14) + ' L' + (lo[0] - 8) + ' ' + (up[1] + 14) + '" stroke="' + ROSSO + '" stroke-width="1.8" marker-start="url(#fi)" marker-end="url(#fi)"/>' + T(up[0] - 6, up[1] + 34, 'circa 2–3 mm', true, 'middle');
+  if (e === 'overbite') s += '<path d="M' + (up[0] - 22) + ' ' + up[1] + ' L' + (up[0] - 22) + ' ' + lo[1] + '" stroke="' + ROSSO + '" stroke-width="1.8" marker-start="url(#fi)" marker-end="url(#fi)"/><path d="M' + (up[0] - 28) + ' ' + up[1] + ' h28 M' + (up[0] - 28) + ' ' + lo[1] + ' h' + (lo[0] - up[0] + 28) + '" stroke="' + ROSSO + '" stroke-dasharray="2 2"/>' + T(up[0] - 30, (up[1] + lo[1]) / 2 + 4, 'circa 2–3 mm', true, 'end');
+  if (e === 'aperto') s += '<path d="M128 164 L128 180" stroke="' + ROSSO + '" stroke-width="1.8" marker-start="url(#fi)" marker-end="url(#fi)"/>' + T(118, 176, 'spazio', true, 'end');
+  if (e === 'guida' || e === 'protrusione') s += '<path d="M' + (lo[0] + (e === 'guida' ? 0 : 12)) + ' ' + (e === 'guida' ? lo[1] : 146) + ' C146 120 158 100 170 80" fill="none" stroke="' + ROSSO + '" stroke-width="1.8" stroke-dasharray="4 3" transform="' + (e === 'guida' ? '' : 'translate(0 0)') + '"/>' + (e === 'guida' ? '<path d="M150 140 L126 168" stroke="' + ROSSO + '" stroke-width="2" marker-end="url(#fi)"/>' : '<path d="M150 150 L128 162" stroke="' + ROSSO + '" stroke-width="2" marker-end="url(#fi)"/>');
+  s += T(196, 60, 'incisivo superiore', false) + T(196, 250, 'incisivo inferiore', false) + '<line x1="194" y1="56" x2="150" y2="60" stroke="' + MUTO + '" stroke-width=".7"/><line x1="194" y1="246" x2="172" y2="236" stroke="' + MUTO + '" stroke-width=".7"/>';
+  s += T(20, 290, '← vestibolare', false) + T(320, 290, 'palatale →', false, 'end');
+  return SVG(330, 300, s);
+}
+
+/* ---------- classi di Angle: denti visti da vestibolare, mesiale a sinistra ---------- */
+function angle(evid) {
+  const e = String(evid || 'classe1');
+  const L0 = e === 'classe2' ? 162 : e === 'classe3' ? 122 : 142;
+  const pol = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + ' Z';
+  let s = '<defs>' + FR('fa', ROSSO) + '</defs>';
+  // superiori: canino, premolari, primo molare
+  s += '<path d="' + pol([[56, 60], [88, 60], [88, 128], [72, 158], [56, 128]]) + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.2"/>';
+  [104, 132].forEach((x) => { s += '<path d="' + pol([[x - 13, 66], [x + 13, 66], [x + 14, 130], [x, 154], [x - 14, 130]]) + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.2"/>'; });
+  s += '<path d="' + pol([[150, 70], [232, 70], [232, 138], [210, 156], [191, 144], [172, 156], [150, 138]]) + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.3"/>';
+  // inferiori (spostati secondo la classe)
+  const x = (v) => L0 + v;
+  s += '<g>' + '<path d="' + pol([[x(-104), 240], [x(-76), 240], [x(-76), 166], [x(-90), 144], [x(-104), 166]]) + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.2"/>' +
+    [-50, -20].map((v) => '<path d="' + pol([[x(v) - 12, 236], [x(v) + 12, 236], [x(v) + 13, 166], [x(v), 148], [x(v) - 13, 166]]) + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.2"/>').join('') +
+    '<path d="' + pol([[x(0), 230], [x(92), 230], [x(92), 166], [x(76), 150], [x(60), 162], [x(45), 150], [x(30), 163], [x(15), 150], [x(0), 166]]) + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.3"/></g>';
+  s += '<line x1="172" y1="150" x2="172" y2="186" stroke="' + ROSSO + '" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="172" cy="156" r="3" fill="' + ROSSO + '"/><circle cx="' + x(30) + '" cy="163" r="3" fill="none" stroke="' + ROSSO + '" stroke-width="1.6"/>';
+  const tit = { classe1: 'I classe', classe2: 'II classe', classe3: 'III classe' }[e] || 'I classe';
+  const sotto = { classe1: 'la cuspide mesio-vestibolare del 6 superiore cade nel solco vestibolare del 6 inferiore', classe2: 'il molare inferiore è arretrato', classe3: 'il molare inferiore è avanzato' }[e] || '';
+  s += T(160, 28, tit, true, 'middle').replace('font-size="12.5"', 'font-size="16"') + '<text x="160" y="276" text-anchor="middle" font-size="11" fill="' + MUTO + '">' + esc(sotto.length > 60 ? 'cuspide mesio-vestibolare del 6 superiore' : sotto) + '</text>' + (sotto.length > 60 ? '<text x="160" y="290" text-anchor="middle" font-size="11" fill="' + MUTO + '">nel solco vestibolare del 6 inferiore</text>' : '');
+  s += T(72, 52, 'canino', false, 'middle') + T(191, 62, 'primo molare', false, 'middle') + T(20, 152, '← mesiale', false);
+  return SVG(320, 300, s);
+}
+
+/* ---------- curva di Spee e piano occlusale: arcata inferiore vista di lato ---------- */
+function spee(evid) {
+  const e = String(evid || 'spee');
+  const yT = (x) => 112 + 26 * (1 - Math.pow((x - 185) / 150, 2));
+  const denti = [[42, 14, 'i'], [66, 14, 'i'], [92, 18, 'c'], [122, 20, 'p'], [152, 20, 'p'], [194, 36, 'm'], [250, 34, 'm']];
+  let s = '';
+  denti.forEach(([x, w, t]) => {
+    const y = yT(x);
+    s += t === 'm' ? '<path d="M' + (x - w) + ' ' + (y + 6) + ' L' + (x - w / 2) + ' ' + y + ' L' + x + ' ' + (y + 7) + ' L' + (x + w / 2) + ' ' + y + ' L' + (x + w) + ' ' + (y + 6) + ' L' + (x + w) + ' ' + (y + 44) + ' L' + (x - w) + ' ' + (y + 44) + ' Z" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.2"/><path d="M' + (x - w + 6) + ' ' + (y + 44) + ' L' + (x - w + 10) + ' ' + (y + 110) + ' M' + (x + w - 6) + ' ' + (y + 44) + ' L' + (x + w - 10) + ' ' + (y + 110) + '" stroke="#C9A66B" stroke-width="7" stroke-linecap="round" opacity=".55"/>'
+      : '<path d="M' + (x - w) + ' ' + (y + 8) + ' L' + x + ' ' + y + ' L' + (x + w) + ' ' + (y + 8) + ' L' + (x + w - 2) + ' ' + (y + 44) + ' L' + (x - w + 2) + ' ' + (y + 44) + ' Z" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.2"/><path d="M' + x + ' ' + (y + 44) + ' L' + x + ' ' + (y + 118) + '" stroke="#C9A66B" stroke-width="8" stroke-linecap="round" opacity=".55"/>';
+  });
+  s += '<path d="M30 ' + (yT(30) + 120) + ' Q185 ' + (yT(185) + 150) + ' 300 ' + (yT(300) + 110) + '" fill="none" stroke="#D8C6A2" stroke-width="2"/>';
+  const pts = []; for (let x = 36; x <= 268; x += 8) pts.push(x + ' ' + yT(x).toFixed(1));
+  s += '<path d="M' + pts.join(' L') + '" fill="none" stroke="' + (e === 'spee' ? ROSSO : '#C9BBA2') + '" stroke-width="' + (e === 'spee' ? 2.4 : 1.2) + '"' + (e === 'spee' ? '' : ' stroke-dasharray="4 3"') + '/>';
+  s += '<line x1="20" y1="' + (yT(42) - 3) + '" x2="300" y2="' + (yT(260) - 4) + '" stroke="' + (e === 'piano' ? ROSSO : '#C9BBA2') + '" stroke-width="' + (e === 'piano' ? 2.2 : 1.2) + '"' + (e === 'piano' ? '' : ' stroke-dasharray="4 3"') + '/>';
+  s += T(160, 40, e === 'piano' ? 'piano occlusale' : 'curva di Spee', true, 'middle') + T(42, 92, 'incisivi', false, 'middle') + T(250, 92, 'molari', false, 'middle') + T(20, 286, '← davanti', false);
+  return SVG(320, 300, s);
+}
+
+/* ---------- denti visti di fronte: curva di Wilson, morso crociato, linea mediana, lateralità ---------- */
+function frontale(evid) {
+  const e = String(evid || '');
+  const lat = ['lavorante', 'bilanciante', 'canina', 'gruppo', 'bilanciata'].indexOf(e) >= 0;
+  const wil = e === 'wilson';
+  const dx = lat ? 12 : 0, dy = e === 'canina' || e === 'lavorante' ? 5 : e === 'gruppo' || e === 'bilanciante' ? 3 : 0;
+  const pol = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + ' Z';
+  const molS = (c) => pol([[c - 26, 92], [c + 26, 92], [c + 27, 128], [c + 14, 146], [c, 137], [c - 14, 146], [c - 27, 128]]);
+  const molI = (c) => pol([[c - 24, 198], [c + 24, 198], [c + 25, 154], [c + 12, 141], [c, 149], [c - 12, 141], [c - 25, 154]]);
+  const crS = e === 'crociato';
+  const uS = [70, crS ? 242 : 270], lI = [84, 256];
+  let s = '<defs>' + FR('ff', ROSSO) + '</defs>';
+  // inferiori (dietro), eventualmente spostati
+  let inf = '';
+  lI.forEach((c, i) => { inf += '<path d="' + molI(c) + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.2"' + (wil ? ' transform="rotate(' + (i ? -9 : 9) + ' ' + c + ' 175)"' : '') + '/>'; });
+  if (!wil) {
+    [136, 204].forEach((c) => { inf += '<path d="' + pol([[c - 10, 200], [c + 10, 200], [c + 10, 160], [c, 140], [c - 10, 160]]) + '" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.1"/>'; });
+    [160, 180].forEach((c) => { inf += '<rect x="' + (c - 9) + '" y="138" width="18" height="62" rx="4" fill="#F2E2BE" stroke="#A88B5A" stroke-width="1.1"/>'; });
+  }
+  s += '<g transform="translate(' + dx + ' ' + dy + ')">' + inf + '</g>';
+  // superiori
+  uS.forEach((c, i) => { s += '<path d="' + molS(c) + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.3"' + (wil ? ' transform="rotate(' + (i ? -6 : 6) + ' ' + c + ' 110)"' : '') + '/>'; });
+  if (!wil) {
+    [128, 212].forEach((c) => { s += '<path d="' + pol([[c - 12, 92], [c + 12, 92], [c + 12, 126], [c, 148], [c - 12, 126]]) + '" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.2"/>'; });
+    [158, 182].forEach((c) => { s += '<rect x="' + (c - 12) + '" y="90" width="24" height="62" rx="5" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.2"/>'; });
+  }
+  const punto = (x, y, ok) => '<circle cx="' + x + '" cy="' + y + '" r="5" fill="' + (ok ? '#2E7D32' : ROSSO) + '" stroke="#fff" stroke-width="1.2"/>';
+  if (wil) s += '<path d="M56 150 Q170 196 284 150" fill="none" stroke="' + ROSSO + '" stroke-width="2.4"/>' + T(170, 222, 'curva di Wilson', true, 'middle');
+  if (crS) s += '<circle cx="256" cy="146" r="16" fill="none" stroke="' + ROSSO + '" stroke-width="1.8"/>' + T(256, 230, 'morso crociato', true, 'middle') + T(84, 230, 'normale', false, 'middle');
+  if (e === 'mediana') s += '<line x1="170" y1="72" x2="170" y2="214" stroke="' + ROSSO + '" stroke-width="2.2"/>' + T(170, 232, 'linea mediana', true, 'middle');
+  if (e === 'supporto' || e === 'guida') {
+    const p = e === 'supporto' ? [[84, 146], [256, 146], [72, 141 + 0], [268, 141]] : [[56, 146], [284, 146], [96, 141], [244, 141]];
+    s += '<circle cx="' + p[0][0] + '" cy="' + p[0][1] + '" r="6" fill="none" stroke="' + ROSSO + '" stroke-width="2"/><circle cx="' + p[1][0] + '" cy="' + p[1][1] + '" r="6" fill="none" stroke="' + ROSSO + '" stroke-width="2"/><circle cx="' + p[2][0] + '" cy="' + p[2][1] + '" r="6" fill="none" stroke="' + ROSSO + '" stroke-width="2"/><circle cx="' + p[3][0] + '" cy="' + p[3][1] + '" r="6" fill="none" stroke="' + ROSSO + '" stroke-width="2"/>';
+    s += T(170, 232, e === 'supporto' ? 'cuspidi di supporto: palatali sup. · vestibolari inf.' : 'cuspidi di guida: vestibolari sup. · linguali inf.', true, 'middle');
+  }
+  if (lat) {
+    s += '<path d="M150 214 L196 214" stroke="' + INK + '" stroke-width="1.6" marker-end="url(#ff)"/>';
+    s += T(84, 236, 'lato bilanciante', e === 'bilanciante', 'middle') + T(256, 236, 'lato lavorante', e === 'lavorante' || e === 'canina' || e === 'gruppo', 'middle');
+    if (e === 'canina' || e === 'lavorante') s += punto(214, 146, true) + T(170, 262, 'si toccano solo i canini', true, 'middle');
+    if (e === 'gruppo') s += punto(214, 146, true) + punto(260, 144, true) + T(170, 262, 'canino e denti posteriori insieme', true, 'middle');
+    if (e === 'bilanciante') s += punto(72, 142, false) + T(170, 262, 'contatto sul lato bilanciante: interferenza', true, 'middle');
+    if (e === 'bilanciata') s += punto(214, 146, true) + punto(260, 144, true) + punto(72, 142, true) + T(170, 262, 'contatti su entrambi i lati (protesi totale)', true, 'middle');
+  }
+  s += T(56, 60, 'destra', false, 'middle') + T(284, 60, 'sinistra', false, 'middle');
+  return SVG(340, 280, s);
+}
+
+/* ---------- articolazione temporo-mandibolare vista di lato (davanti a sinistra) ---------- */
+function atm(evid) {
+  const e = String(evid || 'atm');
+  let s = '<defs>' + FR('fm', ROSSO) + '</defs>';
+  s += '<path d="M14 36 L306 36 L306 124 C276 124 250 100 202 98 C170 98 152 140 128 142 C104 144 80 112 14 110 Z" fill="' + (e === 'fossa' ? '#F3D9CF' : '#E8DCC2') + '" stroke="' + (e === 'fossa' ? ROSSO : '#BFAE8A') + '" stroke-width="' + (e === 'fossa' ? 1.8 : 1.2) + '"/>';
+  s += '<ellipse cx="276" cy="150" rx="14" ry="12" fill="#fff" stroke="#BFAE8A"/>';
+  const ap = e === 'apertura', mv = ap ? 'translate(-72 34)' : '';
+  const cond = (tr, ghost) => '<g transform="' + tr + '"' + (ghost ? ' opacity=".35"' : '') + '><path d="M180 132 L170 300 L240 300 L224 132 Z" fill="' + (ghost ? 'none' : '#F2E2BE') + '" stroke="#A88B5A"' + (ghost ? ' stroke-dasharray="4 3"' : '') + '/><ellipse cx="202" cy="128" rx="27" ry="17" fill="' + (ghost ? 'none' : e === 'condilo' ? '#F3C9BF' : '#F2E2BE') + '" stroke="' + (e === 'condilo' && !ghost ? ROSSO : '#A88B5A') + '" stroke-width="' + (e === 'condilo' && !ghost ? 1.8 : 1.2) + '"' + (ghost ? ' stroke-dasharray="4 3"' : '') + '/></g>';
+  if (ap) s += cond('', true);
+  s += cond(mv, false);
+  const discoTr = e === 'click' ? 'translate(-38 12)' : ap ? 'translate(-72 34)' : '';
+  s += '<path transform="' + discoTr + '" d="M172 118 C176 104 190 100 202 104 C214 100 228 104 232 116 C222 112 212 110 202 112 C192 110 182 112 172 118 Z" fill="' + (e === 'disco' || e === 'click' ? '#C77B6B' : '#D9A28F') + '" stroke="' + (e === 'disco' || e === 'click' ? ROSSO : '#B5806E') + '" stroke-width="1.2"/>';
+  if (ap) s += '<path d="M190 150 C170 170 150 172 134 168" fill="none" stroke="' + ROSSO + '" stroke-width="1.8" marker-end="url(#fm)"/>';
+  if (e === 'asse' || e === 'centrica') s += '<circle cx="202" cy="128" r="4" fill="' + ROSSO + '"/><path d="M190 128 h24 M202 116 v24" stroke="' + ROSSO + '" stroke-width="1.4"/>';
+  if (e === 'centrica') s += '<path d="M232 150 L212 136" stroke="' + ROSSO + '" stroke-width="1.8" marker-end="url(#fm)"/>';
+  const lab = [[60, 64, 'osso temporale', ''], [128, 162, 'eminenza articolare', 'fossa'], [234, 86, 'fossa glenoidea', 'fossa'], [ap ? 120 : 150, ap ? 208 : 200, 'condilo', 'condilo'], [262, 112, 'disco', 'disco'], [282, 182, 'orecchio', '']];
+  lab.forEach(([x, y, t, k]) => { s += T(x, y, t, k && (k === e || (k === 'disco' && e === 'click')), 'middle'); });
+  if (e === 'asse') s += T(110, 250, 'asse cerniera', true, 'middle') + '<line x1="140" y1="244" x2="198" y2="132" stroke="' + ROSSO + '" stroke-width=".8"/>';
+  if (e === 'click') s += T(70, 250, 'disco spostato in avanti', true, 'middle');
+  s += T(16, 296, '← davanti', false);
+  return SVG(320, 305, s);
+}
+
+/* ---------- piani di riferimento sul profilo del viso ---------- */
+function piani(evid) {
+  const e = String(evid || 'francoforte');
+  let s = '<path d="M268 26 C206 6 132 18 112 58 C106 74 108 90 102 102 C98 114 88 138 72 160 C82 166 92 168 98 170 C100 178 98 184 94 190 C102 196 102 204 98 210 C102 218 106 228 102 238 C112 258 142 264 172 264 C202 264 222 252 238 240 L252 300" fill="none" stroke="#A88B5A" stroke-width="2"/>';
+  s += '<ellipse cx="238" cy="150" rx="12" ry="22" fill="#FBF7EE" stroke="#A88B5A" stroke-width="1.5"/><path d="M118 112 q12 -8 24 0 q-12 6 -24 0" fill="none" stroke="#A88B5A" stroke-width="1.4"/>';
+  const linea = (x1, y1, x2, y2, on) => { const dx = x2 - x1, dy = y2 - y1; return '<line x1="' + (x1 - dx * 0.35) + '" y1="' + (y1 - dy * 0.35) + '" x2="' + (x2 + dx * 0.25) + '" y2="' + (y2 + dy * 0.25) + '" stroke="' + (on ? ROSSO : '#B5A88F') + '" stroke-width="' + (on ? 2.2 : 1.2) + '"' + (on ? '' : ' stroke-dasharray="5 4"') + '/>'; };
+  s += linea(130, 128, 236, 132, e === 'francoforte') + linea(92, 168, 232, 160, e === 'camper');
+  s += '<circle cx="130" cy="128" r="3.5" fill="' + INK + '"/><circle cx="236" cy="132" r="3.5" fill="' + INK + '"/><circle cx="92" cy="168" r="3.5" fill="' + INK + '"/><circle cx="232" cy="160" r="3.5" fill="' + INK + '"/>';
+  s += T(130, 118, 'orbitale', e === 'francoforte', 'middle') + T(270, 126, 'porion', e === 'francoforte') + T(70, 186, 'ala del naso', e === 'camper', 'middle') + T(266, 168, 'trago', e === 'camper');
+  s += T(170, 296, e === 'camper' ? 'piano di Camper' : 'piano di Francoforte', true, 'middle');
+  return SVG(330, 305, s);
+}
+
+/* ---------- mandibola vista dall'alto: triangolo di Bonwill, movimento e angolo di Bennett ---------- */
+function bonwill(evid) {
+  const e = String(evid || 'bonwill');
+  let s = '<defs>' + FR('fb', ROSSO) + '</defs>';
+  const mand = (tr, ghost) => '<g transform="' + tr + '"' + (ghost ? ' opacity=".35"' : '') + '><path d="M60 62 C34 150 90 268 160 274 C230 268 286 150 260 62 L242 66 C262 146 218 246 160 252 C102 246 58 146 78 66 Z" fill="' + (ghost ? 'none' : '#F2E2BE') + '" stroke="#A88B5A" stroke-width="1.3"' + (ghost ? ' stroke-dasharray="4 3"' : '') + '/><ellipse cx="68" cy="66" rx="14" ry="8" fill="' + (ghost ? 'none' : '#E9D2A6') + '" stroke="#A88B5A"/><ellipse cx="252" cy="66" rx="14" ry="8" fill="' + (ghost ? 'none' : '#E9D2A6') + '" stroke="#A88B5A"/></g>';
+  if (e === 'bennettmov') { s += mand('', true) + mand('translate(10 0)', false) + '<path d="M252 44 L274 44" stroke="' + ROSSO + '" stroke-width="2" marker-end="url(#fb)"/>' + T(170, 30, 'spostamento laterale verso il lato lavorante', true, 'middle'); }
+  else s += mand('', false);
+  if (e === 'bonwill' || !e) {
+    s += '<path d="M68 66 L252 66 L160 264 Z" fill="none" stroke="' + ROSSO + '" stroke-width="2"/>' + T(160, 56, 'circa 10 cm', true, 'middle') + T(94, 176, '10 cm', true, 'end') + T(226, 176, '10 cm', true);
+  }
+  if (e === 'bennett') {
+    s += '<line x1="68" y1="66" x2="68" y2="170" stroke="' + MUTO + '" stroke-dasharray="4 3"/><path d="M68 66 L94 162" stroke="' + ROSSO + '" stroke-width="2.2" marker-end="url(#fb)"/><path d="M68 118 A52 52 0 0 0 82 116" fill="none" stroke="' + ROSSO + '" stroke-width="1.4"/>';
+    s += T(108, 132, 'angolo di Bennett', true) + T(30, 190, 'lato bilanciante', false) + T(220, 104, 'lato lavorante', false);
+  }
+  s += T(160, 298, 'mandibola vista dall\'alto', false, 'middle');
+  return SVG(320, 305, s);
+}
+
+const TIPI = { sezione, fdi, facce, molare, incisivo, contatto, biradicolato, incisivi, angle, spee, frontale, atm, piani, bonwill };
 function disegno(d) {
   if (!d || !TIPI[d.tipo]) return '';
   try { return TIPI[d.tipo](d.evid); } catch (e) { return ''; }
@@ -226,6 +397,13 @@ const EVID = {
   molare: ['cuspide', 'solco', 'fossa', 'marginale', 'obliqua', 'triangolare', 'trasversale', 'carabelli', 'occlusale'],
   incisivo: ['incisale', 'mammelloni', 'marginale', 'fossa', 'cingolo'],
   contatto: ['papilla', 'contatto', 'diastema', 'recessione', 'gengiva'],
-  biradicolato: ['furcazione', 'corona', 'radici', 'osso']
+  biradicolato: ['furcazione', 'corona', 'radici', 'osso'],
+  incisivi: ['overjet', 'overbite', 'aperto', 'profondo', 'inverso', 'guida', 'protrusione'],
+  angle: ['classe1', 'classe2', 'classe3'],
+  spee: ['spee', 'piano'],
+  frontale: ['wilson', 'crociato', 'mediana', 'lavorante', 'bilanciante', 'canina', 'gruppo', 'bilanciata', 'supporto', 'guida'],
+  atm: ['atm', 'condilo', 'disco', 'fossa', 'click', 'apertura', 'asse', 'centrica'],
+  piani: ['francoforte', 'camper'],
+  bonwill: ['bonwill', 'bennett', 'bennettmov']
 };
 module.exports = { disegno, TIPI: Object.keys(TIPI), EVID };
