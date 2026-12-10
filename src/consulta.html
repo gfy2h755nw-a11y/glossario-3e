@@ -242,7 +242,7 @@ footer .motto{font:500 italic 1.6rem var(--serif);color:var(--ink);margin-bottom
 <main class="wrap">
   <!-- HOME DEI GLOSSARI -->
   <section class="vista" id="vTutti" hidden>
-    <div class="hero2"><div class="ey">Glossari<span id="tAnno"></span></div><h1>Scegli il glossario</h1><p class="lead">Termini e definizioni scritti dalle classi e approvati dai docenti.</p></div>
+    <div class="hero2"><div class="ey">Glossari<span id="tAnno"></span></div><h1>Scegli il glossario</h1><p class="lead">Termini e definizioni approvati dai docenti.</p></div>
     <div id="instBox"></div>
     <div class="gls" id="gls"><p class="caric">Caricamento dei glossari…</p></div>
   </section>
@@ -250,11 +250,11 @@ footer .motto{font:500 italic 1.6rem var(--serif);color:var(--ink);margin-bottom
   <!-- HOME DEL GLOSSARIO -->
   <section class="vista" id="vHome" hidden>
     <div class="hero2">
-      <div class="ey"><span class="mat-gl">Laboratorio odontotecnico · </span><span id="hAnno"></span></div>
+      <div class="ey"><span class="mat-gl">Laboratorio odontotecnico</span><span id="hAnno" hidden></span></div>
       <h1 class="tit-gl">Glossario odontotecnico</h1>
-      <p class="lead">Scritto dalle classi <b id="clh"></b> · <span class="cura-pre">a cura del </span><b class="cura-doc">prof. Danilo Cerrato</b></p>
+      <p class="lead"><b id="clh" hidden></b><span class="cura-pre">A cura del </span><b class="cura-doc">prof. Danilo Cerrato</b></p>
       <p class="conc-riga" hidden></p>
-      <p class="ist">Uno spazio per approfondire termini e definizioni. Per prepararti all'interrogazione usa la sezione <b>Preparazione all'interrogazione</b> nell'app.</p>
+      <p class="ist">Uno spazio per approfondire termini e definizioni.</p>
       <div id="hCerca">
         <form class="hcerca" id="hForm" role="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label for="hq" class="vh">Cerca nel glossario</label><input id="hq" type="search" placeholder="Cerca tra termini e definizioni…" autocomplete="off" enterkeyhint="search"><button type="submit">Cerca</button></form>
         <div class="prova-c" id="hSugg"></div>
@@ -292,8 +292,8 @@ footer .motto{font:500 italic 1.6rem var(--serif);color:var(--ink);margin-bottom
   </section>
   <footer>
     <div class="motto">Nomina sunt consequentia rerum</div>
-    <div id="piedeGl" hidden>Glossario realizzato dalle classi <span id="clf">3E e 3F</span> · <span class="cura-pre">a cura del </span><span class="cura-doc">prof. Danilo Cerrato</span><div class="conc-riga" hidden></div></div>
-    <div id="piedeTutti">I glossari delle nostre classi · Risorsa didattica curata dal prof. Danilo Cerrato</div>
+    <div id="piedeGl" hidden><span id="clf" hidden></span><span class="cura-pre">Glossario a cura del </span><span class="cura-doc">prof. Danilo Cerrato</span><div class="conc-riga" hidden></div></div>
+    <div id="piedeTutti">Risorsa didattica curata dal prof. Danilo Cerrato</div>
     <div class="mat-gl">Laboratorio odontotecnico</div>
   </footer>
 </main>
@@ -393,11 +393,11 @@ function disegnaTutti() {
   var el = document.getElementById('gls');
   if (!GL || !GL.length) { el.innerHTML = '<p class="nulla">Nessun glossario pubblicato per ora.</p>'; return; }
   var anni = GL.map(function (g) { return g.anno; }).filter(Boolean);
-  document.getElementById('tAnno').textContent = anni.length ? ' · a.s. ' + anni[0] : '';
+  document.getElementById('tAnno').textContent = '';
   el.innerHTML = GL.map(function (g) {
     var c = (g.colori && g.colori[0]) || '#1F5FA8';
     return '<a class="gl" href="/glossario?att=' + encodeURIComponent(g.id) + '" style="--c:' + esc(c) + '" data-gl="' + esc(g.id) + '"><div class="m">' + esc(g.materia || 'Glossario') + '</div><h2>' + esc(g.titolo) + '</h2>' +
-      '<div class="d">' + esc(g.docente) + (g.classi && g.classi.length ? ' · ' + (g.classi.length > 1 ? 'classi ' : 'classe ') + esc(elencoClassi(g.classi)) : '') + '</div>' +
+      '<div class="d">' + esc(g.docente) + '</div>' +
       (g.concessione ? '<div class="c">' + esc(g.concessione) + '</div>' : '') +
       '<div class="f"><span>' + (g.pubblicato ? g.definizioni + ' definizioni · ' + g.aree + (g.aree === 1 ? ' argomento' : ' argomenti') : '<span class="presto">Presto online</span>') + '</span><span>Apri ' + ICO.freccia + '</span></div></a>';
   }).join('');
@@ -407,9 +407,9 @@ function disegnaTutti() {
 function intestazione() {
   var cl = G.classiElenco && G.classiElenco.length ? G.classiElenco : Object.keys(G.classi || {});
   var tit = G.concessione ? (G.materia ? 'Glossario di ' + G.materia : 'Glossario') : 'Glossario odontotecnico';
-  document.getElementById('sottotit').textContent = (G.docente || 'Prof. Danilo Cerrato') + (cl.length ? ' · ' + (cl.length > 1 ? 'classi ' : 'classe ') + elencoClassi(cl) : '') + ' · a.s. ' + (G.anno || '');
+  document.getElementById('sottotit').textContent = 'A cura del ' + (G.docente || 'Prof. Danilo Cerrato');
   document.getElementById('tt').classList.add('una');
-  document.getElementById('hAnno').textContent = G.anno ? 'a.s. ' + G.anno : '';
+  document.getElementById('hAnno').textContent = '';
   document.getElementById('clh').textContent = elencoClassi(cl);
   document.getElementById('clf').textContent = elencoClassi(cl);
   document.querySelectorAll('.tit-gl').forEach(function (e) { e.textContent = tit; });
@@ -434,7 +434,7 @@ function edizioni() {
   if (E.length < 2 && !G.archiviata) { el.innerHTML = ''; return; }
   // di norma il glossario completo (tutte le edizioni insieme); dal menu si sceglie anche una sola edizione
   el.innerHTML = '<div class="edz"><label for="selEd">Edizione</label><select id="selEd"><option value=""' + (!ED ? ' selected' : '') + '>Tutte le edizioni (glossario completo)</option>' + E.map(function (e) {
-    return '<option value="' + esc(e.id) + '"' + (ED && e.id === (ED || cur) ? ' selected' : '') + '>' + esc(e.nome) + ' · a.s. ' + esc(e.as) + (e.inCorso ? ' (in corso)' : '') + '</option>'; }).join('') + '</select>' +
+    return '<option value="' + esc(e.id) + '"' + (ED && e.id === (ED || cur) ? ' selected' : '') + '>' + esc(e.nome) + (e.inCorso ? ' (in corso)' : '') + '</option>'; }).join('') + '</select>' +
     (G.archiviata ? '<span class="arch">Edizione archiviata: la consulti com\'era a lavoro concluso.</span>' : '') + '</div>';
   document.getElementById('selEd').onchange = function () {
     var v = this.value;
@@ -497,7 +497,7 @@ function lista() {
         return let + '<article class="voce' + (t.def ? '' : ' vuota') + '" id="t-' + esc(k) + '" data-k="' + esc(k) + '"><h3>' + evid(t.termine) + '</h3>' +
           (t.def ? '<p>' + evid(t.def) + '</p><div class="pie"><em>' + esc(t.autore) + '</em>' +
             (PARLA ? '<button data-az="ascolta">' + ICO.audio + 'Ascolta</button>' : '') + '<button data-az="link">' + ICO.link + 'Link</button><button data-az="salva" aria-pressed="' + si + '">' + ICO.stella + (si ? 'Salvato' : 'Salva') + '</button></div>'
-            : '<p>Definizione in preparazione.</p>') + '</article>';
+            : '<p>Definizione non ancora disponibile.</p>') + '</article>';
       }).join('') + '</section>';
   });
   document.getElementById('lista').innerHTML = h || (AREA === 'salvati' && !sv.length ? '<p class="nulla">Non hai ancora salvato nessun termine: tocca ☆ Salva accanto a una definizione.</p>' : G.nonPubblicato ? '<p class="nulla">Il glossario sarà online a breve.</p>' : '<p class="nulla">Nessun termine trovato per «' + esc(Q) + '».</p>');
@@ -767,7 +767,7 @@ disegnaInst();
 if (TUTTI) {
   document.getElementById('vTutti').hidden = false;
   document.getElementById('tTit').textContent = 'Glossari';
-  document.getElementById('sottotit').textContent = 'I glossari delle nostre classi · Risorsa didattica curata dal prof. Danilo Cerrato';
+  document.getElementById('sottotit').textContent = 'Risorsa didattica curata dal prof. Danilo Cerrato';
   carica({ azione: 'glossari' }, 'gl-c-glossari').then(function (d) { GL = d; disegnaTutti(); altezze(); })
     .catch(function () { document.getElementById('gls').innerHTML = '<p class="nulla">I glossari non sono raggiungibili in questo momento. Riprova tra poco.</p>'; });
 } else {
@@ -797,7 +797,7 @@ if (TUTTI) {
     fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'presenzapubblica', codice: cod }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         var b = document.getElementById('ripasso');
-        if (j && j.ok && j.dati && j.dati.nome && b) { b.textContent = 'Ciao ' + j.dati.nome + ': qui puoi approfondire. Per prepararti all\'interrogazione usa la Preparazione nell\'app'; b.hidden = false; setTimeout(function () { b.hidden = true; }, 6000); ping = ping2; }
+        if (j && j.ok && j.dati && j.dati.nome && b) { b.textContent = 'Ciao ' + j.dati.nome + ': buon approfondimento'; b.hidden = false; setTimeout(function () { b.hidden = true; }, 6000); ping = ping2; }
         else if (j && j.ok) ping = function () {}; // non è il codice di un alunno: nessun registro
       }).catch(function () {});
   };
