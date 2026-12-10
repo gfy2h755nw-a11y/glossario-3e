@@ -15,7 +15,7 @@ http.createServer(async (q, r) => {
   }
   if (p === '/wiki' || p.startsWith('/wiki/')) {
     const out = await require('../netlify/functions/wiki.js').handler({ httpMethod: q.method, path: p, queryStringParameters: Object.fromEntries(u.searchParams) });
-    r.writeHead(out.statusCode, out.headers || {}); return r.end(out.body);
+    r.writeHead(out.statusCode, out.headers || {}); return r.end(out.isBase64Encoded ? Buffer.from(out.body, 'base64') : out.body);
   }
   if (p === '/__store') { const o = {}; global.__DB_FINTO.forEach((m, c) => { o[c] = Object.fromEntries(m); }); r.writeHead(200, { 'Content-Type': 'application/json' }); return r.end(JSON.stringify(o)); }
   if (p === '/__patch') { const b = JSON.parse(body); const m = global.__DB_FINTO.get(b.col) || new Map(); global.__DB_FINTO.set(b.col, m); m.set(b.id, Object.assign({}, m.get(b.id) || {}, b.mod)); r.writeHead(200); return r.end('{}'); }

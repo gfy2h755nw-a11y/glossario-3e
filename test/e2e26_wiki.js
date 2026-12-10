@@ -36,6 +36,16 @@ const fs = require('fs');
   // reimportare non tocca le voci già online
   const imp2 = await api({ azione: 'wikiimporta', codice: cer, file });
   ck('reimportazione: le voci online restano', imp2.dati.saltate.length === 2, imp2.dati);
+  // immagini: caricamento (solo prof. Cerrato) e pagina /wiki/img/<id>.jpg
+  const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  ck('un alunno non carica immagini', !(await api({ azione: 'wikiimmagine', codice: alunni[0].codice, data: px })).ok);
+  const im = await api({ azione: 'wikiimmagine', codice: cer, data: px });
+  ck('immagine caricata', im.ok && /^[a-f0-9]{16}$/.test(im.dati.id), im);
+  const ri = await fetch(C.B + '/wiki/img/' + im.dati.id + '.jpg'); ck('immagine servita', ri.status === 200 && /image\/png/.test(ri.headers.get('content-type')));
+  ck('immagine inesistente: 404', (await fetch(C.B + '/wiki/img/0123456789abcdef.jpg')).status === 404);
+  const bz = (await api({ azione: 'wiki', codice: cer })).dati.voci.find((v) => v.id === 'smalto').bozza;
+  await api({ azione: 'wikiapprova', codice: cer, slug: 'smalto', bozza: Object.assign({}, bz, { figura: { img: im.dati.id, didascalia: 'Prova', credito: 'Foto di prova' } }) });
+  ck('figura nella voce online', new RegExp('/wiki/img/' + im.dati.id).test(await (await fetch(C.B + '/wiki/smalto')).text()));
   // rimanda e ritira
   ck('rimanda senza nota: errore', !(await api({ azione: 'wikirimanda', codice: cer, slug: 'polpa-dentale', nota: '' })).ok);
   ck('rimanda con nota', (await api({ azione: 'wikirimanda', codice: cer, slug: 'polpa-dentale', nota: 'Più semplice' })).dati.voce.stato === 'rimandata');

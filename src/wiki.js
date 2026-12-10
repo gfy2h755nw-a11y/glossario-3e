@@ -74,12 +74,46 @@ function wkEditor() {
     '<div><label class="wkl" for="wkI">In inglese</label><input id="wkI" value="' + esc(b.inglese) + '" oninput="wkCampo(\'inglese\',this.value)"></div>' +
     '<div><label class="wkl" for="wkF">Fonti</label><input id="wkF" value="' + esc(b.fonti) + '" oninput="wkCampo(\'fonti\',this.value)"></div></div>' +
     '<label class="wkl" for="wkS">Dati nel riquadro <i>(una riga per dato: «Etichetta: valore»)</i></label><textarea id="wkS" rows="3" oninput="wkScheda(this.value)">' + esc((b.scheda || []).map(function (r) { return r[0] + ': ' + r[1]; }).join('\n')) + '</textarea>' +
-    '<label class="wkl">Disegno nel riquadro</label><div class="wkg3"><select onchange="wkDisegno(\'tipo\',this.value)"><option value="">Nessun disegno</option>' + Object.keys(WK_TIPI).map(function (k) { return '<option value="' + k + '"' + (dg.tipo === k ? ' selected' : '') + '>' + WK_TIPI[k] + '</option>'; }).join('') + '</select>' +
+    wkBloccoImg('figura', 'Immagine del riquadro', 'Prende il posto del disegno. Puoi usare una figura importata o una tua foto.') +
+    wkBloccoImg('foto', 'Foto «Nel laboratorio»', 'Una tua foto di laboratorio: compare in fondo alla sezione «Nel laboratorio».') +
+    '<label class="wkl">Disegno nel riquadro <i>(si vede solo se non c\'è un\'immagine)</i></label><div class="wkg3"><select onchange="wkDisegno(\'tipo\',this.value)"><option value="">Nessun disegno</option>' + Object.keys(WK_TIPI).map(function (k) { return '<option value="' + k + '"' + (dg.tipo === k ? ' selected' : '') + '>' + WK_TIPI[k] + '</option>'; }).join('') + '</select>' +
     (dg.tipo ? '<select onchange="wkDisegno(\'evid\',this.value)"><option value="">Niente in risalto</option>' + ev.map(function (k) { return '<option value="' + k + '"' + (dg.evid === k ? ' selected' : '') + '>In risalto: ' + esc(WK_EVID[k] || k) + '</option>'; }).join('') + '</select>' +
       '<input placeholder="Didascalia" value="' + esc(dg.didascalia || '') + '" oninput="wkDisegno(\'didascalia\',this.value,1)">' : '') + '</div>' +
     '<label class="wkl">Voci correlate</label><div class="wkchips">' + (b.correlate || []).map(function (c, i) { return '<span>' + esc(c) + '<button onclick="wkCorr(' + i + ')" aria-label="Togli ' + esc(c) + '">×</button></span>'; }).join('') +
     '<input list="wkDl" placeholder="+ aggiungi" onchange="wkCorrAgg(this)"><datalist id="wkDl">' + WK.dati.termini.map(function (x) { return '<option value="' + esc(x.termine) + '">'; }).join('') + '</datalist></div>' +
     '<p class="muted" style="margin:8px 0 0;font-size:13px">Nel testo, <b>[[Smalto]]</b> o <b>[[Smalto|lo smalto]]</b> diventa un link alla voce, se è online; <b>*parola*</b> va in corsivo.</p>' + wkAzioni(v, st);
+}
+function wkBloccoImg(k, tit, aiuto) {
+  var x = WK.mod[k];
+  var h = '<label class="wkl">' + tit + '</label>';
+  if (!x) return h + '<div class="wkimg vuota"><span class="muted" style="font-size:13.5px">' + aiuto + '</span><label class="btn sec" style="cursor:pointer" for="wkF_' + k + '">Carica un\'immagine</label><input id="wkF_' + k + '" type="file" accept="image/*" style="display:none" onchange="wkFotoCarica(\'' + k + '\',this)"></div>';
+  return h + '<div class="wkimg"><img src="/wiki/img/' + esc(x.img) + '.jpg" alt=""><div class="stack" style="gap:6px;flex:1;min-width:0">' +
+    '<input placeholder="Didascalia" value="' + esc(x.didascalia || '') + '" oninput="wkImgCampo(\'' + k + '\',\'didascalia\',this.value)">' +
+    '<input placeholder="Autore e licenza (per le immagini non tue)" value="' + esc(x.credito || '') + '" oninput="wkImgCampo(\'' + k + '\',\'credito\',this.value)">' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap"><label class="btn sec" style="cursor:pointer;min-height:34px" for="wkF_' + k + '">Sostituisci con una tua foto</label><input id="wkF_' + k + '" type="file" accept="image/*" style="display:none" onchange="wkFotoCarica(\'' + k + '\',this)"><button class="btn sec" style="min-height:34px" onclick="wkImgTogli(\'' + k + '\')">Togli</button></div></div></div>';
+}
+function wkImgCampo(k, c, v) { if (WK.mod[k]) { WK.mod[k][c] = v; wkSporca(); } }
+function wkImgTogli(k) { WK.mod[k] = null; WK.sporca = true; vistaDocente(); }
+/* foto scelta dal docente: ridotta sul dispositivo (lato lungo 1400 px, JPEG) e salvata nell'archivio della wiki */
+function wkFotoCarica(k, inp) {
+  var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  toast('Preparo l\'immagine…');
+  var url = URL.createObjectURL(f), im = new Image();
+  im.onload = function () {
+    var max = 1400, sc = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    var q = 0.84, d = c.toDataURL('image/jpeg', q);
+    while (d.length > 900000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
+    api('wikiimmagine', { data: d }).then(function (r) {
+      var prima = WK.mod[k] || {};
+      WK.mod[k] = { img: r.id, didascalia: prima.didascalia || '', credito: k === 'foto' || !prima.credito ? 'Foto: prof. Danilo Cerrato' : prima.credito };
+      WK.sporca = true; vistaDocente(); toast('Immagine caricata: ricordati di salvare.');
+    }).catch(function (e) { toast(errMsg(e), true); });
+  };
+  im.onerror = function () { toast('Non riesco a leggere questa immagine.', true); };
+  im.src = url;
 }
 function wkAzioni(v, st) {
   return '<div class="wkaz"><button class="btn ok" onclick="wkApprova()">' + (v && v.pub ? 'Approva e aggiorna online' : 'Approva e pubblica') + '</button><button class="btn sec" onclick="wkSalva()">Salva' + (WK.sporca ? ' le modifiche' : '') + '</button>' +
@@ -143,14 +177,23 @@ function wkImporta(inp) {
     var n = (j && j.voci && j.voci.length) || 0;
     if (!n) return toast('Il file non contiene voci.', true);
     var manda = function (sovr) {
-      api('wikiimporta', { file: j, sovrascrivi: !!sovr }).then(function (x) {
+      var ids = Object.keys(j.immagini || {}), mappa = {}, i = 0;
+      var prossima = function () {
+        if (i >= ids.length) return Promise.resolve();
+        var k = ids[i++]; toast('Carico le immagini: ' + i + ' di ' + ids.length + '…');
+        return api('wikiimmagine', { data: j.immagini[k] }).then(function (r) { mappa[k] = r.id; return prossima(); });
+      };
+      prossima().then(function () {
+        (j.voci || []).forEach(function (v) { ['figura', 'foto'].forEach(function (c) { if (v[c] && mappa[v[c].img]) v[c].img = mappa[v[c].img]; }); });
+        return api('wikiimporta', { file: { voci: j.voci }, sovrascrivi: !!sovr });
+      }).then(function (x) {
         WK.dati = null; WK.sel = null; WK.sporca = false; vistaDocente();
         finestra('Bozze importate', '<p style="margin:0">' + x.importate + (x.importate === 1 ? ' bozza importata' : ' bozze importate') + ': le trovi tra le voci «da rivedere».</p>' +
           (x.saltate.length ? '<p style="margin:8px 0 0">Non toccate perché già online: ' + esc(x.saltate.join(', ')) + '.</p>' : '') +
           (x.sconosciute.length ? '<p style="margin:8px 0 0;color:#A33A2A">Non trovate nel glossario: ' + esc(x.sconosciute.join(', ')) + '.</p>' : ''), [], 'chiudi');
       }).catch(function (e) { toast(errMsg(e), true); });
     };
-    finestra('Importare ' + n + (n === 1 ? ' bozza?' : ' bozze?'), '<p style="margin:0">Dal file «' + esc(f.name) + '». Le bozze non vanno online: restano qui finché non le approvi. Le voci già online non cambiano.</p>', [{ t: 'Importa', f: function () { manda(false); } }]);
+    finestra('Importare ' + n + (n === 1 ? ' bozza?' : ' bozze?'), '<p style="margin:0">Dal file «' + esc(f.name) + '»' + (j.immagini ? ', con ' + Object.keys(j.immagini).length + ' immagini' : '') + '. Le bozze non vanno online: restano qui finché non le approvi. Le voci già online non cambiano.</p>', [{ t: 'Importa', f: function () { manda(false); } }]);
   };
   r.readAsText(f);
 }

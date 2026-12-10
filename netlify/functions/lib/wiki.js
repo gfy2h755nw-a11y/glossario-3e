@@ -45,8 +45,16 @@ function pulisci(b) {
   out.scheda = (Array.isArray(b.scheda) ? b.scheda : []).filter((r) => Array.isArray(r) && r[0] && r[1]).slice(0, 8).map((r) => [String(r[0]).trim().slice(0, 40), String(r[1]).trim().slice(0, 240)]);
   out.correlate = (Array.isArray(b.correlate) ? b.correlate : []).map((x) => String(x || '').trim()).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, 12);
   const dg = b.disegno && typeof b.disegno === 'object' ? b.disegno : null;
+  out.figura = pulisciImg(b.figura);
+  out.foto = pulisciImg(b.foto);
   out.disegno = dg && DIS.TIPI.indexOf(dg.tipo) >= 0 ? { tipo: dg.tipo, evid: String(dg.evid || '').slice(0, 30), didascalia: String(dg.didascalia || '').trim().slice(0, 160) } : null;
   return out;
+}
+/* immagine archiviata nella wiki (collezione wikiimg): { img: id, didascalia, credito } */
+const ID_IMG = /^[a-f0-9]{16}$/;
+function pulisciImg(x) {
+  if (!x || typeof x !== 'object' || !ID_IMG.test(String(x.img || ''))) return null;
+  return { img: String(x.img), didascalia: String(x.didascalia || '').trim().slice(0, 400), credito: String(x.credito || '').trim().slice(0, 300) };
 }
 const uguali = (a, b) => JSON.stringify(pulisci(a)) === JSON.stringify(pulisci(b));
 
@@ -139,6 +147,21 @@ async function importa(d, p, main) {
   return { importate: scrivi.length, saltate, sconosciute };
 }
 
+/* immagine caricata (foto del docente o figura importata): JPEG o PNG in base64, al massimo ~700 KB */
+async function immagine(d, p, main) {
+  await soloAdmin(d, p);
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(p.data || ''));
+  if (!m) err('Immagine non valida: usa una foto JPEG o PNG.');
+  if (m[2].length > 950000) err('Immagine troppo grande: al massimo 700 KB.');
+  const id = require('crypto').createHash('sha1').update(m[2]).digest('hex').slice(0, 16);
+  if (!(await main.leggiImmagineWiki(id))) await main.scriviImmagineWiki(id, { tipo: m[1], dati: m[2], agg: oggi() });
+  return { id };
+}
+async function immaginePubblica(main, id) {
+  if (!ID_IMG.test(String(id || ''))) return null;
+  return main.leggiImmagineWiki(id);
+}
+
 /* anteprima della voce com'è nella bozza, con i link alle voci già online */
 async function anteprima(d, p, main) {
   await soloAdmin(d, p);
@@ -199,7 +222,8 @@ article p{font-size:16.5px;line-height:1.68;margin:0 0 11px;max-width:72ch}
 .cards b{display:block;color:var(--link);font-size:15px}.cards span{font-size:13px;color:var(--muto);line-height:1.4;display:block;margin-top:3px}
 .rev{margin-top:20px;font-size:13px;color:var(--muto);border-top:1px solid var(--linea);padding-top:10px}.fonti{font-size:13.5px;color:var(--muto)}
 .ib{width:330px;background:#fff;border:1px solid #DDD6C8;border-radius:14px;overflow:hidden;flex:none}.ibh{color:#fff;font:700 20px/1.25 'Source Serif 4',Georgia,serif;padding:10px 16px}
-.ibimg{padding:10px 10px 6px;text-align:center;border-bottom:1px solid #EEE8DD}.ibimg svg{width:100%;height:auto}.ibimg span{display:block;font-size:12.5px;color:var(--muto);line-height:1.35;padding:2px 6px}
+.ibimg{padding:10px 10px 6px;text-align:center;border-bottom:1px solid #EEE8DD}.ibimg{margin:0}.ibimg svg,.ibimg img{width:100%;height:auto;display:block;border-radius:6px}.ibimg em{display:block;font-size:11.5px;color:#8A8F98;font-style:normal;line-height:1.35;margin-top:4px;padding:0 6px}
+.foto{margin:14px 0 6px;max-width:560px}.foto img{width:100%;height:auto;border-radius:10px;border:1px solid var(--linea);display:block}.foto figcaption{font-size:13.5px;color:var(--muto);margin-top:6px;line-height:1.45}.foto em{font-style:normal;color:#8A8F98;font-size:12px}.ibimg span{display:block;font-size:12.5px;color:var(--muto);line-height:1.35;padding:2px 6px}
 dl{margin:0;padding:10px 16px 14px;display:grid;grid-template-columns:104px 1fr;gap:7px 10px;font-size:14px;line-height:1.45}dt{color:var(--muto);font-weight:700}dd{margin:0;min-width:0}
 .piede{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muto)}
 .areah{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px;border-bottom:2px solid var(--c);padding-bottom:4px}.areah b{font:700 22px 'Source Serif 4',Georgia,serif}.areah span{color:var(--muto);font-size:13px}
@@ -221,6 +245,8 @@ function htmlVoce(v, ind, s) {
   const lead = def ? '<b>' + esc(v.termine) + '</b>: ' + esc(def.charAt(0).toLowerCase() + def.slice(1)) : '';
   const corr = (v.correlate || []).map((x) => slug(x)).filter((k) => k !== s && ind[k]);
   const svg = v.disegno ? DIS.disegno(v.disegno) : '';
+  const fig = v.figura ? '<figure class="ibimg"><img src="/wiki/img/' + v.figura.img + '.jpg" alt="' + esc(v.figura.didascalia || v.termine) + '" loading="lazy">' + (v.figura.didascalia ? '<span>' + testo(v.figura.didascalia, ind, true) + '</span>' : '') + (v.figura.credito ? '<em>' + esc(v.figura.credito) + '</em>' : '') + '</figure>' : '';
+  const foto = v.foto ? '<figure class="foto"><img src="/wiki/img/' + v.foto.img + '.jpg" alt="' + esc(v.foto.didascalia || v.termine) + '" loading="lazy">' + (v.foto.didascalia || v.foto.credito ? '<figcaption>' + (v.foto.didascalia ? testo(v.foto.didascalia, ind, true) : '') + (v.foto.credito ? ' <em>' + esc(v.foto.credito) + '</em>' : '') + '</figcaption>' : '') + '</figure>' : '';
   const righe = [['Area', esc(a.it)]];
   if (v.inglese) righe.push(['In inglese', testo(v.inglese, ind, true)]);
   if (v.etimologia) righe.push(['Etimologia', testo(v.etimologia, ind, true)]);
@@ -229,12 +255,12 @@ function htmlVoce(v, ind, s) {
     '<h1>' + esc(v.termine) + '</h1><div class="sub">Voce del glossario · ' + esc(a.it) + '</div><div class="cols"><article>' +
     (lead ? '<p class="lead">' + lead + '</p>' : '') +
     (v.approfondimento ? '<h2>Approfondimento</h2>' + testo(v.approfondimento, ind) : '') +
-    (v.laboratorio ? '<h2>Nel laboratorio</h2>' + testo(v.laboratorio, ind) : '') +
+    (v.laboratorio || foto ? '<h2>Nel laboratorio</h2>' + testo(v.laboratorio, ind) + foto : '') +
     (corr.length ? '<h2>Voci correlate</h2><div class="cards">' + corr.map((k) => '<a href="/wiki/' + k + '"><b>' + esc(ind[k].t) + '</b><span>' + esc(ind[k].d.length > 92 ? ind[k].d.slice(0, 90).replace(/\s+\S*$/, '') + '…' : ind[k].d) + '</span></a>').join('') + '</div>' : '') +
     (v.fonti ? '<h2>Fonti</h2><p class="fonti">' + testo(v.fonti, ind, true) + '</p>' : '') +
     '<div class="rev">Voce rivista e approvata il ' + dataIt(v.il) + ' · prof. Danilo Cerrato</div></article>' +
     '<aside class="ib"><div class="ibh" style="background:' + esc(a.colore) + '">' + esc(v.termine) + '</div>' +
-    (svg ? '<div class="ibimg">' + svg + (v.disegno.didascalia ? '<span>' + esc(v.disegno.didascalia) + '</span>' : '') + '</div>' : '') +
+    (fig || (svg ? '<div class="ibimg">' + svg + (v.disegno.didascalia ? '<span>' + esc(v.disegno.didascalia) + '</span>' : '') + '</div>' : '')) +
     '<dl>' + righe.map((r) => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl></aside></div></main>';
   return pagina(v.termine + ' · Glossario odontotecnico', def || ('Voce del glossario odontotecnico: ' + v.termine), corpo);
 }
@@ -257,4 +283,4 @@ function html404() {
   return pagina('Voce non trovata · Glossario odontotecnico', 'Voce non trovata', '<main class="wrap"><h1>Voce non trovata</h1><div class="sub">Questa voce non esiste o non è ancora online.</div><p><a href="/wiki">Tutte le voci della wiki</a> · <a href="/glossario">Il glossario</a></p></main>');
 }
 
-module.exports = { slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };
+module.exports = { immagine, immaginePubblica, slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };

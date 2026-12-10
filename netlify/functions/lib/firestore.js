@@ -103,6 +103,8 @@ function db(spazio) {
     async leggiVoceWiki(id) { const s = await f.collection('wiki').doc(String(id)).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null; },
     async scriviVoceWiki(id, dati) { await f.collection('wiki').doc(String(id)).set(dati); },
     async scriviVociWiki(elenco) { for (let i = 0; i < elenco.length; i += 400) { const b = f.batch(); elenco.slice(i, i + 400).forEach((v) => { const { id, ...r } = v; b.set(f.collection('wiki').doc(String(id)), r); }); await b.commit(); } },
+    async leggiImmagineWiki(id) { const s = await f.collection('wikiimg').doc(String(id)).get(); return s.exists ? s.data() : null; },
+    async scriviImmagineWiki(id, dati) { await f.collection('wikiimg').doc(String(id)).set(dati); },
     async leggiIndiceWiki() { const s = await f.collection(COL.config).doc('_wikiindice').get(); return s.exists ? s.data() : null; },
     async scriviIndiceWiki(dati) { await f.collection(COL.config).doc('_wikiindice').set(dati); },
     async leggiBanca() { const s = await f.collection(COL.config).doc('_banca').get(); return s.exists ? s.data() : null; },
