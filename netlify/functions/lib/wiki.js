@@ -54,7 +54,7 @@ function pulisci(b) {
 const ID_IMG = /^[a-f0-9]{16}$/;
 function pulisciImg(x) {
   if (!x || typeof x !== 'object' || !ID_IMG.test(String(x.img || ''))) return null;
-  return { img: String(x.img), didascalia: String(x.didascalia || '').trim().slice(0, 400), credito: String(x.credito || '').trim().slice(0, 300) };
+  return { img: String(x.img), didascalia: String(x.didascalia || '').trim().slice(0, 400), credito: String(x.credito || '').trim().slice(0, 300), larga: !!x.larga };
 }
 const uguali = (a, b) => JSON.stringify(pulisci(a)) === JSON.stringify(pulisci(b));
 
@@ -223,6 +223,7 @@ article p{font-size:16.5px;line-height:1.68;margin:0 0 11px;max-width:72ch}
 .rev{margin-top:20px;font-size:13px;color:var(--muto);border-top:1px solid var(--linea);padding-top:10px}.fonti{font-size:13.5px;color:var(--muto)}
 .ib{width:330px;background:#fff;border:1px solid #DDD6C8;border-radius:14px;overflow:hidden;flex:none}.ibh{color:#fff;font:700 20px/1.25 'Source Serif 4',Georgia,serif;padding:10px 16px}
 .ibimg{padding:10px 10px 6px;text-align:center;border-bottom:1px solid #EEE8DD}.ibimg{margin:0}.ibimg svg,.ibimg img{width:100%;height:auto;display:block;border-radius:6px}.ibimg em{display:block;font-size:11.5px;color:#8A8F98;font-style:normal;line-height:1.35;margin-top:4px;padding:0 6px}
+.larga{margin:16px 0 8px}.larga img{width:100%;height:auto;display:block;border:1px solid var(--linea);border-radius:10px;background:#fff}.larga span{display:block;font-size:13.5px;color:var(--muto);margin-top:6px;line-height:1.45}.larga em{display:block;font-size:12px;color:#8A8F98;font-style:normal}.ibimg a,.larga a{border:0}
 .foto{margin:14px 0 6px;max-width:560px}.foto img{width:100%;height:auto;border-radius:10px;border:1px solid var(--linea);display:block}.foto figcaption{font-size:13.5px;color:var(--muto);margin-top:6px;line-height:1.45}.foto em{font-style:normal;color:#8A8F98;font-size:12px}.ibimg span{display:block;font-size:12.5px;color:var(--muto);line-height:1.35;padding:2px 6px}
 dl{margin:0;padding:10px 16px 14px;display:grid;grid-template-columns:104px 1fr;gap:7px 10px;font-size:14px;line-height:1.45}dt{color:var(--muto);font-weight:700}dd{margin:0;min-width:0}
 .piede{max-width:1180px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--muto)}
@@ -245,7 +246,9 @@ function htmlVoce(v, ind, s) {
   const lead = def ? '<b>' + esc(v.termine) + '</b>: ' + esc(def.charAt(0).toLowerCase() + def.slice(1)) : '';
   const corr = (v.correlate || []).map((x) => slug(x)).filter((k) => k !== s && ind[k]);
   const svg = v.disegno ? DIS.disegno(v.disegno) : '';
-  const fig = v.figura ? '<figure class="ibimg"><img src="/wiki/img/' + v.figura.img + '.jpg" alt="' + esc(v.figura.didascalia || v.termine) + '" loading="lazy">' + (v.figura.didascalia ? '<span>' + testo(v.figura.didascalia, ind, true) + '</span>' : '') + (v.figura.credito ? '<em>' + esc(v.figura.credito) + '</em>' : '') + '</figure>' : '';
+  const imgF = (f, cl) => '<figure class="' + cl + '"><a href="/wiki/img/' + f.img + '.jpg" target="_blank" rel="noopener" title="Apri l\'immagine grande"><img src="/wiki/img/' + f.img + '.jpg" alt="' + esc(f.didascalia || v.termine) + '" loading="lazy"></a>' + (f.didascalia ? '<span>' + testo(f.didascalia, ind, true) + '</span>' : '') + (f.credito ? '<em>' + esc(f.credito) + '</em>' : '') + '</figure>';
+  const fig = v.figura && !v.figura.larga ? imgF(v.figura, 'ibimg') : '';
+  const figLarga = v.figura && v.figura.larga ? imgF(v.figura, 'larga') : '';
   const foto = v.foto ? '<figure class="foto"><img src="/wiki/img/' + v.foto.img + '.jpg" alt="' + esc(v.foto.didascalia || v.termine) + '" loading="lazy">' + (v.foto.didascalia || v.foto.credito ? '<figcaption>' + (v.foto.didascalia ? testo(v.foto.didascalia, ind, true) : '') + (v.foto.credito ? ' <em>' + esc(v.foto.credito) + '</em>' : '') + '</figcaption>' : '') + '</figure>' : '';
   const righe = [['Area', esc(a.it)]];
   if (v.inglese) righe.push(['In inglese', testo(v.inglese, ind, true)]);
@@ -253,7 +256,7 @@ function htmlVoce(v, ind, s) {
   (v.scheda || []).forEach((r) => righe.push([esc(r[0]), testo(r[1], ind, true)]));
   const corpo = '<main class="wrap"><div class="bc"><a href="/wiki">Wiki</a> › <a href="/wiki#area' + a.n + '" style="color:' + esc(a.colore) + '">' + esc(a.it) + '</a> › ' + esc(v.termine) + '</div>' +
     '<h1>' + esc(v.termine) + '</h1><div class="sub">Voce del glossario · ' + esc(a.it) + '</div><div class="cols"><article>' +
-    (lead ? '<p class="lead">' + lead + '</p>' : '') +
+    (lead ? '<p class="lead">' + lead + '</p>' : '') + figLarga +
     (v.approfondimento ? '<h2>Approfondimento</h2>' + testo(v.approfondimento, ind) : '') +
     (v.laboratorio || foto ? '<h2>Nel laboratorio</h2>' + testo(v.laboratorio, ind) + foto : '') +
     (corr.length ? '<h2>Voci correlate</h2><div class="cards">' + corr.map((k) => '<a href="/wiki/' + k + '"><b>' + esc(ind[k].t) + '</b><span>' + esc(ind[k].d.length > 92 ? ind[k].d.slice(0, 90).replace(/\s+\S*$/, '') + '…' : ind[k].d) + '</span></a>').join('') + '</div>' : '') +
