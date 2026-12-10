@@ -32,7 +32,7 @@ function paginaWiki() {
     '<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sec" href="/wiki" target="_blank" rel="noopener">Apri la wiki</a>' +
     (cnt.rimandata ? '<button class="btn sec" onclick="wkEsporta()">Scarica le voci da riscrivere</button>' : '') +
     '<label class="btn" for="wkFile" style="cursor:pointer">Importa bozze</label><input id="wkFile" type="file" accept=".json,application/json" style="display:none" onchange="wkImporta(this)"></div></div>' +
-    '<div class="wkkp">' + kp.map(function (k) { return '<div><b style="color:' + k[2] + '">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' +
+    wkPronteHtml() + '<div class="wkkp">' + kp.map(function (k) { return '<div><b style="color:' + k[2] + '">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('') + '</div>' +
     '<div class="wkfl">' + D.aree.map(function (a) { return pill(WK.area === a.n, (a.n < 10 ? '0' : '') + a.n + ' ' + esc(a.it.split(/[ :]/)[0]), 'wkFiltro(\'area\',' + a.n + ')'); }).join('') + pill(WK.area === 'tutte', 'Tutte le aree', 'wkFiltro(\'area\',\'tutte\')') +
     '<span class="wksep"></span>' + [['tutte', 'Tutti gli stati'], ['rivedere', 'Da rivedere'], ['riscrivere', 'Da riscrivere'], ['approvate', 'Approvate'], ['senza', 'Senza bozza']].map(function (s) { return pill(WK.stato === s[0], s[1], 'wkFiltro(\'stato\',\'' + s[0] + '\')'); }).join('') +
     '<input class="wkq" type="search" placeholder="Cerca una voce…" value="' + esc(WK.q) + '" oninput="WK.q=this.value;wkLista()"></div>' +
@@ -177,16 +177,7 @@ function wkImporta(inp) {
     var n = (j && j.voci && j.voci.length) || 0;
     if (!n) return toast('Il file non contiene voci.', true);
     var manda = function (sovr) {
-      var ids = Object.keys(j.immagini || {}), mappa = {}, i = 0;
-      var prossima = function () {
-        if (i >= ids.length) return Promise.resolve();
-        var k = ids[i++]; toast('Carico le immagini: ' + i + ' di ' + ids.length + '…');
-        return api('wikiimmagine', { data: j.immagini[k] }).then(function (r) { mappa[k] = r.id; return prossima(); });
-      };
-      prossima().then(function () {
-        (j.voci || []).forEach(function (v) { ['figura', 'foto'].forEach(function (c) { if (v[c] && mappa[v[c].img]) v[c].img = mappa[v[c].img]; }); });
-        return api('wikiimporta', { file: { voci: j.voci }, sovrascrivi: !!sovr });
-      }).then(function (x) {
+      wkInvia(j, { sovrascrivi: !!sovr, avviso: '' }).then(function (x) {
         WK.dati = null; WK.sel = null; WK.sporca = false; vistaDocente();
         finestra('Bozze importate', '<p style="margin:0">' + x.importate + (x.importate === 1 ? ' bozza importata' : ' bozze importate') + ': le trovi tra le voci «da rivedere».</p>' +
           (x.saltate.length ? '<p style="margin:8px 0 0">Non toccate perché già online: ' + esc(x.saltate.join(', ')) + '.</p>' : '') +
@@ -196,6 +187,44 @@ function wkImporta(inp) {
     finestra('Importare ' + n + (n === 1 ? ' bozza?' : ' bozze?'), '<p style="margin:0">Dal file «' + esc(f.name) + '»' + (j.immagini ? ', con ' + Object.keys(j.immagini).length + ' immagini' : '') + '. Le bozze non vanno online: restano qui finché non le approvi. Le voci già online non cambiano.</p>', [{ t: 'Importa', f: function () { manda(false); } }]);
   };
   r.readAsText(f);
+}
+/* carica un file di bozze: prima le immagini una per una, poi le voci con gli id definitivi */
+function wkInvia(j, o) {
+  var ids = Object.keys(j.immagini || {}), mappa = {}, i = 0;
+  var prossima = function () {
+    if (i >= ids.length) return Promise.resolve();
+    var k = ids[i++]; toast((o.avviso || '') + 'carico le immagini: ' + i + ' di ' + ids.length + '…');
+    return api('wikiimmagine', { data: j.immagini[k] }).then(function (r) { mappa[k] = r.id; return prossima(); });
+  };
+  return prossima().then(function () {
+    (j.voci || []).forEach(function (v) { ['figura', 'foto'].forEach(function (c) { if (v[c] && mappa[v[c].img]) v[c].img = mappa[v[c].img]; }); });
+    return api('wikiimporta', { file: { voci: j.voci }, sovrascrivi: !!o.sovrascrivi, lotto: o.lotto || '' });
+  });
+}
+/* bozze preparate da Claude e pubblicate con il sito: si caricano con un clic, una volta sola per area */
+var WK_LOTTO = '20261211';
+function wkPronte() { var l = (WK.dati && WK.dati.lotti) || {}; return [1, 2, 3, 4].filter(function (a) { return !l['claude-' + WK_LOTTO + '-a' + a]; }); }
+function wkPronteHtml() {
+  var p = wkPronte(); if (!p.length) return '';
+  return '<div class="wkpronte"><div><b>Bozze di Claude pronte da caricare</b><span>' + (p.length === 4 ? 'Tutte e 4 le aree' : 'Aree ' + p.join(', ')) + ': testi e tavole originali. Sostituiscono le bozze non ancora approvate; le voci online non cambiano.</span></div>' +
+    '<button class="btn" onclick="wkCaricaPronte()">Carica le bozze</button></div>';
+}
+function wkCaricaPronte() {
+  var p = wkPronte(); if (!p.length) return;
+  finestra('Caricare le bozze di Claude?', '<p style="margin:0">Aree ' + p.join(', ') + ', con testi e tavole. Ci vuole qualche minuto: tieni aperta questa pagina finché non compare il messaggio di fine. Se si interrompe, ripremi il pulsante: riparte dalle aree mancanti.</p>', [{ t: 'Carica', f: function () {
+    var tot = 0, i = 0;
+    var area = function () {
+      if (i >= p.length) return Promise.resolve();
+      var a = p[i++];
+      return fetch('/wiki-bozze/area' + a + '.json?v=' + WK_LOTTO, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('File dell\'area ' + a + ' non trovato.'); return r.json(); })
+        .then(function (j) { return wkInvia(j, { avviso: 'Area ' + a + ': ', lotto: 'claude-' + WK_LOTTO + '-a' + a }); })
+        .then(function (x) { tot += x.importate; return area(); });
+    };
+    area().then(function () {
+      WK.dati = null; WK.sel = null; WK.sporca = false; vistaDocente();
+      finestra('Bozze caricate', '<p style="margin:0">' + tot + ' bozze caricate con le loro tavole: le trovi tra le voci «da rivedere», area per area.</p>', [], 'chiudi');
+    }).catch(function (e) { WK.dati = null; vistaDocente(); toast(errMsg(e), true); });
+  } }]);
 }
 function wkEsporta() {
   var out = { voci: wkRighe().filter(function (r) { return r.st === 'rimandata'; }).map(function (r) { return Object.assign({ termine: r.t.termine, nota: r.v.nota }, r.v.bozza); }) };

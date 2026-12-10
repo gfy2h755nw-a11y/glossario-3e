@@ -62,9 +62,9 @@ const uguali = (a, b) => JSON.stringify(pulisci(a)) === JSON.stringify(pulisci(b
 async function soloAdmin(d, p) { await logica.verificaAdmin(d, p.codice); }
 async function elenco(d, p, main) {
   await soloAdmin(d, p);
-  const [voci, defs] = await Promise.all([main.leggiWiki(), definizioniPubbliche(main)]);
+  const [voci, defs, lotti] = await Promise.all([main.leggiWiki(), definizioniPubbliche(main), main.leggiLottiWiki ? main.leggiLottiWiki().catch(() => ({})) : {}]);
   const termini = catalogo().map((t) => Object.assign(t, { def: defs[t.slug] || t.rif, daStudenti: !!defs[t.slug] }));
-  return { termini, voci, aree: DATI.AREE.map((a) => ({ n: a.n, it: a.it, colore: a.colore })), disegni: DIS.EVID };
+  return { termini, voci, lotti, aree: DATI.AREE.map((a) => ({ n: a.n, it: a.it, colore: a.colore })), disegni: DIS.EVID };
 }
 function termineDi(s) { const t = catalogo().find((x) => x.slug === s); if (!t) err('Voce non trovata nel glossario.'); return t; }
 async function salva(d, p, main) {
@@ -144,6 +144,8 @@ async function importa(d, p, main) {
     scrivi.push(v);
   });
   if (scrivi.length) await main.scriviVociWiki(scrivi);
+  const lotto = String(p.lotto || '').replace(/[^\w.-]/g, '').slice(0, 40);
+  if (lotto && main.segnaLottoWiki) await main.segnaLottoWiki(lotto, { quando: oggi(), importate: scrivi.length });
   return { importate: scrivi.length, saltate, sconosciute };
 }
 

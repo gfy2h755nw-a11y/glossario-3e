@@ -469,3 +469,6 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .wkimg{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px;background:#FBFCFC}
 .wkimg img{width:150px;height:auto;max-height:180px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);flex:none}
 .wkimg.vuota{align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.wkpronte{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid #E3C98F;background:#FBF4E4;border-radius:12px}
+.wkpronte b{display:block;font-size:15px}.wkpronte span{font-size:14px;color:var(--muted)}

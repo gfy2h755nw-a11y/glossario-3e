@@ -107,6 +107,8 @@ function db(spazio) {
     async scriviImmagineWiki(id, dati) { await f.collection('wikiimg').doc(String(id)).set(dati); },
     async leggiIndiceWiki() { const s = await f.collection(COL.config).doc('_wikiindice').get(); return s.exists ? s.data() : null; },
     async scriviIndiceWiki(dati) { await f.collection(COL.config).doc('_wikiindice').set(dati); },
+    async leggiLottiWiki() { const s = await f.collection(COL.config).doc('_wikilotti').get(); return s.exists ? (s.data().lotti || {}) : {}; },
+    async segnaLottoWiki(k, v) { const s = await f.collection(COL.config).doc('_wikilotti').get(); const lotti = s.exists ? (s.data().lotti || {}) : {}; lotti[k] = v; await f.collection(COL.config).doc('_wikilotti').set({ lotti }); },
     async leggiBanca() { const s = await f.collection(COL.config).doc('_banca').get(); return s.exists ? s.data() : null; },
     async scriviBanca(dati) { await f.collection(COL.config).doc('_banca').set(dati); },
     /* elenco delle attività parallele (senza la principale) */
