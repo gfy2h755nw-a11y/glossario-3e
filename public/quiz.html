@@ -819,7 +819,7 @@ var Quiz = (function () {
       '<div id="qzEs" aria-live="polite"></div></div>';
     stop();
     // la domanda è sullo schermo: da qui uscire senza rispondere conta come risposta non data
-    if (!tieniTempo && d.id) requestAnimationFrame(function () { if (dom === d) chiama({ azione: 'quizvista', codice: cod, tok: tok, id: d.id }).catch(function () {}); });
+    // (11/12/2026: la segna il server quando consegna la domanda, il telefono non manda più nulla)
     if (Quiz._avviso) { var av = document.createElement('div'); av.className = 'qz-avviso'; av.innerHTML = Quiz._avviso; box().insertBefore(av, box().children[1] || null); Quiz._avviso = ''; }
     if (senza) { if (!tieniTempo) window.scrollTo(0, 0); return; }
     if (!tieniTempo) window.scrollTo(0, 0);
@@ -834,7 +834,7 @@ var Quiz = (function () {
     };
     var parti = function () {
       if (dom !== d || !document.getElementById('qzTi')) return;
-      if (!tieniTempo || !scad) scad = Date.now() + tot;
+      if (!tieniTempo || !scad) scad = Date.now() + (d.restano != null ? Math.min(d.restano, tot) : tot);
       var r = Math.max(0, scad - Date.now());
       b.style.transition = 'none'; b.style.width = (r / tot * 100) + '%'; void b.offsetWidth;
       b.style.transition = 'width ' + r + 'ms linear'; b.style.width = '0%';
@@ -852,17 +852,19 @@ var Quiz = (function () {
     if (attesa || !dom) return; attesa = true; stop();
     [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { b.disabled = true; });
     var giaSuperato = terminato();
-    chiama({ azione: 'quizrisposta', codice: cod, scelta: l, pausa: Quiz._pausa || 0, tok: tok }).then(function (d) {
+    chiama({ azione: 'quizrisposta', codice: cod, scelta: l, tok: tok, v2: 1 }).then(function (d) {
       Quiz._pausa = 0; st = d.stato; ses = d.sessione;
       if (!giaSuperato && terminato()) { [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { if (b.getAttribute('data-l') === d.esito.giusta) b.className = 'qz-op ok'; }); return setTimeout(fatto, 900); }
       var e = d.esito;
       [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { var x = b.getAttribute('data-l'); if (e.corretta && x === e.giusta) b.className = 'qz-op ok'; else if (!e.corretta && x === l) b.className = 'qz-op no'; });
-      var t0 = Date.now(), prossima = d.domanda;
+      var prossima = true;
       document.getElementById('qzEs').innerHTML = '<div class="qz-es" style="color:' + (e.corretta ? '#1F7A3D' : '#B3261E') + '">' + (e.corretta ? 'Giusto!' : (e.scaduta ? 'Tempo scaduto' : 'Sbagliato') + (!e.persi ? '.' : st.indovinati === 0 ? ': perdi ' + (e.persi === 1 ? 'l\'unico termine indovinato' : 'i ' + e.persi + ' termini indovinati') + ' e torni a zero.' : ': torni indietro di ' + e.persi + ' termini. Ora sei a ' + st.indovinati + ' su ' + st.soglia + '.')) + '</div>' +
         (!e.corretta && !st.superata ? '<p class="qz-area" style="margin:0 0 10px">La risposta giusta non viene mostrata: ripassa «' + esc(e.termine) + '», tornerà.</p>' : '') +
         '<button class="qz-btn" id="qzAvanti">Prossimo termine</button>';
-      var avanti = function () { if (!prossima || !dom) return; var p = prossima; prossima = null; clearTimeout(auto); avantiT = null; Quiz._pausa = Math.min(Date.now() - t0, 15000); domanda(p); };
-      var auto = avantiT = setTimeout(avanti, 15000); // oltre 15 secondi di pausa il tempo della domanda successiva partirebbe comunque
+      // la domanda successiva arriva dal server solo ora: da qui parte il suo tempo e, se si esce senza rispondere, conta come non data
+      var avanti = function () { if (!prossima || !dom) return; prossima = null; clearTimeout(auto); avantiT = null; var b2 = document.getElementById('qzAvanti'); if (b2) { b2.disabled = true; b2.textContent = 'Carico…'; }
+        chiama({ azione: 'quizdomanda', codice: cod, tok: tok }).then(function (x) { if (dom) domanda(x.domanda); }).catch(function (e) { accesso(e.message); }); };
+      var auto = avantiT = setTimeout(avanti, 15000); // dopo 15 secondi si passa comunque alla domanda successiva
       var b = document.getElementById('qzAvanti'); b.onclick = avanti; b.focus();
       var nm = document.getElementById('qzNum'); if (nm) nm.innerHTML = numeri();
     }).catch(function (e) { accesso(e.message); });
@@ -875,7 +877,7 @@ var Quiz = (function () {
     stop();
     if (dom && !attesa && document.querySelector('.qz-op:not([disabled])')) {
       attesa = true; [].forEach.call(document.querySelectorAll('.qz-op'), function (b) { b.disabled = true; });
-      chiama({ azione: 'quizrisposta', codice: cod, scelta: '', pausa: Quiz._pausa || 0, tok: tok }).then(function (d) {
+      chiama({ azione: 'quizrisposta', codice: cod, scelta: '', tok: tok, v2: 1 }).then(function (d) {
         Quiz._pausa = 0; st = d.stato; ses = d.sessione; ses._termina = d.esito; attesa = false; chiudi();
       }).catch(function (e) { accesso(e.message); });
       return;

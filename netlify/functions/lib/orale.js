@@ -141,16 +141,8 @@ function nuovaDomanda(cat, q, stessa, nOpz) {
   const o = [t.k], testi = { [voci[t.k][1]]: 1 };
   altri.forEach((k) => { if (o.length < (nOpz || QUIZ.opzioni) && !testi[voci[k][1]]) { testi[voci[k][1]] = 1; o.push(k); } });
   for (let x = o.length - 1; x > 0; x--) { const y = caso(x + 1); [o[x], o[y]] = [o[y], o[x]]; }
-  // posizione della risposta giusta: mai la stessa della domanda prima e, tra le altre, una di quelle uscite meno
-  // nelle ultime domande, così si distribuisce in modo uniforme tra 1, 2, 3 e 4 senza schemi prevedibili
-  const st = (q.pos || []).slice(-8), ultima = st.length ? st[st.length - 1] : -1;
-  const conta = o.map((x, i) => st.filter((v) => v === i).length);
-  const ammesse = o.map((x, i) => i).filter((i) => i !== ultima || o.length < 2);
-  const meno = Math.min.apply(null, ammesse.map((i) => conta[i]));
-  const scelte = ammesse.filter((i) => conta[i] <= meno + 1 && (conta[i] === meno || caso(2) === 0));
-  const pos = scelte.length ? scelte[caso(scelte.length)] : ammesse[caso(ammesse.length)];
-  const qui = o.indexOf(t.k); [o[qui], o[pos]] = [o[pos], o[qui]];
-  q.pos = st.concat([pos]);
+  // posizione della risposta giusta: del tutto casuale (11/12/2026). Prima non poteva mai ripetere quella della domanda
+  // precedente: dopo una risposta giusta lo studente poteva escludere una lettera. L'ordine delle opzioni è già mescolato.
   return { a: t.a, k: t.k, o, g: LETTERE[o.indexOf(t.k)], t: Date.now() };
 }
 function vistaDomanda(cat, cur, n, cfg) {
@@ -209,17 +201,19 @@ async function quizInizio(db, { codice, disp, prova, bes, daCapo }) {
   q.sess = { tok: require('crypto').randomBytes(12).toString('hex'), disp: d, i: ora };
   q.sessioni.push({ i: ora, f: ora, ms: 0, r: 0, c: 0, e: 0, s: 0, n: 0, p: 0 });
   q.corrente = nuovaDomanda(cat, q, true, cfg.opzioni);
+  consegna(q.corrente);
   await salvaQuiz(db, a, q);
   return { abbandono, conc: config.concessione || null, tok: q.sess.tok, nome: L.nomePubblico(a.nome), stato: perStudente(riepilogoQuiz(q, cfg)), sessione: { r: 0, c: 0, e: 0, n: 0, p: 0, ms: 0 }, totale: cfg.totale, passo: cfg.passo, secondi: cfg.secondi, opzioni: cfg.opzioni, domanda: vistaDomanda(cat, q.corrente, 1, cfg) };
 }
-async function quizRisposta(db, { codice, scelta, pausa, tok, prova, bes }) {
+async function quizRisposta(db, { codice, scelta, pausa, tok, prova, bes, v2 }) {
   const { a, cat, cfg } = await contestoQuiz(db, codice, prova, bes);
   const q = a.quiz;
   controllaAccesso(q, cfg);
   if (q && q.sess && q.sess.tok && tok !== q.sess.tok) L.errore('Sessione chiusa: il quiz è stato aperto con il tuo codice su un altro telefono o computer. Se sei tu, premi «Inizia» per continuare qui.');
   if (!q || !q.corrente || !q.sessioni || !q.sessioni.length || !cat[q.corrente.a] || !cat[q.corrente.a][q.corrente.k]) L.errore('Sessione scaduta: ricomincia il quiz.');
-  // il tempo parte quando la domanda compare: si toglie la pausa passata a leggere l'esito della precedente (al massimo 15 secondi)
-  const cur = q.corrente, ora = Date.now(), tempo = Math.max(0, ora - cur.t - Math.min(Math.max(Number(pausa) || 0, 0), 15000));
+  if (q.corrente.nv && !q.corrente.v) L.errore('Sessione scaduta: ricomincia il quiz.'); // domanda mai consegnata: non si risponde alla cieca
+  // il tempo parte quando la domanda viene consegnata (quizdomanda). Pagine vecchie (senza v2): si toglie la pausa dichiarata, al massimo 15 secondi
+  const cur = q.corrente, ora = Date.now(), tempo = Math.max(0, ora - cur.t - (cur.nv ? 0 : Math.min(Math.max(Number(pausa) || 0, 0), 15000)));
   const lim = cfg.senzaTempo ? 600000 : (cfg.secondi + QUIZ.tolleranza) * 1000; // senza timer: si contano al massimo 10 minuti per domanda
   const scaduta = (!cfg.senzaTempo && tempo > lim) || !scelta || LETTERE.slice(0, (cur.o || [0, 1]).length).indexOf(scelta) < 0;
   const corretta = !scaduta && scelta === cur.g;
@@ -251,8 +245,25 @@ async function quizRisposta(db, { codice, scelta, pausa, tok, prova, bes }) {
   if (superataOra) esito.superataOra = true; // per la notifica al docente
   if (corretta) esito.giusta = cur.g; // la risposta giusta non si svela mai dopo un errore
   q.corrente = nuovaDomanda(cat, q, false, cfg.opzioni);
+  if (v2) q.corrente.nv = 1; // la prossima domanda resta sul server finché lo studente non preme «Prossimo termine»
   await salvaQuiz(db, a, q);
-  return { esito, stato: perStudente(riepilogoQuiz(q, cfg)), sessione: { r: s.r, c: s.c, e: s.e || 0, n: s.n, p: s.p || 0, ms: s.ms }, domanda: vistaDomanda(cat, q.corrente, s.r + 1, cfg) };
+  return { esito, stato: perStudente(riepilogoQuiz(q, cfg)), sessione: { r: s.r, c: s.c, e: s.e || 0, n: s.n, p: s.p || 0, ms: s.ms }, domanda: v2 ? null : vistaDomanda(cat, q.corrente, s.r + 1, cfg) };
+}
+/* consegna della domanda: da questo momento è «vista» (se lo studente esce senza rispondere conta come non data)
+   e parte il suo tempo. Lo decide il server: il telefono non può più evitarlo (11/12/2026). */
+function consegna(cur) { const ora = Date.now(); cur.t = ora; cur.v = ora; delete cur.nv; }
+/* «Prossimo termine»: il server consegna la domanda già preparata. Chiesta di nuovo, la stessa domanda con il tempo che corre */
+async function quizDomanda(db, { codice, tok, prova, bes }) {
+  const { a, cat, cfg } = await contestoQuiz(db, codice, prova, bes);
+  const q = a.quiz;
+  controllaAccesso(q, cfg);
+  if (q && q.sess && q.sess.tok && tok !== q.sess.tok) L.errore('Sessione chiusa: il quiz è stato aperto con il tuo codice su un altro telefono o computer. Se sei tu, premi «Inizia» per continuare qui.');
+  if (!q || !q.corrente || !q.sessioni || !q.sessioni.length || !cat[q.corrente.a] || !cat[q.corrente.a][q.corrente.k]) L.errore('Sessione scaduta: ricomincia il quiz.');
+  const cur = q.corrente;
+  if (!cur.v) { consegna(cur); await salvaQuiz(db, a, q); }
+  const d = vistaDomanda(cat, cur, (q.sessioni[q.sessioni.length - 1].r || 0) + 1, cfg);
+  if (!cfg.senzaTempo) d.restano = Math.max(0, cfg.secondi * 1000 - (Date.now() - cur.t));
+  return { domanda: d };
 }
 /* regole del quiz per la pagina d'ingresso (dal codice): se il codice non c'è, quelle di sempre */
 async function quizRegole(db, { codice, prova, bes }) {
@@ -492,6 +503,7 @@ async function quizDimezza(db, { codice, tok, prova, bes }) {
   if (q && q.sess && q.sess.tok && tok !== q.sess.tok) L.errore('Sessione chiusa: il quiz è stato aperto con il tuo codice su un altro telefono o computer. Se sei tu, premi «Inizia» per continuare qui.');
   if (!q || !q.corrente || !cat[q.corrente.a] || !q.sessioni || !q.sessioni.length) L.errore('Sessione scaduta: ricomincia il quiz.');
   const cur = q.corrente;
+  if (cur.nv && !cur.v) L.errore('Sessione scaduta: ricomincia il quiz.');
   if (!cur.v) cur.v = Date.now();
   if (!cur.dim && cur.o.length > 2) {
     const altri = cur.o.filter((k) => k !== cur.k), tieni = altri[caso(altri.length)];
@@ -531,4 +543,4 @@ async function quizPersonale(db, { codice, alunno: id, soglia, passo, bes, secon
   return { alunno: a.id, soglia: s, passo: p, bes: mod.bes, etichetta: eti, superata: !!(mod.quiz && mod.quiz.superata) };
 }
 
-module.exports = { durataSess, quizVista, oraleCatalogo, oraleImposta, oraleScegliUno, quizRegole, quizProroga, quizPersonale, quizDimezza, pianoOrale, oraleProva, QUIZ, ORALE, cfgQuiz, quizInizio, quizRisposta, tabelloneQuiz, riepilogoQuiz, votoOrale, oralePesca, oraleCambia, oraleSalva, oraleAnnulla };
+module.exports = { durataSess, quizVista, quizDomanda, oraleCatalogo, oraleImposta, oraleScegliUno, quizRegole, quizProroga, quizPersonale, quizDimezza, pianoOrale, oraleProva, QUIZ, ORALE, cfgQuiz, quizInizio, quizRisposta, tabelloneQuiz, riepilogoQuiz, votoOrale, oralePesca, oraleCambia, oraleSalva, oraleAnnulla };
