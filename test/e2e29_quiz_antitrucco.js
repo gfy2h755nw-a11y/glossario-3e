@@ -2,6 +2,13 @@
 // consegnata, è «vista» per il server (modalità aereo + ricarica non evita più la penalità). Posizione della risposta giusta casuale.
 const C = require('./_comune'), { api, ck, store } = C;
 (async () => {
+  // ogni azione che le pagine degli studenti (quiz, preparazione) mandano col codice deve andare all'attività dello studente (4E compresa)
+  const fs = require('fs'), DA = require('../netlify/functions/lib/spazi.js');
+  const src = fs.readFileSync(__dirname + '/../src/quiz.html', 'utf8') + fs.readFileSync(__dirname + '/../public/allena.html', 'utf8');
+  const usate = [...new Set([...src.matchAll(/azione: '([a-z]+)'/g)].map((m) => m[1]))];
+  const testo = fs.readFileSync(__dirname + '/../netlify/functions/lib/spazi.js', 'utf8'), riga = testo.slice(testo.indexOf('const DA_CODICE'), testo.indexOf('};', testo.indexOf('const DA_CODICE')));
+  const mancano = usate.filter((x) => x !== 'erroreclient' && riga.indexOf(' ' + x + ':') < 0 && riga.indexOf('{ ' + x + ':') < 0);
+  ck('azioni del quiz e della preparazione: tutte instradate all\'attività dello studente', !mancano.length, mancano.join(', '));
   const { cer, alunni } = await C.avvio();
   await C.apriQuiz(cer, { soglia: 200 });
   const A = alunni.find((a) => a.classe === '3E');
