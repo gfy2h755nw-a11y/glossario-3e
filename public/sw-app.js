@@ -13,13 +13,13 @@ self.addEventListener('push', function (e) {
   })]));
 });
 
-/* tocco sulla notifica: apre l'app sulla schermata «Novità» */
+/* tocco sulla notifica: apre l'app sulla schermata «Novità» (o «Collegati ora» per gli accessi degli studenti) */
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || '/?novita=1';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     for (var i = 0; i < cs.length; i++) {
-      if (new URL(cs[i].url).origin === self.location.origin && 'focus' in cs[i]) { cs[i].postMessage({ novita: 1 }); return cs[i].focus(); }
+      if (new URL(cs[i].url).origin === self.location.origin && 'focus' in cs[i]) { cs[i].postMessage(/online=1/.test(url) ? { online: 1 } : { novita: 1 }); return cs[i].focus(); }
     }
     return self.clients.openWindow(url);
   }));

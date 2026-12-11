@@ -99,6 +99,12 @@ function db(spazio) {
       return f.runTransaction(async (tx) => { const s = await tx.get(ref); const n = aggiorna(s.exists ? s.data() : null); tx.set(ref, n); return n; });
     },
     /* ---- wiki del glossario (comune a tutte le attività): una voce per documento in «wiki», indice delle voci online in config/_wikiindice ---- */
+    // studenti collegati in tempo reale (11/12/2026): un documento per studente in «online», nell'attività principale
+    async aggiornaOnline(chiave, aggiorna) {
+      const ref = f.collection('online').doc(String(chiave));
+      return f.runTransaction(async (tx) => { const s = await tx.get(ref); const prima = s.exists ? s.data() : null; const dopo = aggiorna(prima); tx.set(ref, dopo); return { prima, dopo }; });
+    },
+    async leggiOnline(daMs) { return docs(await f.collection('online').where('t', '>=', Number(daMs)).get()); },
     async leggiWiki() { return docs(await f.collection('wiki').get()); },
     async leggiVoceWiki(id) { const s = await f.collection('wiki').doc(String(id)).get(); return s.exists ? Object.assign({ id: s.id }, s.data()) : null; },
     async scriviVoceWiki(id, dati) { await f.collection('wiki').doc(String(id)).set(dati); },

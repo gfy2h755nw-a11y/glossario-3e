@@ -31,7 +31,7 @@ function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC
 var SEZIONI = [
   { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'novita', 'sollecito'] },
   { id: 'prova', t: 'Prova', gr: '', ico: 'quiz', prova: true, pag: ['revisione', 'quiz', 'allena', 'orale', 'voti'] },
-  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'situazione', 'gestione', 'codici', 'consensi'] },
+  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'online', 'situazione', 'gestione', 'codici', 'consensi'] },
   { id: 'termini', t: 'Termini', gr: '', ico: 'riservata', pag: ['termini', 'riservata'] },
   { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
   { id: 'wiki', t: 'Wiki', gr: '', ico: 'wiki', pag: ['wiki'] },
@@ -40,13 +40,13 @@ var SEZIONI = [
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { online: 'Collegati ora', wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
 var GRUPPI = {
   oggi: [{ t: 'Oggi', pag: ['cruscotto', 'novita', 'sollecito'], nascoste: true }],
-  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
+  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Collegati ora', pag: ['online'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
   termini: [{ t: 'Elenco', pag: ['termini'] }, { t: 'Glossario riservato', pag: ['riservata'] }],
   stampe: [{ t: 'Cartelloni', pag: ['cartelloni', 'revcart'] }, { t: 'Report e documenti', pag: ['documenti'] }],
   imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro', 'promo'] }]
@@ -75,6 +75,7 @@ function PAGINE() {
     { id: 'statpub', gr: 'Lavoro', t: 'Statistiche pagina pubblica', vis: adm && !ro },
     { id: 'regole', gr: 'Lavoro', t: 'Regole dell\'attività', vis: !!S.d.regolamento },
     { id: 'studenti', gr: 'Studenti', t: 'Studenti', vis: !!S.d.panoramica },
+    { id: 'online', gr: 'Studenti', t: 'Studenti collegati', vis: adm && !ro, bd: contaOnline() },
     { id: 'termini', gr: 'Studenti', t: 'Termini', vis: true },
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
@@ -207,6 +208,7 @@ function vistaDocente() {
   if (pag === 'promo') avviaPromo();
   if (pag === 'riservata') avviaRiservata();
   if (pag === 'novita') avviaNovita();
+  if (pag === 'online') avviaOnline();
   if (pag === 'statpub') avviaStatPub();
   if (pag === 'cruscotto') avviaStatCruscotto();
   // pagine a parte aperte dall'indirizzo, anche dopo un ricaricamento
@@ -386,6 +388,7 @@ var PAGINA = {
   promo: function () { return paginaPromo(); },
   riservata: function () { return paginaRiservata(); },
   novita: function () { return paginaNovita(); },
+  online: function () { return paginaOnline(); },
   statpub: function () { return paginaStatPub(); },
   regole: function () { return paginaRegole(); },
   wiki: function () { return paginaWiki(); },

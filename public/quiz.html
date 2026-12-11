@@ -773,7 +773,7 @@ var Quiz = (function () {
     return v;
   }
   // presenza: con il quiz aperto e in primo piano conta nel tempo totale dello studente (come l'app); le prove del docente no
-  function presenzaQuiz() { if (!PROVA && cod && st && document.visibilityState === 'visible') chiama({ azione: 'presenza', codice: cod }).catch(function () {}); }
+  function presenzaQuiz() { if (!PROVA && cod && st && document.visibilityState === 'visible') chiama({ azione: 'presenza', codice: cod, dove: 'quiz' }).catch(function () {}); }
   setInterval(presenzaQuiz, 60000);
   document.addEventListener('visibilitychange', presenzaQuiz);
   function via() {

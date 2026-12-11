@@ -109,7 +109,8 @@ function entra(codice, riprova) {
     if (d.utente.ruolo === 'docente') S.filtro = { area: 'tutte', stato: 'inviata', lingua: EN() ? d.utente.lingua || 'it' : 'it', classe: (S.filtro && S.filtro.classe) || 'tutte' };
     // prof. Cerrato: se è successo qualcosa (o arriva dal tocco su una notifica) si parte da «Novità»
     if (d.utente.admin && !d.solaLettura && ((d.novita && d.novita.nonLetti > 0) || /[?&]novita=1/.test(location.search))) { S.pag = 'novita'; S.nov = null; }
-    if (/[?&]novita=1/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* niente */ }
+    if (d.utente.admin && !d.solaLettura && /[?&]online=1/.test(location.search)) S.pag = 'online';
+    if (/[?&](novita|online)=1/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* niente */ }
     render();
     avvioNovita(d);
     // apertura con Dante e il motto: una volta al giorno per dispositivo (src/intro.js)

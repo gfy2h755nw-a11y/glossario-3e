@@ -27,6 +27,7 @@ const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replac
   // il prof. Cerrato attiva le notifiche (iscrizione del «telefono»)
   let r = await api({ azione: 'pushiscrivi', codice: cer, sub: { endpoint: 'https://localhost:8443/push/1', keys: { p256dh: b64u(ecdh.getPublicKey()), auth: b64u(auth) } }, disp: 'iPhone' });
   ck('iscrizione del telefono', r.ok && r.dati.telefoni === 1, r.errore);
+  await api({ azione: 'onlineimposta', codice: cer, avvisi: false }); // qui si contano solo le novità: gli avvisi di collegamento hanno la loro prova (e2e28)
   r = await api({ azione: 'pushiscrivi', codice: A.codice, sub: { endpoint: 'https://x.y/z', keys: { p256dh: 'a', auth: 'b' } } });
   ck('uno studente non può iscriversi alle notifiche', !r.ok);
   // 1) definizione inviata

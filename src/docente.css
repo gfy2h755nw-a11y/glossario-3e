@@ -472,3 +472,22 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 
 .wkpronte{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid #E3C98F;background:#FBF4E4;border-radius:12px}
 .wkpronte b{display:block;font-size:15px}.wkpronte span{font-size:14px;color:var(--muted)}
+
+/* «Collegati ora» (11/12/2026) */
+.onlhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.onlvivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.onlvivo i{width:10px;height:10px;border-radius:50%;background:#2E9D57;box-shadow:0 0 0 0 rgba(46,157,87,.5);animation:onlpulse 2s infinite}
+@keyframes onlpulse{0%{box-shadow:0 0 0 0 rgba(46,157,87,.5)}70%{box-shadow:0 0 0 8px rgba(46,157,87,0)}100%{box-shadow:0 0 0 0 rgba(46,157,87,0)}}
+@media (prefers-reduced-motion:reduce){.onlvivo i{animation:none}}
+.onlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.onlcl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.onlclt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.onlclt b{font-size:18px}.onlclt span{font-size:13px;color:var(--muted)}
+.onlr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.onlr:last-child{border-bottom:0}
+.onlpt{width:9px;height:9px;border-radius:50%;background:#2E9D57;margin-top:7px;flex:none}
+.onltx{min-width:0}.onltx b{display:block;font-size:15px}.onltx span{font-size:13px;color:var(--muted)}
+.onltx em{font-style:normal;font-weight:700;color:var(--c)}
+.onlusc summary{cursor:pointer;font-weight:700;padding:4px 0}
+.onlsw{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.onlsw input{width:20px;height:20px;margin-top:2px;flex:none}

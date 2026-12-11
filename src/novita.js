@@ -141,7 +141,7 @@ function avvioNovita(d) {
   if (!S._novAscolto && 'serviceWorker' in navigator) {
     S._novAscolto = true;
     // tocco su una notifica con l'app già aperta: si va alle novità
-    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.novita && S.d && ADM()) { S.nov = null; vai('novita'); } });
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.novita && S.d && ADM()) { S.nov = null; vai('novita'); } if (e.data && e.data.online && S.d && ADM() && !RO()) vai('online'); });
     // ritorno nell'app (era in sottofondo): se nel frattempo è successo qualcosa, lo dice in alto
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible' || !S.d || !ADM() || RO()) return;

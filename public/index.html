@@ -824,6 +824,25 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 
 .wkpronte{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border:1px solid #E3C98F;background:#FBF4E4;border-radius:12px}
 .wkpronte b{display:block;font-size:15px}.wkpronte span{font-size:14px;color:var(--muted)}
+
+/* «Collegati ora» (11/12/2026) */
+.onlhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.onlvivo{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.onlvivo i{width:10px;height:10px;border-radius:50%;background:#2E9D57;box-shadow:0 0 0 0 rgba(46,157,87,.5);animation:onlpulse 2s infinite}
+@keyframes onlpulse{0%{box-shadow:0 0 0 0 rgba(46,157,87,.5)}70%{box-shadow:0 0 0 8px rgba(46,157,87,0)}100%{box-shadow:0 0 0 0 rgba(46,157,87,0)}}
+@media (prefers-reduced-motion:reduce){.onlvivo i{animation:none}}
+.onlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.onlcl{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.onlclt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.onlclt b{font-size:18px}.onlclt span{font-size:13px;color:var(--muted)}
+.onlr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.onlr:last-child{border-bottom:0}
+.onlpt{width:9px;height:9px;border-radius:50%;background:#2E9D57;margin-top:7px;flex:none}
+.onltx{min-width:0}.onltx b{display:block;font-size:15px}.onltx span{font-size:13px;color:var(--muted)}
+.onltx em{font-style:normal;font-weight:700;color:var(--c)}
+.onlusc summary{cursor:pointer;font-weight:700;padding:4px 0}
+.onlsw{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
+.onlsw input{width:20px;height:20px;margin-top:2px;flex:none}
 </style>
 </head>
 <body>
@@ -3879,7 +3898,8 @@ function entra(codice, riprova) {
     if (d.utente.ruolo === 'docente') S.filtro = { area: 'tutte', stato: 'inviata', lingua: EN() ? d.utente.lingua || 'it' : 'it', classe: (S.filtro && S.filtro.classe) || 'tutte' };
     // prof. Cerrato: se è successo qualcosa (o arriva dal tocco su una notifica) si parte da «Novità»
     if (d.utente.admin && !d.solaLettura && ((d.novita && d.novita.nonLetti > 0) || /[?&]novita=1/.test(location.search))) { S.pag = 'novita'; S.nov = null; }
-    if (/[?&]novita=1/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* niente */ }
+    if (d.utente.admin && !d.solaLettura && /[?&]online=1/.test(location.search)) S.pag = 'online';
+    if (/[?&](novita|online)=1/.test(location.search)) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* niente */ }
     render();
     avvioNovita(d);
     // apertura con Dante e il motto: una volta al giorno per dispositivo (src/intro.js)
@@ -6880,7 +6900,7 @@ function svgIco(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC
 var SEZIONI = [
   { id: 'oggi', t: 'Oggi', gr: '', ico: 'cruscotto', pag: ['cruscotto', 'novita', 'sollecito'] },
   { id: 'prova', t: 'Prova', gr: '', ico: 'quiz', prova: true, pag: ['revisione', 'quiz', 'allena', 'orale', 'voti'] },
-  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'situazione', 'gestione', 'codici', 'consensi'] },
+  { id: 'studenti', t: 'Studenti', gr: '', ico: 'situazione', pag: ['studenti', 'online', 'situazione', 'gestione', 'codici', 'consensi'] },
   { id: 'termini', t: 'Termini', gr: '', ico: 'riservata', pag: ['termini', 'riservata'] },
   { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
   { id: 'wiki', t: 'Wiki', gr: '', ico: 'wiki', pag: ['wiki'] },
@@ -6889,13 +6909,13 @@ var SEZIONI = [
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { online: 'Collegati ora', wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
 var GRUPPI = {
   oggi: [{ t: 'Oggi', pag: ['cruscotto', 'novita', 'sollecito'], nascoste: true }],
-  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
+  studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Collegati ora', pag: ['online'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
   termini: [{ t: 'Elenco', pag: ['termini'] }, { t: 'Glossario riservato', pag: ['riservata'] }],
   stampe: [{ t: 'Cartelloni', pag: ['cartelloni', 'revcart'] }, { t: 'Report e documenti', pag: ['documenti'] }],
   imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro', 'promo'] }]
@@ -6924,6 +6944,7 @@ function PAGINE() {
     { id: 'statpub', gr: 'Lavoro', t: 'Statistiche pagina pubblica', vis: adm && !ro },
     { id: 'regole', gr: 'Lavoro', t: 'Regole dell\'attività', vis: !!S.d.regolamento },
     { id: 'studenti', gr: 'Studenti', t: 'Studenti', vis: !!S.d.panoramica },
+    { id: 'online', gr: 'Studenti', t: 'Studenti collegati', vis: adm && !ro, bd: contaOnline() },
     { id: 'termini', gr: 'Studenti', t: 'Termini', vis: true },
     { id: 'situazione', gr: 'Studenti', t: 'Situazione e avanzamento', vis: true },
     { id: 'gestione', gr: 'Studenti', t: 'Proroghe e passaggi', vis: !!A && PUO('studenti') && !ro },
@@ -7056,6 +7077,7 @@ function vistaDocente() {
   if (pag === 'promo') avviaPromo();
   if (pag === 'riservata') avviaRiservata();
   if (pag === 'novita') avviaNovita();
+  if (pag === 'online') avviaOnline();
   if (pag === 'statpub') avviaStatPub();
   if (pag === 'cruscotto') avviaStatCruscotto();
   // pagine a parte aperte dall'indirizzo, anche dopo un ricaricamento
@@ -7235,6 +7257,7 @@ var PAGINA = {
   promo: function () { return paginaPromo(); },
   riservata: function () { return paginaRiservata(); },
   novita: function () { return paginaNovita(); },
+  online: function () { return paginaOnline(); },
   statpub: function () { return paginaStatPub(); },
   regole: function () { return paginaRegole(); },
   wiki: function () { return paginaWiki(); },
@@ -8808,7 +8831,7 @@ function avvioNovita(d) {
   if (!S._novAscolto && 'serviceWorker' in navigator) {
     S._novAscolto = true;
     // tocco su una notifica con l'app già aperta: si va alle novità
-    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.novita && S.d && ADM()) { S.nov = null; vai('novita'); } });
+    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.novita && S.d && ADM()) { S.nov = null; vai('novita'); } if (e.data && e.data.online && S.d && ADM() && !RO()) vai('online'); });
     // ritorno nell'app (era in sottofondo): se nel frattempo è successo qualcosa, lo dice in alto
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible' || !S.d || !ADM() || RO()) return;
@@ -8821,6 +8844,80 @@ function avvioNovita(d) {
       }).catch(function () {});
     });
   }
+}
+
+/* ---------- «Collegati ora»: gli studenti collegati in tempo reale, 3E, 3F e 4E insieme (11/12/2026) ----------
+   Solo il prof. Cerrato. Si aggiorna da sola ogni 20 secondi mentre la pagina è aperta e in primo piano.
+   Collegato = un segnale negli ultimi 3 minuti (l'app, il quiz e la pagina pubblica ne mandano uno al minuto;
+   la preparazione solo se lo studente sta davvero lavorando). Dati e notifiche: netlify/functions/lib/online.js */
+var ONL_VIVO = 3 * 60 * 1000, ONL_OGNI = 20000;
+var ONL_DOVE = { app: ['App', '#1F5F8B'], quiz: ['Quiz', '#2E7D32'], allena: ['Preparazione all\'interrogazione', '#7A4FA0'], pubblica: ['Pagina pubblica', '#B5532A'] };
+function contaOnline() { var o = S.onl; if (!o) return 0; var d = o.ora + (Date.now() - o._t); return (o.righe || []).filter(function (r) { return d - r.t <= ONL_VIVO; }).length; }
+function paginaOnline() {
+  return '<section class="card stack" id="onlBox"><h2 style="margin:0;font-size:22px">Studenti collegati adesso</h2><p class="muted" style="margin:0">Carico…</p></section>' +
+    '<section class="card stack" id="onlAvvisi"></section>';
+}
+function avviaOnline() {
+  if (S.onl) disegnaOnline();
+  caricaOnline();
+  clearInterval(S._onlT);
+  S._onlT = setInterval(function () {
+    if (S.pag !== 'online' || !$('onlBox')) { clearInterval(S._onlT); S._onlT = null; return; }
+    if (document.visibilityState === 'visible') caricaOnline(); else disegnaOnline();
+  }, ONL_OGNI);
+}
+function caricaOnline() {
+  return api('online', {}).then(function (x) { x._t = Date.now(); S.onl = x; disegnaOnline(); })
+    .catch(function (e) { var b = $('onlBox'); if (b && !S.onl) b.innerHTML = '<p class="note warn" style="margin:0">' + esc(errMsg(e)) + '</p>'; });
+}
+function minOnl(ms) { var m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? 'meno di 1 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
+function disegnaOnline() {
+  var b = $('onlBox'), o = S.onl; if (!b || !o) return;
+  var ora = o.ora + (Date.now() - o._t), righe = (o.righe || []).slice();
+  var vivi = righe.filter(function (r) { return ora - r.t <= ONL_VIVO; }), usciti = righe.filter(function (r) { return ora - r.t > ONL_VIVO; });
+  // le classi: sempre quelle con qualcuno collegato o uscito da poco, nell'ordine 3E, 3F, 4E…
+  var classi = {}; righe.forEach(function (r) { classi[r.classe || '—'] = 1; });
+  var ord = Object.keys(classi).sort(function (a, c) { return a.localeCompare(c, 'it', { numeric: true }); });
+  var h = '<div class="onlhead"><h2 style="margin:0;font-size:22px">Studenti collegati adesso</h2>' +
+    '<span class="onlvivo"><i></i>' + vivi.length + (vivi.length === 1 ? ' collegato' : ' collegati') + ' · aggiornato alle ' + new Date(ora).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Rome' }) + '</span></div>';
+  if (!righe.length) h += '<p style="margin:0">Nessuno studente collegato nelle ultime 3 ore.</p>';
+  h += '<div class="onlgrid">' + ord.map(function (c) {
+    var v = vivi.filter(function (r) { return (r.classe || '—') === c; }).sort(function (a, z) { return z.dal - a.dal; });
+    return '<div class="onlcl"><div class="onlclt"><b>' + esc(c) + '</b><span>' + v.length + (v.length === 1 ? ' collegato' : ' collegati') + '</span></div>' +
+      (v.length ? v.map(function (r) {
+        var D = ONL_DOVE[r.dove] || ONL_DOVE.app;
+        return '<div class="onlr"><span class="onlpt"></span><div class="onltx"><b>' + esc(r.nome) + '</b><span><em style="--c:' + D[1] + '">' + esc(D[0]) + '</em> · da ' + minOnl(ora - r.dal) +
+          (r.disp ? ' · ' + esc(r.disp) : '') + (r.accessiOggi > 1 ? ' · ' + r.accessiOggi + 'º accesso oggi' : '') + '</span></div></div>';
+      }).join('') : '<p class="muted" style="margin:6px 0 0;font-size:14px">Nessuno collegato</p>') + '</div>';
+  }).join('') + '</div>';
+  if (usciti.length) {
+    usciti.sort(function (a, z) { return z.t - a.t; });
+    h += '<details class="onlusc"' + (S.onlUsc ? ' open' : '') + ' ontoggle="S.onlUsc=this.open"><summary>Usciti nelle ultime 3 ore (' + usciti.length + ')</summary>' +
+      '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Studente</th><th>Classe</th><th>Dove</th><th>Collegato</th><th>Uscito</th></tr></thead><tbody>' +
+      usciti.map(function (r) {
+        var D = ONL_DOVE[r.dove] || ONL_DOVE.app, hh = function (t) { return new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }); };
+        return '<tr><td>' + esc(r.nome) + '</td><td>' + esc(r.classe) + '</td><td>' + esc(D[0]) + '</td><td>' + hh(r.dal) + ' · ' + minOnl(r.t - r.dal) + '</td><td>' + hh(r.t) + '</td></tr>';
+      }).join('') + '</tbody></table></div></details>';
+  }
+  h += '<p class="muted" style="margin:0;font-size:13px">Si aggiorna da sola ogni 20 secondi. Uno studente risulta collegato se ha l\'app, il quiz o la pagina pubblica aperti in primo piano, o se sta lavorando alla preparazione all\'interrogazione.</p>';
+  b.innerHTML = h;
+  disegnaAvvisiOnline();
+  aggiornaBadgeOnline();
+}
+function aggiornaBadgeOnline() { var n = contaOnline(); document.querySelectorAll('[data-tab="online"] .pbd').forEach(function (x) { x.textContent = n; }); }
+function disegnaAvvisiOnline() {
+  var b = $('onlAvvisi'), o = S.onl; if (!b || !o) return;
+  var h = '<h3 style="margin:0;font-size:18px">Notifica quando uno studente si collega</h3>' +
+    '<label class="onlsw"><input type="checkbox" id="onlChk"' + (o.avvisi ? ' checked' : '') + ' onchange="impostaAvvisiOnline(this)"> <span>Avvisami sul telefono ogni volta che uno studente entra nell\'app, nel quiz, nella preparazione o nella pagina pubblica</span></label>' +
+    '<p class="muted" style="margin:0;font-size:13.5px">Arriva una notifica a ogni nuovo collegamento; se lo studente rientra entro 10 minuti non ne arriva un\'altra.</p>';
+  if (!o.telefoni) h += '<p class="note warn" style="margin:0">Le notifiche non sono ancora attive su nessun telefono. <button class="btn sec" style="margin-left:6px" onclick="vai(\'novita\')">Attivale in «Novità»</button></p>';
+  else h += '<p class="muted" style="margin:0;font-size:13.5px">Le ricevi su ' + o.telefoni + (o.telefoni === 1 ? ' dispositivo' : ' dispositivi') + ' (gli stessi delle altre notifiche, gestiti in «Novità»).</p>';
+  b.innerHTML = h;
+}
+function impostaAvvisiOnline(chk) {
+  chk.disabled = true;
+  api('onlineimposta', { avvisi: chk.checked }).then(function (r) { S.onl.avvisi = r.avvisi; chk.disabled = false; toast(r.avvisi ? 'Ti avviso quando uno studente si collega' : 'Niente più notifiche sui collegamenti'); })
+    .catch(function (e) { chk.checked = !chk.checked; chk.disabled = false; toast(errMsg(e), true); });
 }
 
 /* ---------- Attestato di partecipazione per lo studente (29/11/2026) ----------

@@ -61,6 +61,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/banca.js') + '''
 ''' + r('src/promo.js') + '''
 ''' + r('src/novita.js') + '''
+''' + r('src/online.js') + '''
 ''' + r('src/attestato.js') + '''
 ''' + r('src/punto.js') + '''
 ''' + r('src/pubblica.js') + '''

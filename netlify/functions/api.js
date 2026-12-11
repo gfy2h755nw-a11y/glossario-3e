@@ -14,6 +14,7 @@ const ED = require('./lib/edizioni');
 const OR = require('./lib/orale');
 const STAT = require('./lib/statistiche');
 const PUBB = require('./lib/pubblicazione');
+const ONL = require('./lib/online');
 const SALUTE = require('./lib/salute');
 const CONS = require('./lib/consensi');
 const WIKI = require('./lib/wiki');
@@ -22,6 +23,9 @@ const AZIONI = {
   login: (d, p) => logica.login(d, p),
   scegli: (d, p) => logica.scegli(d, p),
   novita: (d, p) => NOT.stato(d, p),
+  // studenti collegati in tempo reale, di tutte le attività del prof. Cerrato
+  online: (d, p) => ONL.elenco(d, p),
+  onlineimposta: (d, p) => ONL.imposta(d, p),
   novitalette: (d, p) => NOT.lette(d, p),
   pushiscrivi: (d, p) => NOT.iscrivi(d, p),
   pushtogli: (d, p) => NOT.togli(d, p),
@@ -211,12 +215,15 @@ const AZIONI = {
 };
 const TRACCIA = { login: 'login', scegli: 'scegli', presenza: 'presenza', presenzapubblica: 'pubblica', quizinizio: 'presenza', allenaping: 'allena' }; // anche il quiz conta nel tempo totale
 async function traccia(d, p, event) {
+  let a = null;
+  const disp = ATT.dispositivo((event.headers || {})['user-agent']);
   try {
-    const a = await d.alunnoDaCodice(p.codice);
+    a = await d.alunnoDaCodice(p.codice);
     if (!a) return;
-    const now = Date.now(), disp = ATT.dispositivo((event.headers || {})['user-agent']);
-    await d.registraAttivita(a.id, (cur) => ATT.aggiorna(cur, now, disp, TRACCIA[p.azione]));
+    if (TRACCIA[p.azione]) await d.registraAttivita(a.id, (cur) => ATT.aggiorna(cur, Date.now(), disp, TRACCIA[p.azione]));
   } catch (e) { console.error('registro attività:', e.message); await segnala(e, 'registro attività', { livello: 'avviso' }); }
+  // studenti collegati adesso (e notifica al prof. Cerrato quando uno si collega)
+  if (a && ONL.doveDa(p)) { try { await ONL.segnale(d, p, a, disp); } catch (e) { console.error('collegati:', e.message); await segnala(e, 'collegati', { livello: 'avviso' }); } }
 }
 
 /* ---------- meno letture sul database ----------
@@ -247,7 +254,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
@@ -312,7 +319,7 @@ exports.handler = async (event) => {
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { const N = await db('main').leggiNovita(); dati.novita = { nonLetti: (N && N.nonLetti) || 0 }; } catch (e) { console.error('novità:', e.message); } }
     // definizione inviata, modulo privacy, quiz superato: nelle novità del prof. Cerrato e in notifica sul suo telefono
     if (p.azione === 'scegli' || p.azione === 'consensoinvia' || p.azione === 'quizrisposta') { try { await NOT.dopo(d, p, dati); } catch (e) { console.error('novità:', e.message); } }
-    if (TRACCIA[p.azione] && p.codice) await traccia(d, p, event);
+    if ((TRACCIA[p.azione] || ONL.doveDa(p)) && p.codice) await traccia(d, p, event);
     return risposta(200, { ok: true, dati });
   } catch (e) {
     if (e instanceof logica.ErroreUtente || e.utente) {
