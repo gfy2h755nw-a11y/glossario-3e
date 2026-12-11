@@ -51,6 +51,7 @@ function apriVisore(titolo) {
   var mostra = function () {
     clearTimeout(t);
     t = setTimeout(function () {
+      if (!o.isConnected) return; // visore già chiuso (o sostituito) prima che il documento arrivasse
       // la stampa automatica del documento si ferma: si stampa con il pulsante in alto
       // sul telefono il documento si impagina come sul PC (larghezza fissa) e poi si rimpicciolisce tutto insieme:
       // niente colonne schiacciate né testi ingranditi dal telefono (solo a video: la stampa resta A4)
@@ -59,7 +60,7 @@ function apriVisore(titolo) {
       var html = buf.replace(/<head([^>]*)>/i, '<head$1>' + zoom + '<script>window.__stampa=window.print;window.print=function(){};<\/script>');
       if (html === buf) html = zoom + '<script>window.__stampa=window.print;window.print=function(){};<\/script>' + buf;
       ifr.removeAttribute('src'); ifr.srcdoc = html;
-      var m = /<title>([^<]*)<\/title>/i.exec(buf); if (m) $('vTit').textContent = m[1].replace(/&amp;/g, '&');
+      var m = /<title>([^<]*)<\/title>/i.exec(buf); var vt = o.querySelector('#vTit'); if (m && vt) vt.textContent = m[1].replace(/&amp;/g, '&');
     }, 30);
   };
   var finta = {
