@@ -30,6 +30,7 @@ function bloccoPubblica() {
 }
 /* banner lampeggiante: quiz finito e qualcosa da pubblicare */
 function bannerPubblica() {
+  return ''; /* tolto su richiesta del docente (11/12/2026) */
   var p = S.d.pubblicazione; if (!p || !LOC() || RO() || !quizFinito() || !daPubblicare()) return '';
   return '<div class="note warn lampeggia" id="bannerPubblica" role="status"><div class="row" style="justify-content:space-between;gap:10px;align-items:center"><span><b>Quiz concluso: ricordati di pubblicare il glossario.</b> ' + esc(testoNovita(p)) + '.</span>' +
     '<button class="btn" onclick="pubblicaOra(this)">Pubblica ora</button></div></div>';

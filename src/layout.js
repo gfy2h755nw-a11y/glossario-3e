@@ -268,7 +268,7 @@ function bloccoOggi() {
 function prossimoPasso(x) {
   var p = null, pub = S.d.pubblicazione;
   if (x.senzaQuiz.length) p = ['quiz', 'Fissa le date del quiz per ' + x.senzaQuiz.join(' e '), 'Senza apertura e scadenza gli studenti non potranno iniziare il quiz.', 'Imposta le date', "vai('impostazioni')"];
-  else if (pub && LOC() && typeof quizFinito === 'function' && quizFinito() && daPubblicare()) p = ['pub', 'Pubblica il glossario sulla pagina pubblica', testoNovita(pub) + '. Gli studenti lo usano per prepararsi all\'interrogazione.', 'Pubblica ora', 'pubblicaOra(this)'];
+  else if (false && pub && LOC() && typeof quizFinito === 'function' && quizFinito() && daPubblicare()) p = ['pub', 'Pubblica il glossario sulla pagina pubblica', testoNovita(pub) + '. Gli studenti lo usano per prepararsi all\'interrogazione.', 'Pubblica ora', 'pubblicaOra(this)'];
   else if (x.riv) p = ['riv', 'Rivedi ' + x.riv + (x.riv === 1 ? ' risposta' : ' risposte'), 'Aspettano la tua approvazione: più presto le rivedi, prima gli studenti possono correggersi.', 'Rivedi', "S.filtro.stato='inviata';vai('revisione')"];
   else if (x.sol) p = ['sol', 'Sollecita ' + x.sol + (x.sol === 1 ? ' studente' : ' studenti'), 'Hanno termini ancora senza risposta: il messaggio da mandare è pronto da copiare.', 'Apri', "vai('sollecito')"];
   else if (x.rig) p = ['rig', x.rig + (x.rig === 1 ? ' risposta rimandata' : ' risposte rimandate'), 'Gli studenti le possono correggere fino alla chiusura dell\'app.', 'Vedi', "S.filtro.stato='correggere';vai('revisione')"];
