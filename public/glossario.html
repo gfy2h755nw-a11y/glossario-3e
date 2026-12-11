@@ -949,6 +949,8 @@ var Poster = (function () {
 // il quiz ha una pagina a sé: un vecchio link con ?quiz=CODICE porta lì
 try { var vq = new URLSearchParams(location.search).get('quiz'); if (vq !== null) location.replace('/quiz' + (/^[A-Za-z0-9]{4,12}$/.test(vq) ? '?c=' + encodeURIComponent(vq) : '')); } catch (e) { /* niente */ }
 var G = null, GL = null, AREA = 'tutte', Q = '';
+// aree del glossario: vuote finché i dati non sono arrivati (un tocco o un link #prova prima del caricamento non deve dare errore)
+function GA() { return (G && G.aree) || []; }
 if (typeof Poster !== 'undefined') Poster.conc = function () { return G && G.concessione ? { docente: G.docente, materia: G.materia } : null; };
 var QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var ED = QS.get('ed') || '', ATT = QS.get('att') || '', TQ = QS.get('t') || '', DA = QS.get('da') || '';
@@ -1104,13 +1106,13 @@ function condividi(titolo, url) {
   else { try { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); fatto(); } catch (e) { /* niente */ } }
 }
 function trovaTermine(k) {
-  var out = null; G.aree.forEach(function (a) { a.termini.forEach(function (t) { if (a.n + '-' + slug(t.termine) === k) out = { a: a, t: t }; }); }); return out;
+  var out = null; GA().forEach(function (a) { a.termini.forEach(function (t) { if (a.n + '-' + slug(t.termine) === k) out = { a: a, t: t }; }); }); return out;
 }
 
 /* ---------- consultazione ---------- */
 function tabs() {
   var ns = salvati().length;
-  var h = '<button class="tab" data-a="tutte" aria-pressed="' + (AREA === 'tutte') + '">Tutti</button>' + G.aree.map(function (a) {
+  var h = '<button class="tab" data-a="tutte" aria-pressed="' + (AREA === 'tutte') + '">Tutti</button>' + GA().map(function (a) {
     return '<button class="tab" data-a="' + a.n + '" style="--c:' + esc(a.colore) + '" aria-pressed="' + (String(AREA) === String(a.n)) + '"><i></i>' + esc(a.it) + '</button>';
   }).join('') + (ns ? '<button class="tab" data-a="salvati" aria-pressed="' + (AREA === 'salvati') + '">★ Salvati (' + ns + ')</button>' : '');
   var el = document.getElementById('tabs'); el.innerHTML = h;
@@ -1119,7 +1121,7 @@ function tabs() {
 }
 function lista() {
   var tot = 0, app = 0, vis = 0, h = '', sv = salvati();
-  G.aree.forEach(function (a) {
+  GA().forEach(function (a) {
     tot += a.termini.length; app += a.termini.filter(function (t) { return t.def; }).length;
     if (AREA !== 'tutte' && AREA !== 'salvati' && String(AREA) !== String(a.n)) return;
     var ts = a.termini.filter(function (t) { return (!Q || norm(t.termine + ' ' + t.def).indexOf(norm(Q)) >= 0) && (AREA !== 'salvati' || sv.indexOf(a.n + '-' + slug(t.termine)) >= 0); })
@@ -1145,7 +1147,7 @@ function lista() {
   var visti = {}, ls = [];
   document.querySelectorAll('#lista .let').forEach(function (e) { var l = e.getAttribute('data-l'); if (!visti[l]) { visti[l] = 1; ls.push(l); } });
   ls.sort(function (x, y) { return x.localeCompare(y, 'it'); });
-  var col = AREA !== 'tutte' && AREA !== 'salvati' ? (G.aree.filter(function (a) { return String(a.n) === String(AREA); })[0] || {}).colore : '';
+  var col = AREA !== 'tutte' && AREA !== 'salvati' ? (GA().filter(function (a) { return String(a.n) === String(AREA); })[0] || {}).colore : '';
   var lb = document.getElementById('lettere'); lb.style.setProperty('--c', col || 'var(--ink)');
   lb.innerHTML = ls.length > 1 ? ls.map(function (l) { return '<button data-l="' + esc(l) + '" aria-label="Lettera ' + esc(l) + '">' + esc(l) + '</button>'; }).join('') : '';
   altezze();
@@ -1186,14 +1188,14 @@ window.addEventListener('hashchange', mostra);
 function giornoOggi() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date()); }
 function hashNum(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function home() {
-  var tot = 0, app = 0; G.aree.forEach(function (a) { tot += a.termini.length; app += a.termini.filter(function (t) { return t.def; }).length; });
+  var tot = 0, app = 0; GA().forEach(function (a) { tot += a.termini.length; app += a.termini.filter(function (t) { return t.def; }).length; });
   var np = !!G.nonPubblicato && !app;
   document.getElementById('npBox').hidden = !np;
   document.getElementById('hCorpo').hidden = np;
   document.getElementById('hCerca').hidden = np;
   var agg = G.pubblicato ? new Date(G.pubblicato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  document.getElementById('hStat').textContent = np ? '' : app + ' definizioni approvate su ' + tot + ' termini · ' + G.aree.length + ' argomenti' + (agg ? ' · aggiornato il ' + agg : '');
-  document.getElementById('aTiles').innerHTML = G.aree.map(function (a) {
+  document.getElementById('hStat').textContent = np ? '' : app + ' definizioni approvate su ' + tot + ' termini · ' + GA().length + ' argomenti' + (agg ? ' · aggiornato il ' + agg : '');
+  document.getElementById('aTiles').innerHTML = GA().map(function (a) {
     return '<button class="atile" style="--c:' + esc(a.colore) + '" data-area="' + a.n + '"><span class="n">' + esc(a.numero || ('0' + a.n)) + '</span><span><b>' + esc(a.it) + '</b><span class="s">' + a.termini.length + ' termini</span></span><span class="va">' + ICO.freccia + '</span></button>';
   }).join('');
   document.querySelectorAll('.atile').forEach(function (b) { b.onclick = function () { AREA = b.getAttribute('data-area'); Q = ''; document.getElementById('q').value = ''; tabs(); lista(); vai('glossario'); }; });
@@ -1219,7 +1221,7 @@ document.getElementById('hForm').addEventListener('submit', function (e) { e.pre
 var GIOCO = null, TIMER = null;
 function fermaGioco() { if (TIMER) clearInterval(TIMER); TIMER = null; }
 function mescola(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-function pool() { var p = []; G.aree.forEach(function (a) { a.termini.forEach(function (t) { if (t.def) p.push({ termine: t.termine, def: t.def, autore: t.autore, area: a.n, nomeArea: a.it, colore: a.colore }); }); }); return p; }
+function pool() { var p = []; GA().forEach(function (a) { a.termini.forEach(function (t) { if (t.def) p.push({ termine: t.termine, def: t.def, autore: t.autore, area: a.n, nomeArea: a.it, colore: a.colore }); }); }); return p; }
 function domandaDa(t, P) {
   // le definizioni sbagliate vengono di preferenza dallo stesso argomento, poi dagli altri
   var stessa = mescola(P.filter(function (x) { return x.area === t.area && x.def !== t.def; })), altre = mescola(P.filter(function (x) { return x.area !== t.area && x.def !== t.def; }));
@@ -1416,7 +1418,7 @@ if (TUTTI) {
   carica({ azione: 'pubblico', ed: ED || undefined, att: ATT || undefined }, 'gl-c-' + (ATT || 'main') + '-' + (ED || ''))
     .then(function (d) {
       G = d;
-      if (AREA !== 'tutte' && !G.aree.some(function (a) { return String(a.n) === String(AREA); })) AREA = 'tutte';
+      if (AREA !== 'tutte' && !GA().some(function (a) { return String(a.n) === String(AREA); })) AREA = 'tutte';
       intestazione(); tabs(); lista(); home();
       // link a un termine: si apre il glossario su quel termine
       if (TQ && trovaTermine(TQ)) { AREA = 'tutte'; tabs(); lista(); if (vista() !== 'glossario') { location.hash = '#glossario'; } mostra(); setTimeout(function () { var v = document.getElementById('t-' + TQ); if (v) { v.classList.add('evid'); v.scrollIntoView({ block: 'start' }); } }, 60); }
