@@ -5364,7 +5364,27 @@ function scaricaBackup(btn) {
   return api('backup').then(function (b) { salvaFile('glossario-3e_backup_' + timbroFile() + '.json', JSON.stringify(b, null, 1)); toast('Backup scaricato'); if (btn) btn.disabled = false; return b; })
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e), true); throw e; });
 }
-function ricarica(msg) { return api('login').then(function (d) { S.d = d; vistaDocente(); if (msg) toast(msg); }); }
+function ricarica(msg) { return api('login').then(function (d) { S.d = d; aggUltimo = Date.now(); vistaDocente(); if (msg) toast(msg); }); }
+/* docente: preparazione, quiz, gauge e situazione si aggiornano da soli (12/12/2026).
+   Prima i dati restavano quelli dell'apertura dell'app finché non si premeva «Aggiorna».
+   Ogni 5 minuti con l'app in primo piano e al ritorno nell'app dopo almeno 2 minuti; mai mentre scrivi,
+   con una finestra aperta o durante un'interrogazione. Si ridisegnano solo le pagine di consultazione. */
+var AGG_PAG = { cruscotto: 1, novita: 1, studenti: 1, situazione: 1, quiz: 1, allena: 1, voti: 1, revisione: 1, sollecito: 1, gestione: 1, orale: 1 };
+var aggUltimo = Date.now(), aggInCorso = false;
+function aggiornaSilenzioso() {
+  if (aggInCorso || !S.d || !S.d.utente || S.d.utente.ruolo !== 'docente' || document.visibilityState !== 'visible') return;
+  if (S.or || S.orSc) return;
+  var f = $('riamm'); if (f && f.innerHTML.trim()) return;
+  var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  aggInCorso = true;
+  api('login').then(function (d) {
+    S.d = d; aggUltimo = Date.now();
+    var f2 = $('riamm'), a2 = document.activeElement;
+    if (AGG_PAG[S.pag] && !S.or && !S.orSc && !(f2 && f2.innerHTML.trim()) && !(a2 && /^(INPUT|TEXTAREA|SELECT)$/.test(a2.tagName))) { var y = window.scrollY; vistaDocente(); window.scrollTo(0, y); }
+  }).catch(function () { /* riprova al giro dopo */ }).then(function () { aggInCorso = false; });
+}
+setInterval(function () { if (Date.now() - aggUltimo >= 5 * 60000) aggiornaSilenzioso(); }, 30000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - aggUltimo >= 2 * 60000) aggiornaSilenzioso(); });
 function ripristina(inp) {
   var f = inp.files && inp.files[0]; inp.value = '';
   if (!f) return;
