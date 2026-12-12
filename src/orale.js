@@ -632,7 +632,7 @@ function schemaLivelliOrale() {
   }).join('');
   return '<div class="sch"><div class="scht">Quanto è probabile superare l\'interrogazione</div>' +
     '<table><thead><tr><th>Livello</th><th>Termini che sai bene (su ' + N + ')</th><th>Probabilità di superarla</th></tr></thead><tbody>' + righe + '</tbody></table>' +
-    '<div class="schn">All\'interrogazione escono ' + n + ' termini a caso (mai quelli del tuo scritto): la superi con almeno ' + sg + ' risposte giuste. Il livello e la tua probabilità li vedi sempre nell\'app, aggiornati a ogni allenamento.</div></div>';
+    '<div class="schn">All\'interrogazione il prof. ti chiederà di definire ' + n + ' termini: supererai la prova con almeno il ' + Math.round(sg / n * 100) + '% delle definizioni esposte in maniera corretta.</div></div>';
 }
 function stampaAccessiAllena(classe) {
   var host = location.origin.replace(/^https?:\/\//, ''), ed = (S.d.config && S.d.config.edizione) || {};
