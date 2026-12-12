@@ -78,6 +78,9 @@ const ATT = require('../netlify/functions/lib/attivita');
   ck('fogli accessi allenamento: una pagina per studente con QR, link e codice', fo.n === alunni.filter((x) => (x.classe || '3E') === '3E').length && fo.qr && fo.t.includes('/allena') && fo.t.includes(A.codice), { n: fo.n, t: fo.t.slice(0, 120) });
   const senzaScuola = async (w, nome) => { const h = await w.content(); ck(nome + ': nessun riferimento alla scuola (logo, nome)', !/Barsanti|Salvetti|Massa \(MS\)|Logo dell'IIS/.test(h) && !/<img[^>]+data:image\/png/.test(h) && h.includes('Prof. Danilo Cerrato - Laboratorio Odontotecnico') && h.includes('Glossario odontotecnico'), ''); };
   await senzaScuola(wf, 'fogli accessi preparazione');
+  const sch = await wf.evaluate((id) => { const s = document.querySelector('[data-allena-foglio="' + id + '"]'); return { ora: (s.querySelector('.ora') || {}).innerText || '', righe: s.querySelectorAll('.sch tbody tr').length, t: (s.querySelector('.sch') || {}).innerText || '', all: (s.querySelector('.come') || {}).innerText || '', h: s.scrollHeight, H: s.clientHeight }; }, A.id);
+  ck('foglio preparazione: giorno dell\'interrogazione (o «da fissare»), invito ad allenarsi ogni giorno, schema dei 5 livelli', /La tua interrogazione/i.test(sch.ora) && sch.righe === 5 && /Pro/.test(sch.t) && /%/.test(sch.t) && /tutti i giorni/.test(sch.all), JSON.stringify(sch).slice(0, 300));
+  ck('foglio preparazione: tutto in una pagina A4', sch.h <= sch.H + 2, sch.h + ' / ' + sch.H);
   await wf.screenshot({ path: '/tmp/v_foglio.png' }); await wf.close();
   for (const [f, nome] of [["stampaSchede('3E')", 'fogli accessi scritto e quiz'], ['stampaStrisciaConsenso()', 'foglio QR del consenso']]) {
     const fn = await p.evaluate((x) => { try { return typeof eval(x.split('(')[0].split(' &&')[0]) === 'function'; } catch (e) { return false; } }, f); if (!fn) continue;

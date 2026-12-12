@@ -3829,7 +3829,7 @@ function EN() { return !!(S.d && S.d.config && (S.d.config.lingue || ['it', 'en'
 function LINGUE() { return EN() ? ['it', 'en'] : ['it']; }
 function TPA() { return (S.d && S.d.config && S.d.config.terminiPerAlunno) || 10; }
 /* caratteri ospitati dall'app (cartella /fonts): stessi caratteri a schermo, nelle finestre di stampa e nei PDF */
-var FONTI = [['Source Serif 4', 700, 'normal', 'source-serif-4-latin-700-normal'], ['Archivo', 400, 'normal', 'archivo-latin-400-normal'], ['Archivo', 600, 'normal', 'archivo-latin-600-normal'], ['Archivo', 600, 'italic', 'archivo-latin-600-italic'], ['Archivo', 700, 'normal', 'archivo-latin-700-normal'],
+var FONTI = [['Space Grotesk', 700, 'normal', 'space-grotesk-latin-700-normal'], ['Source Serif 4', 700, 'normal', 'source-serif-4-latin-700-normal'], ['Archivo', 400, 'normal', 'archivo-latin-400-normal'], ['Archivo', 600, 'normal', 'archivo-latin-600-normal'], ['Archivo', 600, 'italic', 'archivo-latin-600-italic'], ['Archivo', 700, 'normal', 'archivo-latin-700-normal'],
   ['Archivo', 800, 'normal', 'archivo-latin-800-normal'], ['Archivo', 900, 'normal', 'archivo-latin-900-normal'], ['Cormorant Garamond', 500, 'italic', 'cormorant-garamond-latin-500-italic'], ['Cormorant Garamond', 600, 'italic', 'cormorant-garamond-latin-600-italic'],
   ['Atkinson Hyperlegible', 400, 'normal', 'atkinson-hyperlegible-latin-400-normal'], ['Atkinson Hyperlegible', 700, 'normal', 'atkinson-hyperlegible-latin-700-normal'], ['Atkinson Hyperlegible', 400, 'italic', 'atkinson-hyperlegible-latin-400-italic'], ['Atkinson Hyperlegible', 700, 'italic', 'atkinson-hyperlegible-latin-700-italic']];
 function cssFonti(base) { return FONTI.map(function (f) { return "@font-face{font-family:'" + f[0] + "';font-style:" + f[2] + ';font-weight:' + f[1] + ';font-display:block;src:url(' + (base || '') + '/fonts/' + f[3] + ".woff2) format('woff2')}"; }).join(''); }
@@ -4835,7 +4835,8 @@ function reportPdfScrivi(w, IMG) {
      copertina · sintesi · il progetto · registro di ogni classe · cosa hanno imparato · una scheda per studente · allegati.
      Le pagine «vecchie» qui sopra servono ancora come fonte di alcuni blocchi (come funziona, interrogazioni, consensi). */
   npag = 0;
-  var GO = '#8A6A2F', GOL = '#E8DCC2', GV = '#3B6D11', GK = '#2A1F1A', GM = '#6E6155', GR = '#A33A2A', GCT = '#F6EFDF';
+  // grafica «Clinico» (12/12/2026): bianco e verde acqua, al posto della carta color crema
+  var GO = '#0B7A82', GOL = '#CFE3E5', GV = '#3B6D11', GK = '#0E2430', GM = '#5D7380', GR = '#A33A2A', GCT = '#EAF5F6';
   var hm = function (m) { m = Math.round(m || 0); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + ('0' + (m % 60)).slice(-2) : ''); };
   var ggb = function (t) { if (t == null) return ''; var d = new Date(t); return d.getDate() + ' ' + MESI[d.getMonth()].slice(0, 3); };
   var gg2 = function (a, b) { return a == null ? '' : (b == null || ggb(a) === ggb(b)) ? ggb(a) : ggb(a) + ' – ' + ggb(b); };
@@ -4864,7 +4865,7 @@ function reportPdfScrivi(w, IMG) {
     var tk = '';
     for (var i = 0; i <= 4; i++) {
       var an = Math.PI * (1 - i / 4), a0 = pt(an, r + sw / 2 + 1), a1 = pt(an, r + sw / 2 + 4), al = pt(an, r + sw / 2 + 11);
-      tk += '<line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="#B9A57C" stroke-width="1"/>';
+      tk += '<line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="#9FC3C7" stroke-width="1"/>';
       if (i % 2 === 0) tk += '<text x="' + al[0].toFixed(1) + '" y="' + (al[1] + 3).toFixed(1) + '" text-anchor="' + (i === 0 ? 'end' : i === 4 ? 'start' : 'middle') + '" font-size="7" fill="' + GM + '">' + (i === 0 ? '0' : hm(base * i / 4)) + '</text>';
     }
     var am = Math.PI * (1 - fm), m0 = pt(am, r - sw / 2 - 1.5), m1 = pt(am + 0.07, r - sw / 2 - 7), m2 = pt(am - 0.07, r - sw / 2 - 7), nn = pt(Math.PI * (1 - fr), r - sw / 2 - 3);
@@ -4951,7 +4952,7 @@ function reportPdfScrivi(w, IMG) {
     return { D: D, tot: tot, med: med, testo: fr.join(' '), tardi: tardi, AP: AP, qLento: qLento, sVeloce: sVeloce, sDiff: sDiff, sFretta: sFretta, sProf: sProf, MER: MER, prepMerito: prepMerito };
   }
   var NOMI_G = { pu: 'Puntualità', co: 'Costanza', cu: 'Cura', in: 'Iniziativa', im: 'Impegno' }, ART_G = { pu: 'la puntualità', co: 'la costanza', cu: 'la cura', in: 'l\'iniziativa', im: 'l\'impegno' };
-  function tacche(l) { var s = ''; for (var i = 1; i <= 4; i++) s += '<i style="background:' + (i <= l ? COLG[l] : '#E9E2D3') + '"></i>'; return '<span class="tc">' + s + '</span>'; }
+  function tacche(l) { var s = ''; for (var i = 1; i <= 4; i++) s += '<i style="background:' + (i <= l ? COLG[l] : '#DCE6EA') + '"></i>'; return '<span class="tc">' + s + '</span>'; }
   function boxGiudizio(G) {
     return '<div class="bx cg"><h3>Comportamento in app · giudizio: <span style="color:' + COLG[G.tot] + '">' + LIVG[G.tot] + '</span></h3><div class="cgd">' +
       Object.keys(NOMI_G).filter(function (k) { return G.D[k]; }).map(function (k) { return '<div><b>' + NOMI_G[k] + '</b>' + tacche(G.D[k]) + '<span>' + LIVG[G.D[k]] + '</span></div>'; }).join('') + '</div>' +
@@ -4997,7 +4998,7 @@ function reportPdfScrivi(w, IMG) {
     var xs = []; for (var v = 4; v <= 10; v += 0.5) xs.push(v);
     var n = xs.map(function (v) { return finali.filter(function (f) { return Math.abs(f - v) < 0.01 || (v === 4 && f < 4); }).length; }), mx = Math.max.apply(null, n.concat([1]));
     var bw = 334 / xs.length, s = '';
-    xs.forEach(function (v, i) { var h = n[i] / mx * 90, x = 8 + i * bw; s += (n[i] ? '<rect x="' + (x + 3).toFixed(1) + '" y="' + (110 - h).toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (v >= 6 ? GO : '#C9B48A') + '"/><text x="' + (x + bw / 2).toFixed(1) + '" y="' + (106 - h).toFixed(1) + '" text-anchor="middle" font-size="8" fill="' + GK + '">' + n[i] + '</text>' : '') + '<text x="' + (x + bw / 2).toFixed(1) + '" y="123" text-anchor="middle" font-size="7.5" fill="' + GM + '">' + fv(v) + '</text>'; });
+    xs.forEach(function (v, i) { var h = n[i] / mx * 90, x = 8 + i * bw; s += (n[i] ? '<rect x="' + (x + 3).toFixed(1) + '" y="' + (110 - h).toFixed(1) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + (v >= 6 ? GO : '#8FC1C5') + '"/><text x="' + (x + bw / 2).toFixed(1) + '" y="' + (106 - h).toFixed(1) + '" text-anchor="middle" font-size="8" fill="' + GK + '">' + n[i] + '</text>' : '') + '<text x="' + (x + bw / 2).toFixed(1) + '" y="123" text-anchor="middle" font-size="7.5" fill="' + GM + '">' + fv(v) + '</text>'; });
     return '<svg viewBox="0 0 350 128" width="100%">' + s + '<line x1="6" y1="110" x2="344" y2="110" stroke="' + GOL + '"/></svg>';
   }
   var perAreaP = S.d.aree.map(function (a) { var p = primo(TT.filter(function (t) { return t.area == a.n; })); return { a: a, v: p.n ? perc(p.ok, p.n) : null }; }).filter(function (x) { return x.v != null; }).sort(function (x, y) { return y.v - x.v; });
@@ -5165,26 +5166,37 @@ function reportPdfScrivi(w, IMG) {
     '.g2n{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:4mm}.bx ul{margin:0;padding-left:4mm;font-size:8.5pt;line-height:1.45}.bx.pf{border-left:1.2mm solid ' + GV + '}.bx.pf h3{color:' + GV + '}.bx.cr{border-left:1.2mm solid ' + GR + '}.bx.cr h3{color:' + GR + '}' +
     '.kp{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm}.kp div{background:' + GCT + ';border-radius:2mm;padding:3mm 3mm 2.6mm;display:flex;flex-direction:column}.kp b{font-family:"Source Serif 4",Georgia,serif;font-size:16pt;color:' + GO + ';line-height:1}.kp span{font-weight:700;font-size:8.2pt;margin-top:1mm;line-height:1.2}.kp em{font-style:normal;font-size:7.3pt;color:' + GM + ';margin-top:.6mm}' +
     '.fasi{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}.fa{border:.3mm solid ' + GOL + ';border-top:1.2mm solid ' + GO + ';border-radius:0 0 2mm 2mm;padding:2.6mm 3mm;display:flex;flex-direction:column;gap:.6mm;position:relative}.fn{position:absolute;right:2.5mm;top:2mm;font-family:"Source Serif 4";font-size:15pt;color:' + GOL + ';font-weight:700}.fa b{font-size:10pt}.fa .fd{color:' + GO + ';font-weight:700;font-size:8pt}.fa span{font-size:7.8pt;color:' + GM + ';line-height:1.3}.fa em{font-style:normal;font-size:8.2pt;font-weight:700;color:' + GV + ';margin-top:1mm}' +
-    '.mt{width:100%;border-collapse:collapse;font-size:8.3pt}.mt th{font-family:Archivo;color:' + GO + ';font-size:8pt;text-align:right;padding:1mm}.mt td{padding:1.15mm 1mm;border-bottom:.2mm solid #EFE7D6}.mt td+td{text-align:right;font-weight:700}' +
+    '.mt{width:100%;border-collapse:collapse;font-size:8.3pt}.mt th{font-family:Archivo;color:' + GO + ';font-size:8pt;text-align:right;padding:1mm}.mt td{padding:1.15mm 1mm;border-bottom:.2mm solid #DCEBEC}.mt td+td{text-align:right;font-weight:700}' +
     '.ob{margin:0;padding-left:5mm;font-size:9pt;line-height:1.55}' +
     '.th{display:flex;justify-content:space-between;align-items:flex-start}.leg{display:flex;gap:3mm;font-size:7.8pt;color:' + GM + ';margin-top:2mm}' +
-    '.rg{width:100%;border-collapse:collapse;font-size:8.2pt}.rg th{font-family:Archivo,Arial;font-weight:700;font-size:7pt;color:#fff;background:' + GO + ';padding:1.3mm 1.1mm;text-align:center;border:.2mm solid #A3854D}.rg thead tr+tr th{background:#A3854D;font-size:6.8pt}' +
-    '.rg td{padding:1.15mm 1.1mm;border-bottom:.2mm solid #EFE7D6;text-align:center}.rg td.nm{text-align:left;font-weight:700}.rg tbody tr:nth-child(even) td{background:#FDFBF6}.rg .fin{background:' + GCT + '!important;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:9.5pt}.rg th.fin{background:' + GK + '!important;font-family:Archivo,Arial;font-size:7pt}' +
+    '.rg{width:100%;border-collapse:collapse;font-size:8.2pt}.rg th{font-family:Archivo,Arial;font-weight:700;font-size:7pt;color:#fff;background:' + GO + ';padding:1.3mm 1.1mm;text-align:center;border:.2mm solid #2A9199}.rg thead tr+tr th{background:#2A9199;font-size:6.8pt}' +
+    '.rg td{padding:1.15mm 1.1mm;border-bottom:.2mm solid #DCEBEC;text-align:center}.rg td.nm{text-align:left;font-weight:700}.rg tbody tr:nth-child(even) td{background:#F4FAFA}.rg .fin{background:' + GCT + '!important;font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:9.5pt}.rg th.fin{background:' + GK + '!important;font-family:Archivo,Arial;font-size:7pt}' +
     '.rg tr.ex td{color:' + GM + '}.tg{font-size:6.6pt;background:#F3DCD6;color:' + GR + ';padding:.2mm 1.2mm;border-radius:1mm;font-weight:700}.rg tr.md td{border-top:.5mm solid ' + GO + ';font-weight:700;background:#fff!important}.lv{font-size:6.8pt;font-weight:700;padding:.3mm 1.4mm;border-radius:1mm;background:#EEF0E6;color:' + GV + '}' +
     '.ns .sh{display:flex;justify-content:space-between;align-items:flex-end}.ets2{font-family:Archivo,Arial;font-size:7.8pt;letter-spacing:.14em;text-transform:uppercase;color:' + GV + ';font-weight:700}.ns h1.snm{font-size:25pt;margin-top:1mm}' +
-    '.vf{min-width:38mm;background:' + GO + ';color:#fff;border-radius:2.5mm;padding:2.5mm 3mm;text-align:center}.vf span{font-size:7.3pt;letter-spacing:.14em;text-transform:uppercase;color:#F3EAD6}.vf b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:27pt;line-height:1.05}.vf em{font-style:normal;font-size:7.6pt;color:#F3EAD6}' +
-    '.perc{display:flex;align-items:flex-start;margin-top:5mm}.ps{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm}.ps i{font-style:normal;width:7.5mm;height:7.5mm;border-radius:50%;background:' + GV + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9pt;margin-bottom:1mm}.ps.no i{background:#C9C2B4}.ps b{font-size:9.3pt}.ps .d{color:' + GO + ';font-weight:700;font-size:7.8pt}.ps span{font-size:7.6pt;color:' + GM + ';line-height:1.25;max-width:40mm}.pl{flex:0 0 7mm;border-top:.5mm solid ' + GV + ';margin-top:3.8mm}' +
+    '.vf{min-width:38mm;background:' + GO + ';color:#fff;border-radius:2.5mm;padding:2.5mm 3mm;text-align:center}.vf span{font-size:7.3pt;letter-spacing:.14em;text-transform:uppercase;color:#D7F0F1}.vf b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:27pt;line-height:1.05}.vf em{font-style:normal;font-size:7.6pt;color:#D7F0F1}' +
+    '.perc{display:flex;align-items:flex-start;margin-top:5mm}.ps{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm}.ps i{font-style:normal;width:7.5mm;height:7.5mm;border-radius:50%;background:' + GV + ';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:9pt;margin-bottom:1mm}.ps.no i{background:#C3D0D6}.ps b{font-size:9.3pt}.ps .d{color:' + GO + ';font-weight:700;font-size:7.8pt}.ps span{font-size:7.6pt;color:' + GM + ';line-height:1.25;max-width:40mm}.pl{flex:0 0 7mm;border-top:.5mm solid ' + GV + ';margin-top:3.8mm}' +
     '.gauges{display:flex;justify-content:space-between;align-items:flex-start;gap:2.5mm}.ga{flex:0 0 40mm;display:flex;flex-direction:column;align-items:center;text-align:center;border:.3mm solid ' + GOL + ';border-radius:2mm;padding:1.5mm 1.5mm 2mm}.ga.gg{flex:0 0 52mm}.ga b{font-size:8.8pt;margin-top:.3mm}.ga span{font-size:7.3pt;color:' + GM + ';line-height:1.25}.ga.gg b{color:' + GV + ';font-size:9.8pt}' +
     '.ga span.gcf{color:' + GV + ';font-weight:700;margin-top:.3mm}.ga.verif{border:.5mm solid #C8862A;background:#FBF3E4}.ga.merito{border:.5mm solid ' + GV + ';background:#EEF4E6}.apr.mer{border-left-color:' + GV + ';background:#EEF4E6}.apr.mer>b{color:' + GV + '}.ga.verif span.gcf{color:#9A5B12}.apr{margin-top:2.5mm;border-left:1mm solid #C8862A;background:#FBF3E4;padding:2mm 3mm;border-radius:0 1.5mm 1.5mm 0}.apr>b{display:block;font-family:Archivo,Arial;font-size:7.6pt;letter-spacing:.14em;text-transform:uppercase;color:#9A5B12;margin-bottom:1mm}.apr p{margin:.8mm 0 0;font-size:8.2pt;line-height:1.4}.ga.sotto{border:.5mm solid ' + GR + ';background:#FBEFEC}.ga.sotto span.gcf{color:' + GR + '}' +
-    '.tt{width:100%;border-collapse:collapse;font-size:8pt}.tt th{font-family:Archivo,Arial;font-size:7pt;letter-spacing:.06em;text-transform:uppercase;color:' + GM + ';text-align:left;padding:1mm 1.5mm;border-bottom:.3mm solid ' + GO + ';background:none}.tt td{padding:1.1mm 1.5mm;border-bottom:.2mm solid #EFE7D6;vertical-align:top;line-height:1.3}.tt .c{text-align:center;white-space:nowrap}.tt.fitto td{font-size:7.2pt;padding:.7mm 1.4mm}.tt tr.sez td{background:' + GCT + ';font-weight:700}' +
-    '.alr{display:flex;gap:4mm}.alr div{flex:1}.alr b{display:block;white-space:nowrap;font-family:"Source Serif 4",Georgia,serif;font-size:12.5pt;color:' + GO + '}.alr span{font-size:7.5pt;color:' + GM + '}.oss i{display:block;border-bottom:.25mm solid #CFC3AA;height:6.5mm}' +
+    '.tt{width:100%;border-collapse:collapse;font-size:8pt}.tt th{font-family:Archivo,Arial;font-size:7pt;letter-spacing:.06em;text-transform:uppercase;color:' + GM + ';text-align:left;padding:1mm 1.5mm;border-bottom:.3mm solid ' + GO + ';background:none}.tt td{padding:1.1mm 1.5mm;border-bottom:.2mm solid #DCEBEC;vertical-align:top;line-height:1.3}.tt .c{text-align:center;white-space:nowrap}.tt.fitto td{font-size:7.2pt;padding:.7mm 1.4mm}.tt tr.sez td{background:' + GCT + ';font-weight:700}' +
+    '.alr{display:flex;gap:4mm}.alr div{flex:1}.alr b{display:block;white-space:nowrap;font-family:"Source Serif 4",Georgia,serif;font-size:12.5pt;color:' + GO + '}.alr span{font-size:7.5pt;color:' + GM + '}.oss i{display:block;border-bottom:.25mm solid #BFD6D9;height:6.5mm}' +
     '.cg{margin-top:3.5mm}.cgd{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}.cgd div{display:flex;flex-direction:column;gap:.6mm}.cgd b{font-size:8pt}.cgd span{font-size:7pt;color:' + GM + '}.tc{display:flex!important;gap:.6mm}.tc i{display:block;flex:1;height:2mm;border-radius:.6mm}.cgt{font-family:"Source Serif 4",Georgia,serif;font-size:9.3pt;line-height:1.45;margin:2.5mm 0 0;color:' + GK + '}.cgc{border-left:1mm solid ' + GO + ';padding-left:3mm;margin:3mm 0 1mm}' +
     '.cgtab{width:100%;border-collapse:collapse;font-size:8.2pt}.cgtab td{padding:1.2mm 1mm;vertical-align:middle}.cgtab td:first-child{width:22mm}.cgtab .dist{display:flex;height:5mm;gap:1px}.cgtab .dist i{display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:7pt;font-weight:700;border-radius:.8mm}.cgtab .mv{width:16mm}' +
     '.ns .box{margin-top:3mm}.ns .gr{margin-top:3mm}' +
-    '.ncop{background:#FBF7EE;padding:9mm;height:297mm;min-height:0}.ncop .cf{height:100%;border:.5mm solid ' + GO + ';outline:.25mm solid ' + GO + ';outline-offset:-2.2mm;background:#FFFDF8;display:flex;flex-direction:column;align-items:center;padding:16mm 22mm 12mm;text-align:center}' +
+    '.ncop{background:#FFFFFF;padding:9mm;height:297mm;min-height:0}.ncop .cf{height:100%;border:.5mm solid ' + GO + ';outline:.25mm solid ' + GO + ';outline-offset:-2.2mm;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;padding:16mm 22mm 12mm;text-align:center}' +
     '.sigc{width:48mm;height:48mm}.ets{font-family:Archivo,Arial;font-size:10pt;letter-spacing:.34em;text-transform:uppercase;color:' + GV + ';font-weight:700;margin-top:9mm}.ncop h1.ct{font-size:31pt;color:' + GO + ';margin-top:3mm;line-height:1.1}.cs{font-size:13pt;margin-top:3mm}.cp{color:' + GM + ';margin-top:2mm;font-size:10pt}' +
-    '.cidx{width:118mm;margin-top:9mm;text-align:left}.ih{font-family:Archivo,Arial;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:' + GO + ';border-bottom:.3mm solid ' + GO + ';padding-bottom:1.5mm;margin-bottom:2mm}.ir{display:flex;align-items:baseline;gap:2mm;font-size:10pt;padding:1.4mm 0}.ir i{flex:1;border-bottom:.3mm dotted #B9A57C}.ir b{color:' + GO + ';font-family:"Source Serif 4",Georgia,serif}' +
+    '.cidx{width:118mm;margin-top:9mm;text-align:left}.ih{font-family:Archivo,Arial;font-size:8pt;letter-spacing:.2em;text-transform:uppercase;color:' + GO + ';border-bottom:.3mm solid ' + GO + ';padding-bottom:1.5mm;margin-bottom:2mm}.ir{display:flex;align-items:baseline;gap:2mm;font-size:10pt;padding:1.4mm 0}.ir i{flex:1;border-bottom:.3mm dotted #9FC3C7}.ir b{color:' + GO + ';font-family:"Source Serif 4",Georgia,serif}' +
     '.cfirma{margin-top:auto;padding-top:8mm;font-weight:700;font-size:10pt}.cfirma span{font-weight:400;font-size:8pt;color:' + GM + '}' +
+    // copertina e numeri della grafica «Clinico»
+    '.pg h1,h1.n1{font-family:"Space Grotesk",Archivo,Arial,sans-serif!important;font-weight:700;letter-spacing:-.02em}.ns h1.snm{font-family:"Space Grotesk",Archivo,Arial,sans-serif!important}' +
+    '.kp b,.fn,.alr b,.vf b,.rg .fin{font-family:"Space Grotesk",Archivo,Arial,sans-serif!important}.kp b{font-size:20pt;letter-spacing:-.03em}' +
+    '.kp div{background:#fff!important;border:.3mm solid ' + GOL + ';border-top:1.6mm solid ' + GO + ';border-radius:0 0 2mm 2mm}.kp div:nth-child(2){border-top-color:#2A9199}.kp div:nth-child(3){border-top-color:#5BC0BE}.kp div:nth-child(4){border-top-color:#F2B544}.kp div:nth-child(5){border-top-color:#E07A5F}.kp div:nth-child(6){border-top-color:#3D5A80}' +
+    '.nh{border-bottom-width:1.2mm!important}' +
+    '.ncop{background:#fff;padding:0}.ncop .cf{border:0;outline:0;background:linear-gradient(' + GO + ' 0,' + GO + ' 50%,#fff 50%);padding:20mm 22mm 14mm;position:relative}' +
+    '.ncop .cf::after{content:"";position:absolute;left:0;right:0;top:50%;height:6mm;background:linear-gradient(90deg,' + GO + ',#5BC0BE,#F2B544)}' +
+    '.ncop .sigc{width:62mm;height:62mm;background:#fff;border-radius:50%;padding:3mm;box-shadow:0 4mm 12mm rgba(0,0,0,.18)}' +
+    '.ncop .ets{color:#BFE6E8}.ncop h1.ct{color:#fff;font:700 40pt/1.02 "Space Grotesk",Archivo,Arial,sans-serif!important;letter-spacing:-.03em}.ncop .cs{color:#fff;font-weight:700}.ncop .cp{color:#D7F0F1}' +
+    '.ncop .cidx{margin-top:auto;margin-bottom:6mm}' +
+    '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.tab th,.mini th{background:' + GO + '!important}.tab tr.sez td{background:' + GCT + '!important}.box{background:' + GCT + '!important}.box.no{background:#F8E1E6!important}';
   var css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#15212B;font-size:9pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.pg{width:210mm;min-height:297mm;padding:11mm 12mm 16mm;position:relative;break-after:page;page-break-after:always}.pg:last-of-type{break-after:auto}' +
@@ -7895,17 +7907,41 @@ function impostaAllenamento(ap, btn) {
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e)); });
 }
 /* fogli di accesso alla preparazione: una pagina A4 per studente con QR, indirizzo e codice personale (si stampa o si salva in PDF) */
+/* schema per i fogli della preparazione (12/12/2026): probabilità di superare l'interrogazione per livello.
+   Livelli come nell'app (lib/allenamento.js): termini pronti rispetto all'obiettivo (70% dei termini da cui si pesca).
+   Probabilità esatta (ipergeometrica): si pescano «domande» termini senza ripetizioni, si supera con «soglia» risposte giuste. */
+function schemaLivelliOrale() {
+  var O = RG().orale, n = O.domande || 10, sg = Math.ceil(O.soglia != null ? O.soglia : 6);
+  var N = Math.max(n, (S.d.termini || []).length - TPA()), ob = Math.round(N * 0.7);
+  var lf = [0]; for (var i = 1; i <= N + n; i++) lf[i] = lf[i - 1] + Math.log(i);
+  var lc = function (a, b) { return b < 0 || b > a ? -Infinity : lf[a] - lf[b] - lf[a - b]; };
+  var pr = function (K) { var t = 0; for (var k = sg; k <= n; k++) { var x = lc(K, k) + lc(N - K, n - k) - lc(N, n); if (x > -Infinity) t += Math.exp(x); } return Math.min(1, t); };
+  var pc = function (x) { var v = x * 100; return v < 1 ? 'meno dell\'1%' : v > 99 ? 'oltre il 99%' : Math.round(v) + '%'; };
+  var NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro'], SG = [0, 0.2, 0.45, 0.7, 1], COL = ['#B23A2E', '#D9822B', '#C9A227', '#5E9E3A', '#0E7C66'];
+  var righe = NOMI.map(function (nm, k) {
+    var da = Math.ceil(SG[k] * ob), a = k < 4 ? Math.ceil(SG[k + 1] * ob) - 1 : N;
+    var p1 = pr(da), p2 = pr(a), testo = k === 0 ? pc(p2) : k === 4 ? (p1 * 100 >= 99 ? 'oltre il 99%' : 'dal ' + pc(p1) + ' in su') : (pc(p1) === pc(p2) ? pc(p1) : 'dal ' + pc(p1).replace('meno dell\'1%', '1%') + ' al ' + pc(p2).replace('oltre il 99%', '99%'));
+    var w = Math.max(2, Math.round(((p1 + p2) / 2) * 100));
+    return '<tr><td><i style="background:' + COL[k] + '"></i><b>' + nm + '</b></td><td>' + (k === 4 ? 'almeno ' + da : 'da ' + da + ' a ' + a) + ' termini pronti</td><td class="pb"><span class="bar"><u style="width:' + w + '%;background:' + COL[k] + '"></u></span><b>' + testo + '</b></td></tr>';
+  }).join('');
+  return '<div class="sch"><div class="scht">Quanto è probabile superare l\'interrogazione</div>' +
+    '<table><thead><tr><th>Livello</th><th>Termini che sai bene (su ' + N + ')</th><th>Probabilità di superarla</th></tr></thead><tbody>' + righe + '</tbody></table>' +
+    '<div class="schn">All\'interrogazione escono ' + n + ' termini a caso (mai quelli del tuo scritto): la superi con almeno ' + sg + ' risposte giuste. Il livello e la tua probabilità li vedi sempre nell\'app, aggiornati a ogni allenamento.</div></div>';
+}
 function stampaAccessiAllena(classe) {
   var host = location.origin.replace(/^https?:\/\//, ''), ed = (S.d.config && S.d.config.edizione) || {};
   var lista = (S.d.codiciAlunni || []).filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
+    var pia = quizDi(a.id).piano, gOr = pia && pia.data ? giornoOrale(pia) : '';
     return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
-      '<div class="qr">' + qrSvg(link, 70) + '</div>' +
-      '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +
-      '<div class="come"><b>Come funziona.</b> Inquadra il QR: entri direttamente. Ti prepari sui termini che possono uscire all\'interrogazione (esclusi quelli del tuo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni d\'interrogazione. L\'app ti dice quanti termini sono pronti e quanto è probabile che tu superi l\'orale. Preparati un po\' ogni giorno: i termini tornano quando stai per dimenticarli.</div>' +
+      '<div class="ora' + (gOr ? '' : ' nd') + '"><span>La tua interrogazione</span><b>' + (gOr ? esc(gOr.charAt(0).toUpperCase() + gOr.slice(1)) : 'Data da fissare: te la comunicherà il professore') + '</b></div>' +
+      '<div class="acc"><div class="qr">' + qrSvg(link, 46) + '</div>' +
+      '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:3mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div></div>' +
+      '<div class="come"><b>Allenati tutti i giorni.</b> Bastano 15–20 minuti al giorno: la memoria si fissa ripassando spesso e a intervalli, non con una lunga sessione la sera prima. Ogni giorno l\'app ti ripropone i termini che stai per dimenticare e ti dice quanti sono ormai pronti. Comincia subito, anche se l\'interrogazione ti sembra lontana: chi arriva al livello Avanzato o Pro si presenta tranquillo.</div>' +
+      schemaLivelliOrale() +
       '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +
       '<footer>' + esc(docenteAtt()) + '</footer></section>';
   }).join('');
@@ -7914,10 +7950,16 @@ function stampaAccessiAllena(classe) {
     'header{display:flex;gap:5mm;align-items:center;border-bottom:1.2pt solid #15212B;padding-bottom:2.5mm}.sc{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:14pt}.pr{font-size:10pt;color:#5B6976;margin-top:1mm}' +
     '.tit{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:12.5pt;letter-spacing:.14em;text-transform:uppercase;margin-top:6mm;color:#0E7C66}' +
     '.nome{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:28pt;line-height:1.1;margin-top:1mm}.gr{align-self:flex-start;border-left:3mm solid #0E7C66;padding:1mm 3mm;font-size:12pt;margin-top:2mm;background:#E6F3EF}' +
-    '.qr{align-self:center;margin-top:10mm;padding:4mm;border:1.4pt solid #0E7C66;border-radius:4mm}.qr svg{display:block;width:70mm;height:70mm}' +
-    '.dati{align-self:center;text-align:center;margin-top:7mm}.lb{font-size:9.5pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:20pt;margin-top:1mm}' +
-    '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:30pt;letter-spacing:.2em;margin-top:1mm}.nt{display:inline-block;font-size:11pt;padding:1.2mm 3mm;border-radius:2mm;margin-top:3mm;background:#E6F3EF;color:#095F4E}' +
-    '.come{margin-top:9mm;font-size:11pt;line-height:1.45;background:#F2F5F7;border-radius:2mm;padding:3.5mm 4.5mm}' +
+    '.ora{margin-top:5mm;background:#0E7C66;color:#fff;border-radius:3mm;padding:3.5mm 5mm;display:flex;flex-direction:column;gap:.5mm}.ora span{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;color:#CDEBE3}.ora b{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:19pt;line-height:1.15}.ora.nd{background:#E6F3EF;color:#095F4E}.ora.nd span{color:#0E7C66}.ora.nd b{font-size:14pt}' +
+    '.acc{display:flex;gap:8mm;align-items:center;margin-top:5mm}.qr{padding:3mm;border:1.4pt solid #0E7C66;border-radius:3mm;flex:none}.qr svg{display:block;width:46mm;height:46mm}' +
+    '.dati{flex:1}.lb{font-size:9pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:17pt;margin-top:.5mm}' +
+    '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:26pt;letter-spacing:.2em;margin-top:.5mm}.nt{display:inline-block;font-size:10pt;padding:1mm 3mm;border-radius:2mm;margin-top:2mm;background:#E6F3EF;color:#095F4E}' +
+    '.come{margin-top:5mm;font-size:10.5pt;line-height:1.42;background:#F2F5F7;border-left:1.2mm solid #0E7C66;border-radius:0 2mm 2mm 0;padding:3mm 4.5mm}' +
+    '.sch{margin-top:4.5mm}.scht{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:#0E7C66;margin-bottom:1.5mm}' +
+    '.sch table{width:100%;border-collapse:collapse;font-size:10pt}.sch th{text-align:left;font-size:8.3pt;color:#5B6976;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:1pt solid #15212B;padding:1mm 1.5mm}' +
+    '.sch td{padding:1.6mm 1.5mm;border-bottom:.5pt solid #DCE3E8;vertical-align:middle}.sch td i{display:inline-block;width:3mm;height:3mm;border-radius:50%;margin-right:2mm;vertical-align:-.3mm}' +
+    '.sch .pb{display:flex;align-items:center;gap:3mm}.bar{flex:0 0 32mm;height:2.6mm;background:#E8EDF1;border-radius:2mm;overflow:hidden}.bar u{display:block;height:100%}.sch .pb b{white-space:nowrap}' +
+    '.schn{font-size:9pt;color:#5B6976;margin-top:1.8mm;line-height:1.35}' +
     '.warn{margin-top:auto;border:1pt solid #E5B9B4;background:#FBEDEB;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10pt}footer{margin-top:3mm;font-size:9pt;color:#5B6976;text-align:right}';
   var w = window.open('', '_blank');
   if (!w) { toast('Consenti le finestre popup per stampare', true); return; }

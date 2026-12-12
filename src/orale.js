@@ -613,17 +613,41 @@ function impostaAllenamento(ap, btn) {
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e)); });
 }
 /* fogli di accesso alla preparazione: una pagina A4 per studente con QR, indirizzo e codice personale (si stampa o si salva in PDF) */
+/* schema per i fogli della preparazione (12/12/2026): probabilità di superare l'interrogazione per livello.
+   Livelli come nell'app (lib/allenamento.js): termini pronti rispetto all'obiettivo (70% dei termini da cui si pesca).
+   Probabilità esatta (ipergeometrica): si pescano «domande» termini senza ripetizioni, si supera con «soglia» risposte giuste. */
+function schemaLivelliOrale() {
+  var O = RG().orale, n = O.domande || 10, sg = Math.ceil(O.soglia != null ? O.soglia : 6);
+  var N = Math.max(n, (S.d.termini || []).length - TPA()), ob = Math.round(N * 0.7);
+  var lf = [0]; for (var i = 1; i <= N + n; i++) lf[i] = lf[i - 1] + Math.log(i);
+  var lc = function (a, b) { return b < 0 || b > a ? -Infinity : lf[a] - lf[b] - lf[a - b]; };
+  var pr = function (K) { var t = 0; for (var k = sg; k <= n; k++) { var x = lc(K, k) + lc(N - K, n - k) - lc(N, n); if (x > -Infinity) t += Math.exp(x); } return Math.min(1, t); };
+  var pc = function (x) { var v = x * 100; return v < 1 ? 'meno dell\'1%' : v > 99 ? 'oltre il 99%' : Math.round(v) + '%'; };
+  var NOMI = ['Base', 'Elementare', 'Intermedio', 'Avanzato', 'Pro'], SG = [0, 0.2, 0.45, 0.7, 1], COL = ['#B23A2E', '#D9822B', '#C9A227', '#5E9E3A', '#0E7C66'];
+  var righe = NOMI.map(function (nm, k) {
+    var da = Math.ceil(SG[k] * ob), a = k < 4 ? Math.ceil(SG[k + 1] * ob) - 1 : N;
+    var p1 = pr(da), p2 = pr(a), testo = k === 0 ? pc(p2) : k === 4 ? (p1 * 100 >= 99 ? 'oltre il 99%' : 'dal ' + pc(p1) + ' in su') : (pc(p1) === pc(p2) ? pc(p1) : 'dal ' + pc(p1).replace('meno dell\'1%', '1%') + ' al ' + pc(p2).replace('oltre il 99%', '99%'));
+    var w = Math.max(2, Math.round(((p1 + p2) / 2) * 100));
+    return '<tr><td><i style="background:' + COL[k] + '"></i><b>' + nm + '</b></td><td>' + (k === 4 ? 'almeno ' + da : 'da ' + da + ' a ' + a) + ' termini pronti</td><td class="pb"><span class="bar"><u style="width:' + w + '%;background:' + COL[k] + '"></u></span><b>' + testo + '</b></td></tr>';
+  }).join('');
+  return '<div class="sch"><div class="scht">Quanto è probabile superare l\'interrogazione</div>' +
+    '<table><thead><tr><th>Livello</th><th>Termini che sai bene (su ' + N + ')</th><th>Probabilità di superarla</th></tr></thead><tbody>' + righe + '</tbody></table>' +
+    '<div class="schn">All\'interrogazione escono ' + n + ' termini a caso (mai quelli del tuo scritto): la superi con almeno ' + sg + ' risposte giuste. Il livello e la tua probabilità li vedi sempre nell\'app, aggiornati a ogni allenamento.</div></div>';
+}
 function stampaAccessiAllena(classe) {
   var host = location.origin.replace(/^https?:\/\//, ''), ed = (S.d.config && S.d.config.edizione) || {};
   var lista = (S.d.codiciAlunni || []).filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
+    var pia = quizDi(a.id).piano, gOr = pia && pia.data ? giornoOrale(pia) : '';
     return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
-      '<div class="qr">' + qrSvg(link, 70) + '</div>' +
-      '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +
-      '<div class="come"><b>Come funziona.</b> Inquadra il QR: entri direttamente. Ti prepari sui termini che possono uscire all\'interrogazione (esclusi quelli del tuo scritto) con abbinamenti, «scrivi il termine», parole chiave, carte e simulazioni d\'interrogazione. L\'app ti dice quanti termini sono pronti e quanto è probabile che tu superi l\'orale. Preparati un po\' ogni giorno: i termini tornano quando stai per dimenticarli.</div>' +
+      '<div class="ora' + (gOr ? '' : ' nd') + '"><span>La tua interrogazione</span><b>' + (gOr ? esc(gOr.charAt(0).toUpperCase() + gOr.slice(1)) : 'Data da fissare: te la comunicherà il professore') + '</b></div>' +
+      '<div class="acc"><div class="qr">' + qrSvg(link, 46) + '</div>' +
+      '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:3mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div></div>' +
+      '<div class="come"><b>Allenati tutti i giorni.</b> Bastano 15–20 minuti al giorno: la memoria si fissa ripassando spesso e a intervalli, non con una lunga sessione la sera prima. Ogni giorno l\'app ti ripropone i termini che stai per dimenticare e ti dice quanti sono ormai pronti. Comincia subito, anche se l\'interrogazione ti sembra lontana: chi arriva al livello Avanzato o Pro si presenta tranquillo.</div>' +
+      schemaLivelliOrale() +
       '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +
       '<footer>' + esc(docenteAtt()) + '</footer></section>';
   }).join('');
@@ -632,10 +656,16 @@ function stampaAccessiAllena(classe) {
     'header{display:flex;gap:5mm;align-items:center;border-bottom:1.2pt solid #15212B;padding-bottom:2.5mm}.sc{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:14pt}.pr{font-size:10pt;color:#5B6976;margin-top:1mm}' +
     '.tit{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:12.5pt;letter-spacing:.14em;text-transform:uppercase;margin-top:6mm;color:#0E7C66}' +
     '.nome{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:28pt;line-height:1.1;margin-top:1mm}.gr{align-self:flex-start;border-left:3mm solid #0E7C66;padding:1mm 3mm;font-size:12pt;margin-top:2mm;background:#E6F3EF}' +
-    '.qr{align-self:center;margin-top:10mm;padding:4mm;border:1.4pt solid #0E7C66;border-radius:4mm}.qr svg{display:block;width:70mm;height:70mm}' +
-    '.dati{align-self:center;text-align:center;margin-top:7mm}.lb{font-size:9.5pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:20pt;margin-top:1mm}' +
-    '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:30pt;letter-spacing:.2em;margin-top:1mm}.nt{display:inline-block;font-size:11pt;padding:1.2mm 3mm;border-radius:2mm;margin-top:3mm;background:#E6F3EF;color:#095F4E}' +
-    '.come{margin-top:9mm;font-size:11pt;line-height:1.45;background:#F2F5F7;border-radius:2mm;padding:3.5mm 4.5mm}' +
+    '.ora{margin-top:5mm;background:#0E7C66;color:#fff;border-radius:3mm;padding:3.5mm 5mm;display:flex;flex-direction:column;gap:.5mm}.ora span{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:9.5pt;letter-spacing:.14em;text-transform:uppercase;color:#CDEBE3}.ora b{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:19pt;line-height:1.15}.ora.nd{background:#E6F3EF;color:#095F4E}.ora.nd span{color:#0E7C66}.ora.nd b{font-size:14pt}' +
+    '.acc{display:flex;gap:8mm;align-items:center;margin-top:5mm}.qr{padding:3mm;border:1.4pt solid #0E7C66;border-radius:3mm;flex:none}.qr svg{display:block;width:46mm;height:46mm}' +
+    '.dati{flex:1}.lb{font-size:9pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:17pt;margin-top:.5mm}' +
+    '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:26pt;letter-spacing:.2em;margin-top:.5mm}.nt{display:inline-block;font-size:10pt;padding:1mm 3mm;border-radius:2mm;margin-top:2mm;background:#E6F3EF;color:#095F4E}' +
+    '.come{margin-top:5mm;font-size:10.5pt;line-height:1.42;background:#F2F5F7;border-left:1.2mm solid #0E7C66;border-radius:0 2mm 2mm 0;padding:3mm 4.5mm}' +
+    '.sch{margin-top:4.5mm}.scht{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:10pt;letter-spacing:.12em;text-transform:uppercase;color:#0E7C66;margin-bottom:1.5mm}' +
+    '.sch table{width:100%;border-collapse:collapse;font-size:10pt}.sch th{text-align:left;font-size:8.3pt;color:#5B6976;text-transform:uppercase;letter-spacing:.06em;font-weight:700;border-bottom:1pt solid #15212B;padding:1mm 1.5mm}' +
+    '.sch td{padding:1.6mm 1.5mm;border-bottom:.5pt solid #DCE3E8;vertical-align:middle}.sch td i{display:inline-block;width:3mm;height:3mm;border-radius:50%;margin-right:2mm;vertical-align:-.3mm}' +
+    '.sch .pb{display:flex;align-items:center;gap:3mm}.bar{flex:0 0 32mm;height:2.6mm;background:#E8EDF1;border-radius:2mm;overflow:hidden}.bar u{display:block;height:100%}.sch .pb b{white-space:nowrap}' +
+    '.schn{font-size:9pt;color:#5B6976;margin-top:1.8mm;line-height:1.35}' +
     '.warn{margin-top:auto;border:1pt solid #E5B9B4;background:#FBEDEB;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10pt}footer{margin-top:3mm;font-size:9pt;color:#5B6976;text-align:right}';
   var w = window.open('', '_blank');
   if (!w) { toast('Consenti le finestre popup per stampare', true); return; }
