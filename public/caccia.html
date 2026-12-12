@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caccia all'errore</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<meta name="robots" content="noindex">
+<style>@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/inter-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:light;--bg:#EEF1F4;--card:#fff;--ink:#15212B;--mut:#5B6670;--line:#DCE2E8;--acc:#1F5FA8;--accs:#E6EFF9;--ok:#2E7D32;--oks:#E5F3E6;--ko:#B3261E;--kos:#FBE9E7;--warn:#9A4A00;--warns:#FFF3DC;--nav:#15212B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0E151B;--card:#17212A;--ink:#E7EDF2;--mut:#9AA8B4;--line:#2A3742;--acc:#6FA8EC;--accs:#1A2B3D;--ok:#6FCB74;--oks:#16301A;--ko:#F28B82;--kos:#3A1C1A;--warn:#F2B15C;--warns:#35290F}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0E151B;--card:#17212A;--ink:#E7EDF2;--mut:#9AA8B4;--line:#2A3742;--acc:#6FA8EC;--accs:#1A2B3D;--ok:#6FCB74;--oks:#16301A;--ko:#F28B82;--kos:#3A1C1A;--warn:#F2B15C;--warns:#35290F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.tm{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #8DB4E2;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{background:var(--nav);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:20}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top b{font-family:'Space Grotesk',Inter,sans-serif;font-size:19px}.top span{margin-left:auto;font-size:14px;color:#C9D3DC}
+.steps{max-width:760px;margin:10px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps div{border-radius:10px;padding:6px 4px;background:#22313D;color:#AFBCC7;font-size:12.5px;font-weight:700;text-align:center;line-height:1.2}
+.steps div.on{background:#fff;color:#15212B}.steps div.done{color:#8FD694}.steps div.ko{color:#F28B82}
+main{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:10px 18px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.p-ok{background:var(--oks);color:var(--ok)}.p-ko{background:var(--kos);color:var(--ko)}.p-acc{background:var(--accs);color:var(--acc)}.p-w{background:var(--warns);color:var(--warn)}.p-n{background:var(--line);color:var(--mut)}
+.big{font-size:44px;font-weight:700;line-height:1}
+.fasi{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.fasi li{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fasi .n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--accs);color:var(--acc);font-size:18px}
+.fasi .d{font-size:13px;color:var(--mut)}
+.regole{margin:0;padding-left:20px}.regole li{margin:4px 0}
+.tx{font-size:18px;line-height:1.9}.tx p{margin:0 0 12px}
+.w{border-radius:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}.w:hover{background:var(--accs)}
+.w.ok{background:var(--oks);color:var(--ok);font-weight:700;cursor:default}.w.no{text-decoration:underline dotted var(--mut);text-underline-offset:4px;cursor:default}
+.w.miss{background:var(--kos);color:var(--ko);font-weight:700;cursor:default}.w.key{background:var(--accs);color:var(--acc);font-weight:700;cursor:default}
+.bar{position:sticky;top:var(--tophd,108px);z-index:10;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.tm{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.tm.low{color:var(--ko)}
+.cnt{font-size:15px}.cnt b{font-size:24px;color:var(--acc)}
+.lista{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.it.lock{opacity:.55}
+.gauge{position:relative;height:22px;border-radius:999px;background:var(--line);margin-bottom:26px}
+.gauge i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--acc)}
+.gauge .soglia{position:absolute;top:-6px;bottom:-6px;left:60%;width:3px;background:var(--ink)}
+.gauge .soglia span{position:absolute;top:30px;left:-40px;width:150px;font-size:12px;color:var(--mut)}
+.giorni{display:flex;flex-wrap:wrap;gap:6px}.giorni span{font-size:12px;border-radius:8px;padding:4px 8px;background:var(--oks);color:var(--ok);font-weight:700}
+.q{font-size:19px;line-height:1.6}.q u{text-decoration:none;border-bottom:3px solid var(--acc);padding:0 18px}
+.opz{display:grid;gap:8px}
+.opz button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:48px;font-size:17px}
+.opz button.g{background:var(--oks);border-color:var(--ok);color:var(--ok);font-weight:700}.opz button.s{background:var(--kos);border-color:var(--ko);color:var(--ko)}
+textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);font-size:17px;line-height:1.55;resize:vertical}
+table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}th{color:var(--mut);font-weight:700;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(15,22,28,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.sheet h3{font-size:20px}.msg{min-height:1.4em;font-weight:700;color:var(--ko)}
+.cover{position:fixed;inset:0;z-index:45;background:rgba(15,22,28,.7);display:grid;place-items:center;padding:20px}
+.cover>div{background:var(--card);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--nav);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.login{max-width:420px;margin:40px auto}.login input{width:100%;font-size:22px;letter-spacing:.15em;text-transform:uppercase;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>Caccia all'errore</b><span id="chi"></span></div><div class="steps" id="steps"></div></header>
+<main id="app"><p class="mut">Caricamento…</p></main>
+<footer>Prof. Danilo Cerrato - Laboratorio Odontotecnico</footer>
+<div id="ov"></div>
+<script>
+{
+const app = document.getElementById('app'), ov = document.getElementById('ov');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* niente */ } } };
+const QS = new URLSearchParams(location.search);
+let COD = (QS.get('c') || LS.get('glossario3e_codice') || '').trim().toUpperCase();
+let V = null, VIS = 'home', SK = null, SKi = null, RIP = null, CAP = null, DELTA = 0, APERTA = null, tt = null;
+const ora = () => Date.now() + DELTA;
+const mmss = (ms) => { let s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const giorno = (iso) => iso ? new Date(iso).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const parole = (t) => String(t || '').trim().split(/\s+/).filter((w) => /[A-Za-zÀ-ÿ0-9]/.test(w)).length;
+function toast(m) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); clearTimeout(tt); tt = setTimeout(() => d.remove(), 2200); }
+function cover(h) { ov.innerHTML = '<div class="cover" role="dialog" aria-modal="true"><div>' + h + '</div></div>'; }
+function api(azione, dati) {
+  return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ azione, codice: COD }, dati || {})) })
+    .catch(() => { throw new Error('Connessione assente: controlla internet e riprova.'); })
+    .then((r) => r.json()).then((j) => { if (!j.ok) throw new Error(j.errore || 'Errore'); return j.dati; });
+}
+const errore = (e) => toast(e.message || String(e));
+
+/* ---------- accesso ---------- */
+function login(msg) {
+  document.getElementById('steps').innerHTML = '';
+  app.innerHTML = '<form class="card stack login" id="fl"><h1 style="font-size:26px">Entra con il tuo codice</h1><p class="mut" style="margin:0">Lo stesso codice che usi nell\'app del glossario.</p>' +
+    '<input id="ci" autocomplete="off" autocapitalize="characters" aria-label="Codice" value="' + esc(COD) + '"><button class="btn">Entra</button><p class="msg" role="alert">' + esc(msg || '') + '</p></form>';
+  document.getElementById('fl').addEventListener('submit', (e) => { e.preventDefault(); COD = document.getElementById('ci').value.trim().toUpperCase(); carica(); });
+}
+function carica(v) {
+  return api('cacciaentra').then((d) => { V = d; DELTA = d.ora - Date.now(); LS.set('glossario3e_codice', COD); document.getElementById('chi').textContent = d.nome + ' · ' + d.classe; vai(v || (d.fase === 1 ? 'f1' : d.fase === 2 ? 'f2' : d.fase === 3 ? 'f3' : d.fase === 4 ? 'f4' : 'home')); })
+    .catch((e) => login(e.message));
+}
+
+/* ---------- testata con le fasi ---------- */
+function passi() {
+  const F = ['Trova gli errori', 'Studia', 'Riassunto', 'Interrogazione'], f = V.fase, esiti = [V.esito1, V.esito2, V.esito3];
+  document.getElementById('steps').innerHTML = F.map((t, i) => { const e = esiti[i], cl = e ? (e.passa ? 'done' : 'ko') : f === i + 1 ? 'on' : ''; return '<div class="' + cl + '">' + (i + 1) + ' · ' + t + '</div>'; }).join('');
+  document.documentElement.style.setProperty('--tophd', document.querySelector('.top').offsetHeight + 8 + 'px');
+}
+function vai(v) { VIS = v; ov.innerHTML = ''; disegna(); window.scrollTo(0, 0); }
+function disegna() { if (!V) return; passi(); app.innerHTML = (VISTE[VIS] || VISTE.home)(); }
+const esclusa = () => { const f = V.voto; return '<div class="card stack" style="border-color:var(--ko)"><b>Attività conclusa</b><span class="mut">' + (f.escluso === 1 ? 'Alla chiusura della fase 1 avevi risolto meno di 3 schede.' : f.escluso === 2 ? 'Alla chiusura della fase 2 la tua preparazione era sotto il 60%.' : 'Alla chiusura della fase 3 mancavano capitoli del riassunto.') + ' Il tuo voto finale per questa attività è</span><div class="big" style="color:var(--ko)">' + f.voto + '</div></div>'; };
+const VISTE = {};
+VISTE.home = () => '<div class="stack"><div><h1 style="font-size:30px">Il tuo percorso</h1><p class="mut" style="margin:6px 0 0">Quattro fasi, con le scadenze già fissate.</p></div>' + (V.voto && V.voto.escluso ? esclusa() : '') +
+  '<ol class="fasi">' + [['Trova gli errori', '5 schede, una alla volta, a tempo', 'f1'], ['Studia', 'ripassi sulle tue 9 schede', 'f2'], ['Riassunto', 'un capitolo per scheda, ' + (20 + (V.extra || 0)) + ' minuti l\'uno', 'f3'], ['Interrogazione', 'una domanda per scheda', 'f4']].map((f, i) => {
+    const e = [V.esito1, V.esito2, V.esito3][i];
+    return '<li><span class="n">' + (i + 1) + '</span><div><b>' + f[0] + '</b><div class="d">' + f[1] + '</div></div><div class="sm" style="text-align:right">' + (e ? (e.passa ? '<span class="pill p-ok">superata</span>' : '<span class="pill p-ko">non superata</span>') : V.fase === i + 1 ? '<span class="pill p-acc">in corso</span>' : '') + '<div class="d">' + (i === 3 ? 'entro ' : 'scade ') + giorno(V.scad[f[2]]) + '</div></div></li>'; }).join('') + '</ol>' +
+  (V.fase >= 1 ? '<button class="btn" data-a="vai" data-v="f' + V.fase + '">Vai alla fase ' + V.fase + '</button>' : '') + '</div>';
+
+/* ---------- fase 1 ---------- */
+VISTE.f1 = () => {
+  if (V.esito1) return VISTE.esito1();
+  const tutte = V.f1.every((x) => x.st === 'risolta' || x.st === 'scaduta');
+  return '<div class="stack"><div><h1 style="font-size:28px">Fase 1 · Trova gli errori</h1><p class="mut" style="margin:4px 0 0">Scadenza: ' + giorno(V.scad.f1) + '. Voto e schede corrette arrivano a quella data.</p></div>' +
+    '<div class="card stack" style="gap:6px"><ul class="regole"><li>Ogni scheda contiene <b>parole sbagliate</b> che cambiano il senso del testo.</li><li>Tocca una parola che ti sembra sbagliata e scegli quella giusta fra <b>5 opzioni</b>. Puoi riprovare quante volte vuoi.</li><li>Ogni scheda ha un <b>tempo limite</b>, che corre anche se chiudi l\'app.</li><li>La scheda successiva si apre quando risolvi quella o quando finisce il tempo.</li><li>Per passare alla fase 2 servono <b>almeno 3 schede risolte</b>.</li></ul></div>' +
+    '<div class="lista">' + V.f1.map((x) => {
+      const az = x.st === 'corso' ? '<button class="btn" data-a="apri" data-i="' + x.i + '">Riprendi</button>' : x.disp ? '<button class="btn" data-a="apri" data-i="' + x.i + '">Apri</button>' : x.st === 'chiusa' ? '<span class="pill p-n">bloccata</span>' : '<span class="pill p-acc">completata</span>';
+      return '<div class="it' + (x.st === 'chiusa' && !x.disp ? ' lock' : '') + '"><div><b>Scheda ' + (x.i + 1) + (x.titolo ? ' · ' + esc(x.titolo) : '') + '</b><div class="sm mut">' + (x.st === 'corso' ? 'In corso · finisce alle ' + new Date(x.fine - DELTA).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : x.st === 'chiusa' ? (x.disp ? 'Il tempo parte quando la apri' : 'Si apre dopo la precedente') : 'Chiusa: il risultato arriva alla scadenza') + '</div></div>' + az + '</div>';
+    }).join('') + '</div>' + (tutte ? '<div class="card"><b>Hai completato tutte le schede.</b> <span class="mut">Voto e schede corrette compariranno il ' + giorno(V.scad.f1) + '.</span></div>' : '') + '</div>';
+};
+function testoHtml(tk, gioco) {
+  const ps = [[]];
+  tk.forEach((t) => {
+    if (t.k === 'n') { ps.push([]); return; }
+    const p = ps[ps.length - 1];
+    if (t.k === 's') p.push(' ');
+    else if (t.k === 'p') p.push(esc(t.x));
+    else if (t.m) p.push('<span class="w ' + t.m + '">' + esc(t.x) + '</span>');
+    else if (t.ok) p.push('<span class="w ok">' + esc(t.x) + '</span>');
+    else if (t.no) p.push('<span class="w no">' + esc(t.x) + '</span>');
+    else if (gioco && t.t) p.push('<span class="w" role="button" tabindex="0" data-a="tocca" data-t="' + t.i + '">' + esc(t.x) + '</span>');
+    else p.push(esc(t.x));
+  });
+  return '<div class="tx">' + ps.map((p) => '<p>' + p.join('').trim() + '</p>').join('') + '</div>';
+}
+VISTE.f1s = () => {
+  if (!SK) return '<p class="mut">Caricamento…</p>';
+  return '<div class="bar"><div><div class="sm mut">Tempo</div><div class="tm" id="tm">' + mmss(SK.fine - ora()) + '</div></div><div class="cnt">Errori da trovare<br><b id="cnt">' + SK.resta + '</b></div><button class="btn sec" style="margin-left:auto" data-a="vai" data-v="f1">Elenco</button></div>' +
+    '<div class="card stack"><div><div class="sm mut">Scheda ' + (SKi + 1) + ' di 5</div><h2 style="font-size:26px">' + esc(SK.titolo) + '</h2></div>' + testoHtml(SK.testo, true) + '<p class="sm mut" style="margin:0">Tocca una parola sbagliata e scegli quella giusta.</p></div>';
+};
+function apriScheda(i) { SKi = i; SK = null; vai('f1s'); api('cacciaapri', { i }).then((d) => { SK = d; DELTA = d.ora - Date.now(); disegna(); if (SK.pausa) pausa(); if (SK.st !== 'corso') fineScheda(); }).catch((e) => { errore(e); vai('f1'); }); }
+let OPZ = null;
+function tocca(t) {
+  if (!SK || SK.st !== 'corso') return;
+  api('cacciaopzioni', { i: SKi, t }).then((d) => {
+    OPZ = { t, o: d.opzioni, no: [] };
+    ov.innerHTML = '<div class="sheet" data-a="chiudi"><div role="dialog" aria-modal="true" aria-labelledby="shT"><h3 id="shT">Al posto di «' + esc(d.parola) + '» scegli:</h3><div class="opz" id="opz">' + d.opzioni.map((o, k) => '<button data-a="scegli" data-k="' + k + '">' + esc(o) + '</button>').join('') + '</div><div class="msg" id="msg" role="alert"></div><button class="btn sec" data-a="chiudi">Annulla</button></div></div>';
+  }).catch(errore);
+}
+function scegli(k, el) {
+  const o = OPZ.o[k];
+  api('cacciascegli', { i: SKi, t: OPZ.t, o }).then((d) => {
+    const prima = SK.resta; SK = d;
+    if (d.esito === 'riprova') { el.disabled = true; el.classList.add('s'); document.getElementById('msg').textContent = 'Non è questa: riprova.'; return; }
+    ov.innerHTML = ''; disegna();
+    if (d.esito === 'giusta') toast('Errore corretto');
+    else if (d.esito === 'corretta') toast('Questa parola era corretta');
+    else if (d.esito === 'pausa') pausa();
+    if (d.st === 'risolta') cover('<div class="big" style="color:var(--ok)">✓</div><h2>Scheda risolta</h2><p class="mut" style="margin:0">Hai trovato tutti gli errori in tempo.</p><button class="btn" data-a="ricarica" data-v="f1">Vai alle schede</button>');
+  }).catch((e) => { ov.innerHTML = ''; errore(e); carica('f1'); });
+}
+function pausa() { cover('<h2>Rileggi con calma</h2><p class="mut" style="margin:0">Hai toccato 5 parole corrette di fila. La scheda riprende tra</p><div class="big" id="pz">' + mmss(SK.pausa - ora()) + '</div><p class="sm mut" style="margin:0">Il tempo della scheda intanto continua a scorrere.</p>'); }
+function fineScheda() { cover('<div class="big">⏱</div><h2>Tempo scaduto</h2><p class="mut" style="margin:0">La scheda si chiude. Il risultato arriva alla scadenza della fase.</p><button class="btn" data-a="ricarica" data-v="f1">Vai alle schede</button>'); }
+VISTE.esito1 = () => {
+  const e = V.esito1;
+  return '<div class="stack"><h1 style="font-size:28px">Fase 1 · Risultato</h1><div class="card stack"><div class="row" style="justify-content:space-between"><div><div class="sm mut">Voto della fase 1</div><div class="big">' + e.voto + '</div></div>' + (e.passa ? '<span class="pill p-ok">Passi alla fase 2</span>' : '<span class="pill p-ko">Non superata</span>') + '</div>' +
+    '<table><thead><tr><th>Scheda</th><th>Errori trovati</th><th>Esito</th><th>Punti</th></tr></thead><tbody>' + e.schede.map((x) => '<tr><td>' + esc(x.termine || '—') + '</td><td>' + x.trov + ' su ' + (x.n || '—') + '</td><td>' + (x.st === 'risolta' ? '<span class="pill p-ok">risolta</span>' : x.st === 'mai' ? '<span class="pill p-ko">mai aperta</span>' : '<span class="pill p-w">non risolta</span>') + '</td><td><b>' + x.punti + '</b></td></tr>').join('') + '</tbody></table>' +
+    '<p class="sm mut" style="margin:0">2 punti per scheda risolta, 1 se hai trovato almeno metà degli errori. Schede risolte: <b>' + e.ris + ' su 5</b> (ne servono almeno 3).</p></div>' +
+    (e.passa ? '<div class="row"><button class="btn" data-a="vai" data-v="cartella">Apri la cartella</button>' + (V.fase === 2 ? '<button class="btn sec" data-a="vai" data-v="f2">Vai alla fase 2</button>' : '') + '</div>' : esclusa()) + '</div>';
+};
+
+/* ---------- cartella ---------- */
+VISTE.cartella = () => {
+  if (!V.cartella) return '<p class="mut">La cartella si apre alla chiusura della fase 1.</p>';
+  if (APERTA) return '<div class="stack"><button class="btn sec" style="align-self:flex-start" data-a="chiudiScheda">← Cartella</button><div class="card stack"><div><div class="sm mut">' + (APERTA.extra ? 'Scheda aggiuntiva' : 'Versione corretta') + '</div><h2 style="font-size:26px">' + esc(APERTA.termine) + '</h2></div>' + testoHtml(APERTA.testo, false) +
+    '<p class="sm mut" style="margin:0">' + (APERTA.extra ? '<span class="w key">Evidenziati</span> i punti chiave.' : '<span class="w ok">Verde</span>: errori che hai trovato · <span class="w miss">Rosso</span>: errori che non hai trovato.') + '</p></div></div>';
+  return '<div class="stack"><h1 style="font-size:28px">La tua cartella</h1><div class="lista">' + V.cartella.map((s, k) => '<div class="it"><div><b>' + esc(s.termine) + '</b><div>' + (s.extra ? '<span class="pill p-acc">aggiuntiva</span>' : s.risolta ? '<span class="pill p-ok">risolta</span>' : '<span class="pill p-w">non risolta</span>') + '</div></div><button class="btn sec" data-a="leggi" data-k="' + k + '">Leggi</button></div>').join('') + '</div></div>';
+};
+
+/* ---------- fase 2 ---------- */
+VISTE.f2 = () => {
+  if (V.esito2) return '<div class="stack"><h1 style="font-size:28px">Fase 2 · Risultato</h1>' + (V.esito2.passa ? '<div class="card stack"><b>Preparazione: ' + V.esito2.p + '%</b><span class="mut">Hai superato il 60%: puoi scrivere il riassunto.</span>' + (V.fase === 3 ? '<button class="btn" data-a="vai" data-v="f3">Vai alla fase 3</button>' : '') + '</div>' : esclusa()) + '<button class="btn sec" data-a="vai" data-v="cartella">Cartella</button></div>';
+  if (!V.esito1 || !V.esito1.passa) return '<p class="mut">La fase 2 si apre dopo la fase 1.</p>';
+  if (RIP) return VISTE.rip();
+  const p = V.prep || 0, c = p >= 60 ? 'var(--ok)' : 'var(--acc)';
+  return '<div class="stack"><div><h1 style="font-size:28px">Fase 2 · Studia</h1><p class="mut" style="margin:4px 0 0">Scadenza: ' + giorno(V.scad.f2) + '. Ripassa tutte le 9 schede della tua cartella.</p></div>' +
+    '<div class="card stack"><div class="row" style="justify-content:space-between"><div><div class="sm mut">La tua preparazione</div><div class="big" style="color:' + c + '">' + p + '%</div></div><div class="sm mut" style="text-align:right">' + V.nDom + ' domande<br>sulle tue schede</div></div>' +
+    '<div class="gauge"><i style="width:' + p + '%;background:' + c + '"></i><div class="soglia"><span>60% per il riassunto</span></div></div>' +
+    '<p class="sm mut" style="margin:0">Una domanda è «saputa» se l\'ultima volta che ti è capitata hai risposto bene. Serve per capire a che punto sei: non è un voto. Sotto il 60% alla scadenza non si passa al riassunto.</p></div>' +
+    '<div class="card stack" style="gap:8px"><b>Giorni con almeno un ripasso: ' + (V.giorni || []).length + '</b><div class="giorni">' + (V.giorni || []).map((g) => '<span>' + new Date(g + 'T12:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + '</span>').join('') + '</div></div>' +
+    '<div class="row"><button class="btn" data-a="ripasso">Inizia un ripasso (10 domande)</button><button class="btn sec" data-a="vai" data-v="cartella">Cartella</button></div></div>';
+};
+VISTE.rip = () => {
+  const R = RIP;
+  if (R.n >= R.q.length) return '<div class="card stack"><h2>Ripasso finito</h2><div class="big">' + R.ok + '/' + R.q.length + '</div><p class="mut" style="margin:0">Preparazione: <b>' + (V.prep || 0) + '%</b></p><button class="btn" data-a="fineRip">Torna alla fase 2</button></div>';
+  const d = R.q[R.n], f = esc(d.f).replace('___', '<u>' + (R.r ? esc(R.r.giusta) : '&nbsp;') + '</u>');
+  return '<div class="stack"><div class="row" style="justify-content:space-between"><span class="sm mut">Domanda ' + (R.n + 1) + ' di ' + R.q.length + ' · ' + esc(d.termine) + '</span><span class="pill p-acc">' + R.ok + ' giuste</span></div>' +
+    '<div class="card stack"><div class="q">' + f + '</div><div class="opz">' + d.o.map((o, k) => '<button data-a="risp" data-k="' + k + '"' + (R.r ? ' disabled class="' + (o.toLowerCase() === R.r.giusta.toLowerCase() ? 'g' : o === R.r.scelta ? 's' : '') + '"' : '') + '>' + esc(o) + '</button>').join('') + '</div>' +
+    (R.r ? '<div class="row" style="justify-content:space-between"><b style="color:' + (R.r.ok ? 'var(--ok)">Giusto!' : 'var(--ko)">La risposta giusta è «' + esc(R.r.giusta) + '»') + '</b><button class="btn" data-a="avanti">Avanti</button></div>' : '') + '</div></div>';
+};
+
+/* ---------- fase 3 ---------- */
+VISTE.f3 = () => {
+  if (V.esito3) return '<div class="stack"><h1 style="font-size:28px">Fase 3 · Risultato</h1>' + (V.esito3.passa ? '<div class="card stack"><b>Hai consegnato tutti i 9 capitoli.</b><span class="mut">Il prof valuta il riassunto. Ora preparati all\'interrogazione.</span><button class="btn" data-a="vai" data-v="f4">Vai alla fase 4</button></div>' : esclusa()) + '</div>';
+  if (!V.f3) return '<p class="mut">La fase 3 si apre dopo la fase 2.</p>';
+  if (CAP) return VISTE.cap();
+  const prossimo = V.f3.findIndex((c) => c.st === 'chiuso' || c.st === 'corso');
+  return '<div class="stack"><div><h1 style="font-size:28px">Fase 3 · Riassunto</h1><p class="mut" style="margin:4px 0 0">Scadenza: ' + giorno(V.scad.f3) + '. Un capitolo per ogni scheda, nell\'ordine.</p></div>' +
+    '<div class="card"><ul class="regole"><li><b>' + (20 + (V.extra || 0)) + ' minuti</b> per capitolo: il tempo parte quando lo apri e corre comunque.</li><li>Da <b>150 a 300 parole</b> per capitolo (la punteggiatura non conta).</li><li>Le schede <b>non si possono consultare</b> e non si può incollare testo.</li><li>La scrittura viene <b>registrata</b>, comprese le uscite dall\'app.</li><li>Devi consegnare <b>tutti i 9 capitoli</b>.</li></ul></div>' +
+    '<div class="lista">' + V.f3.map((c, i) => '<div class="it' + (c.st === 'chiuso' && i !== prossimo ? ' lock' : '') + '"><div><b>Capitolo ' + (i + 1) + ' · ' + esc(c.termine) + '</b><div class="sm mut">' + (c.st === 'consegnato' ? c.parole + ' parole' : c.st === 'perso' ? 'Tempo scaduto sotto le 150 parole' : (20 + (V.extra || 0)) + ' minuti') + '</div></div>' +
+      (c.st === 'consegnato' ? '<span class="pill p-ok">consegnato</span>' : c.st === 'perso' ? '<span class="pill p-ko">non consegnato</span>' : i === prossimo && V.fase === 3 ? '<button class="btn" data-a="cap" data-k="' + i + '">' + (c.st === 'corso' ? 'Riprendi' : 'Scrivi') + '</button>' : '<span class="pill p-n">bloccato</span>') + '</div>').join('') + '</div></div>';
+};
+VISTE.cap = () => {
+  const n = parole(CAP.testo);
+  return '<div class="bar"><div><div class="sm mut">Tempo</div><div class="tm" id="tm">' + mmss(CAP.fine - ora()) + '</div></div><div class="cnt">Parole<br><b id="np" style="color:' + (n >= 150 ? 'var(--ok)' : 'var(--acc)') + '">' + n + '</b> <span class="sm mut">/ 150–300</span></div></div>' +
+    '<div class="card stack"><div><div class="sm mut">Capitolo ' + (CAP.k + 1) + ' di 9</div><h2 style="font-size:26px">' + esc(CAP.termine) + '</h2></div>' +
+    '<textarea id="ta" aria-label="Testo del capitolo" spellcheck="true" placeholder="Scrivi qui quello che hai imparato su questa scheda…">' + esc(CAP.testo) + '</textarea>' +
+    '<div class="row" style="justify-content:space-between"><span class="sm mut" id="salv">La scrittura viene salvata e registrata.</span><button class="btn" id="consegna" data-a="consegna"' + (n >= 150 ? '' : ' disabled') + '>Consegna il capitolo</button></div></div>';
+};
+function apriCap(k) {
+  api('cacciacapapri', { k }).then((d) => { DELTA = d.ora - Date.now(); CAP = { k, termine: d.termine, testo: d.testo || '', fine: d.fine, ev: { tasti: 0, canc: 0, pause: 0, maxIns: 0, incolla: 0, uscite: [] }, ultimo: 0, salvato: d.testo || '', via: 0 }; vai('f3'); }).catch(errore);
+}
+function salvaCap(consegna) {
+  if (!CAP) return Promise.resolve();
+  const c = CAP, ev = Object.assign({}, c.ev, { uscite: c.ev.uscite.slice() });
+  return api('cacciacapsalva', { k: c.k, testo: c.testo, ev, consegna: consegna ? 1 : 0 }).then((d) => { c.salvato = c.testo; const s = document.getElementById('salv'); if (s) s.textContent = 'Salvato alle ' + new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); return d; });
+}
+
+/* ---------- fase 4 ---------- */
+VISTE.f4 = () => '<div class="stack"><div><h1 style="font-size:28px">Fase 4 · Interrogazione</h1><p class="mut" style="margin:4px 0 0">Entro ' + giorno(V.scad.f4) + '.</p></div>' +
+  '<div class="card stack" style="gap:8px"><ul class="regole"><li>Il prof ti farà <b>9 domande, una per ogni scheda</b> della tua cartella.</li><li>Ogni risposta vale 1 (giusta), ½ (parziale) o 0.</li><li>Per la sufficienza servono <b>7 risposte giuste su 9</b>.</li></ul><div class="row"><button class="btn sec" data-a="vai" data-v="cartella">Ripassa dalla cartella</button></div></div>' +
+  (V.voto && !V.voto.escluso ? '<div class="card stack"><div class="sm mut">Voto finale della caccia all\'errore</div><div class="big" style="color:' + (V.voto.voto >= 6 ? 'var(--ok)' : 'var(--ko)') + '">' + V.voto.voto + '</div></div>' : '') + '</div>';
+
+/* ---------- eventi ---------- */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'chiudi') { if (e.target === b || b.tagName === 'BUTTON') ov.innerHTML = ''; return; }
+  if (a === 'vai') { APERTA = null; return vai(b.dataset.v); }
+  if (a === 'ricarica') { ov.innerHTML = ''; SK = null; return carica(b.dataset.v); }
+  if (a === 'apri') return apriScheda(Number(b.dataset.i));
+  if (a === 'tocca') return tocca(Number(b.dataset.t));
+  if (a === 'scegli') return scegli(Number(b.dataset.k), b);
+  if (a === 'leggi') return api('cacciascheda', { k: Number(b.dataset.k) }).then((d) => { APERTA = d; vai('cartella'); }).catch(errore);
+  if (a === 'chiudiScheda') { APERTA = null; return vai('cartella'); }
+  if (a === 'ripasso') return api('cacciaripasso').then((d) => { RIP = { q: d.q, n: 0, ok: 0, r: null }; disegna(); }).catch(errore);
+  if (a === 'risp') { const d = RIP.q[RIP.n], o = d.o[Number(b.dataset.k)]; return api('cacciarisposta', { o }).then((x) => { RIP.r = { ok: x.ok, giusta: x.giusta, scelta: o }; if (x.ok) RIP.ok++; V.prep = x.prep; disegna(); }).catch(errore); }
+  if (a === 'avanti') { RIP.n++; RIP.r = null; return disegna(); }
+  if (a === 'fineRip') { RIP = null; return carica('f2'); }
+  if (a === 'cap') return apriCap(Number(b.dataset.k));
+  if (a === 'consegna') { b.disabled = true; return salvaCap(true).then(() => { CAP = null; toast('Capitolo consegnato'); carica('f3'); }).catch((x) => { b.disabled = false; errore(x); }); }
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.a === 'tocca') { e.preventDefault(); tocca(Number(e.target.dataset.t)); }
+  if (e.key === 'Escape' && ov.querySelector('.sheet')) ov.innerHTML = '';
+  if (e.target.id === 'ta' && CAP) { CAP.ev.tasti++; if (e.key === 'Backspace' || e.key === 'Delete') CAP.ev.canc++; const t = Date.now(); if (CAP.ultimo && t - CAP.ultimo > 10000) CAP.ev.pause++; CAP.ultimo = t; }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'ta' || !CAP) return;
+  let v = e.target.value; const diff = v.length - CAP.testo.length;
+  if (diff > CAP.ev.maxIns) CAP.ev.maxIns = diff;
+  if (e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward') CAP.ev.canc++;
+  if (parole(v) > 300) { const m = v.match(/^\s*(\S+\s+){0,299}\S+/); v = m ? m[0] : v; e.target.value = v; toast('Hai raggiunto il massimo di 300 parole'); }
+  CAP.testo = v; const n = parole(v), np = document.getElementById('np');
+  np.textContent = n; np.style.color = n >= 150 ? 'var(--ok)' : 'var(--acc)'; document.getElementById('consegna').disabled = n < 150;
+});
+['paste', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target.id === 'ta') { e.preventDefault(); if (CAP) CAP.ev.incolla++; toast('Qui non si può incollare: scrivi tu il testo'); } }));
+document.addEventListener('visibilitychange', () => {
+  if (!CAP || VIS !== 'f3') return;
+  if (document.hidden) CAP.via = Date.now();
+  else if (CAP.via) { CAP.ev.uscite.push({ t: CAP.via, ms: Date.now() - CAP.via }); CAP.via = 0; salvaCap(false).catch(() => {}); }
+});
+// orologio: timer, pausa, salvataggio automatico
+let giroSalva = 0;
+setInterval(() => {
+  if (VIS === 'f1s' && SK) {
+    const el = document.getElementById('tm'), r = SK.fine - ora();
+    if (el) { el.textContent = mmss(r); el.classList.toggle('low', r < 60000); }
+    if (SK.st === 'corso' && r <= 0) { SK.st = 'scaduta'; fineScheda(); }
+    const pz = document.getElementById('pz');
+    if (pz) { const q = SK.pausa - ora(); if (q <= 0) ov.innerHTML = ''; else pz.textContent = mmss(q); }
+  }
+  if (VIS === 'f3' && CAP && !CAP.chiuso) {
+    const el = document.getElementById('tm'), r = CAP.fine - ora();
+    if (el) { el.textContent = mmss(r); el.classList.toggle('low', r < 120000); }
+    if (r <= 0) {
+      const c = CAP, ok = parole(c.testo) >= 150; c.chiuso = true;
+      salvaCap(ok).catch(() => {}).then(() => { CAP = null; cover('<div class="big">⏱</div><h2>Tempo scaduto</h2><p class="mut" style="margin:0">' + (ok ? 'Il capitolo è stato consegnato così com\'era.' : 'Il capitolo aveva meno di 150 parole: non è stato consegnato.') + '</p><button class="btn" data-a="ricarica" data-v="f3">Torna ai capitoli</button>'); });
+      return;
+    }
+    if (++giroSalva % 60 === 0 && CAP.testo !== CAP.salvato) salvaCap(false).catch(() => {});
+  }
+}, 250);
+window.addEventListener('resize', () => { if (V) passi(); });
+if (COD) carica(); else login();
+}
+</script>
+</body>
+</html>

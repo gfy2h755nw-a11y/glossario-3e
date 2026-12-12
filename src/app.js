@@ -158,7 +158,15 @@ function render() {
 function vistaEscluso() {
   $('app').innerHTML = testata(S.d.utente.nome) + '<main class="wrap"><section class="card stack escluso" role="alert">' +
     '<div class="disp" style="font-weight:900;font-size:26px;line-height:1.25">' + esc(S.d.messaggio) + '</div>' +
-    '<p style="margin:0">Per chiarimenti parla con il prof. Cerrato.</p></section></main>';
+    '<p style="margin:0">Per chiarimenti parla con il prof. Cerrato.</p></section>' + cardCaccia() + '</main>';
+}
+// caccia all'errore (/caccia): la scheda compare solo se l'attività è attiva per lo studente
+function cardCaccia() {
+  if (!S.d || !S.d.caccia || !S.d.caccia.attiva) return '';
+  var link = location.origin + '/caccia?c=' + encodeURIComponent(S.codice || '');
+  return '<section class="card stack" id="cardCaccia" style="border-top:8px solid #1F5FA8;gap:10px"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:#1F5FA8">Caccia all\'errore</div>' +
+    '<p style="margin:0;font-size:17px;line-height:1.5">Trova gli errori nelle tue schede, ripassa, scrivi il riassunto e preparati all\'interrogazione. Le scadenze delle quattro fasi sono già fissate.</p>' +
+    '<a class="btn" id="vaiCaccia" href="' + esc(link) + '" style="justify-content:center;min-height:52px;font-size:18px;text-decoration:none;background:#1F5FA8;border-color:#1F5FA8">Apri la caccia all\'errore →</a></section>';
 }
 /* prima della partenza decisa dal docente */
 function vistaAttesa() {
@@ -168,7 +176,7 @@ function vistaAttesa() {
     '<h1 style="margin:0;font-size:28px;line-height:1.15">Il compito non è ancora partito</h1>' +
     (S.d.inPreparazione ? '<p style="margin:0">L\'attività è in preparazione: il prof. Cerrato la aprirà a breve. Torna a controllare nei prossimi giorni.</p>' : p ? '<p style="margin:0">Si parte <b>' + esc(oraIt(p)) + '</b>. Da quel momento qui trovi i tuoi <b>' + TPA() + ' termini</b>.</p>' + cdHtml(p)
       : '<p style="margin:0">Il prof. Cerrato non ha ancora fissato la partenza. Torna a controllare nei prossimi giorni.</p>') +
-    (S.d.inPreparazione ? '' : '<p class="muted" style="margin:0">Scadenza per rispondere a tutti i termini: ' + esc(oraIt(S.d.config.scadenzaIt)) + '.</p>') + '</section></main>';
+    (S.d.inPreparazione ? '' : '<p class="muted" style="margin:0">Scadenza per rispondere a tutti i termini: ' + esc(oraIt(S.d.config.scadenzaIt)) + '.</p>') + '</section>' + cardCaccia() + '</main>';
   avviaCountdown();
   if (p) { var ms = Date.parse(p) - Date.now(); if (ms > 0 && ms < 86400000) S.timerPartenza = setTimeout(function () { entra(S.codice); }, ms + 1500); }
 }
@@ -343,7 +351,7 @@ function schermataAmmesso(h, qv) {
       par('Hai superato il quiz: ora ti aspetta l\'interrogazione, la verifica finale.') +
       par('Il docente a breve fisserà la data dell\'interrogazione: la troverai qui, appena entri nell\'app.') + '</section>';
   }
-  $('app').innerHTML = h + card + (v.orale ? '' : cardAllena()) + rigaConcessione() + '</main>';
+  $('app').innerHTML = h + cardCaccia() + card + (v.orale ? '' : cardAllena()) + rigaConcessione() + '</main>';
 }
 // preparazione all'interrogazione (/allena): la scheda compare solo quando il docente lo apre
 function cardAllena() {
@@ -364,7 +372,7 @@ function vistaAlunno() {
   // quiz superato: da qui lo studente vede solo la sua tappa (complimenti → data dell'interrogazione → esito), mai più i dati precedenti
   var qv = S.d.voto && S.d.voto.quiz;
   if (qv && qv.stato === 'superato') return schermataAmmesso(h, qv);
-  h += cardAllena();
+  h += cardCaccia() + cardAllena();
   h += '<section class="card" style="border-top:8px solid ' + a.colore + '"><div class="muted disp" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">' + (a.tutte ? 'Classe ' + esc(u.classe) : 'Area ' + a.n) + '</div>' +
     '<h1 style="margin:2px 0 0;font-size:30px;line-height:1.1">' + esc(a.it) + '</h1>' + (EN() ? '<div class="term-en" style="color:' + a.colore + '">' + esc(a.en) + '</div>' : '') +
     '<p style="margin:12px 0 0">Ciao <b>' + esc(u.nome) + '</b>. Per ognuno dei tuoi <b>' + miei.length + ' termini</b> scegli la definizione giusta tra 8 alternative' + (EN() ? '. Prima in italiano: quando il prof. Cerrato la approva, si sblocca la scelta in inglese, rivista dalla prof.ssa Aliboni.' : ': il prof. Cerrato le controlla e le approva.') + '</p>' +

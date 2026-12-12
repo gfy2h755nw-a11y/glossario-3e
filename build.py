@@ -70,6 +70,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/organizza.js') + '''
 ''' + r('src/render3d.js') + '''
 ''' + r('src/wiki.js') + '''
+''' + r('src/caccia-docente.js') + '''
 </script>
 </body>
 </html>
@@ -93,6 +94,10 @@ print('public/quiz.html', len(qz))
 al = r('src/allena.html').replace('/*FONTI*/', FONTCSS(FONTI_DOC))
 open(os.path.join(B, 'public/allena.html'), 'w', encoding='utf-8').write(al)
 print('public/allena.html', len(al))
+# caccia all'errore (/caccia): si entra con il codice personale, solo quando il prof. la avvia
+cc = r('src/caccia.html').replace('/*FONTI*/', FONTCSS(FONTI_DOC))
+open(os.path.join(B, 'public/caccia.html'), 'w', encoding='utf-8').write(cc)
+print('public/caccia.html', len(cc))
 # pagina del consenso privacy (/consenso): modulo da compilare e firmare sul telefono
 cs = r('src/consenso.html').replace('/*POSTER*/', r('src/poster.js')).replace('/*FONTI*/', FONT_CSS)
 open(os.path.join(B, 'public/consenso.html'), 'w', encoding='utf-8').write(cs)

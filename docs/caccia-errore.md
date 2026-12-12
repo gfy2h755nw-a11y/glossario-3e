@@ -41,3 +41,13 @@ Attività a fasi sulle schede della wiki, per 3E/3F (250 schede, 26 studenti) e 
 - Caccia 30% + riassunto 20% + interrogazione 50%.
 - Arrotondamento all'intero: sopra ,5 si sale; fino a ,5 compreso si scende.
 - Esclusi: voto fisso della fase in cui si fermano (fase 1 → 3, fase 2 → 4, fase 3 → 4).
+
+## Come è costruita (12/12/2026, non ancora pubblicata)
+- Studenti: pagina /caccia con il codice personale; nell'app compare la scheda «Caccia all'errore» solo se l'attività è attiva per loro.
+- Docente: sezione «Caccia all'errore» (Impostazioni, Schede, Assegnazione, Andamento, Riassunti, Interroga, Report), solo prof. Cerrato.
+- Solo voci wiki approvate: il prof scarica le voci da preparare, Claude restituisce il file con le versioni ({{giusta|sbagliata|altra|altra|altra}}),
+  il prof lo importa; l'app accetta una versione solo se il testo coincide con la voce approvata. Se la voce cambia, la versione va rifatta.
+- Controllo rapido: voce e versione affiancate, scarto degli errori ambigui, «Approva la scheda».
+- Avvio possibile solo con: classi, 4 scadenze, schede pronte sufficienti, 9 schede assegnate a ogni studente.
+- Una scheda (o un capitolo) aperta prima della scadenza della fase finisce il suo tempo; l'esito si calcola subito dopo.
+- Registro della scrittura: tasti, cancellazioni, pause lunghe, inserimenti lunghi, tentativi di incollare, uscite dall'app; istantanee ogni 15 s per il replay.

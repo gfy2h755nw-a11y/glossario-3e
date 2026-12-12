@@ -19,6 +19,7 @@ const SALUTE = require('./lib/salute');
 const CONS = require('./lib/consensi');
 const WIKI = require('./lib/wiki');
 const ACC = require('./lib/accesso');
+const CAC = require('./lib/caccia');
 
 const AZIONI = {
   login: (d, p) => logica.login(d, p),
@@ -98,6 +99,30 @@ const AZIONI = {
   // il docente manda online sulla pagina pubblica termini e definizioni approvati
   pubblicaglossario: (d, p) => PUBB.pubblica(d, p),
   ritiraglossario: (d, p) => PUBB.ritira(d, p),
+  // caccia all'errore: studenti (pagina /caccia, con il codice personale) e prof. Cerrato (sezione a parte)
+  cacciaentra: (d, p) => CAC.entra(d, p, db('main')),
+  cacciaapri: (d, p) => CAC.apri(d, p, db('main')),
+  cacciaopzioni: (d, p) => CAC.opzioni(d, p, db('main')),
+  cacciascegli: (d, p) => CAC.scegli(d, p, db('main')),
+  cacciascheda: (d, p) => CAC.leggiScheda(d, p, db('main')),
+  cacciaripasso: (d, p) => CAC.ripasso(d, p, db('main')),
+  cacciarisposta: (d, p) => CAC.risposta(d, p, db('main')),
+  cacciacapapri: (d, p) => CAC.capApri(d, p, db('main')),
+  cacciacapsalva: (d, p) => CAC.capSalva(d, p, db('main')),
+  cacciaquadro: (d, p) => CAC.quadro(d, p, db('main'), db),
+  cacciaimposta: (d, p) => CAC.imposta(d, p, db('main'), db),
+  cacciaesporta: (d, p) => CAC.esporta(d, p, db('main')),
+  cacciaimporta: (d, p) => CAC.importa(d, p, db('main')),
+  cacciaversione: (d, p) => CAC.versione(d, p, db('main')),
+  cacciacontrolla: (d, p) => CAC.controlla(d, p, db('main')),
+  cacciaassegna: (d, p) => CAC.assegna(d, p, db('main'), db),
+  cacciascambia: (d, p) => CAC.scambia(d, p, db('main'), db),
+  cacciaavvia: (d, p) => CAC.avvia(d, p, db('main'), db),
+  cacciadettaglio: (d, p) => CAC.dettaglio(d, p, db('main')),
+  cacciareplay: (d, p) => CAC.replay(d, p, db('main')),
+  cacciariassunto: (d, p) => CAC.valutaRiassunto(d, p, db('main')),
+  cacciainterroga: (d, p) => CAC.interroga(d, p, db('main')),
+  cacciaazzera: (d, p) => CAC.azzera(d, p, db('main')),
   // password della pagina pubblica (glossario e wiki): la imposta, la cambia o la toglie solo il prof. Cerrato
   accessopubimposta: async (d, p) => { await logica.verificaAdmin(db('main'), p.codice); return ACC.imposta(db('main'), p.password); },
   // salute dell'app (solo il prof. Cerrato): errori degli ultimi 30 giorni e «segna come visti»
@@ -251,7 +276,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { accessopubimposta: 1, online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { cacciaentra: 1, cacciaapri: 1, cacciaopzioni: 1, cacciascegli: 1, cacciascheda: 1, cacciaripasso: 1, cacciarisposta: 1, cacciacapapri: 1, cacciacapsalva: 1, cacciaquadro: 1, cacciaimposta: 1, cacciaesporta: 1, cacciaimporta: 1, cacciaversione: 1, cacciacontrolla: 1, cacciaassegna: 1, cacciascambia: 1, cacciaavvia: 1, cacciadettaglio: 1, cacciareplay: 1, cacciariassunto: 1, cacciainterroga: 1, cacciaazzera: 1, accessopubimposta: 1, online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
@@ -328,6 +353,7 @@ exports.handler = async (event) => {
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin && d.spazio === 'main') { try { await SP.pulisciResidui(d); } catch (e) { console.error('pulizia:', e.message); await segnala(e, 'pulizia', { livello: 'avviso' }); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { dati.salute = await SALUTE.riepilogo(db('main')); } catch (e) { console.error('salute:', e.message); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'alunno') dati.att = d.spazio; // link alla pagina pubblica della sua attività
+    if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'alunno') { try { const cc = await CAC.perLogin(db('main'), d, p.codice); if (cc) dati.caccia = cc; } catch (e) { console.error('caccia:', e.message); } }
     if (p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'docente') Object.assign(dati, { att: d.spazio, spazi: dati.utente.gestore ? (await SP.elencoDocente(d)).filter((x) => x.id === d.spazio) : await SP.elencoDocente(d) });
     if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { const N = await db('main').leggiNovita(); dati.novita = { nonLetti: (N && N.nonLetti) || 0 }; } catch (e) { console.error('novità:', e.message); } }
     // definizione inviata, modulo privacy, quiz superato: nelle novità del prof. Cerrato e in notifica sul suo telefono
