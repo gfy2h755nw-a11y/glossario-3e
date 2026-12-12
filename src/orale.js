@@ -178,19 +178,48 @@ function schedaOrale() {
   var fatti = o.esiti.filter(function (e) { return e !== null; }).length, punti = puntiOrale(), tutti = fatti === o.esiti.length;
   if (o.prova) r = { nome: 'Simulazione' };
   memoOrale();
-  var h = spiaOrale() + '<section class="card stack" id="oraleScheda"><div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:22px">' + (o.prova ? 'Simulazione dell\'interrogazione' + (o.bes ? ' · ' + o.esiti.length + ' termini' : '') : 'Interrogazione di ' + esc(r.nome || nomeAlunno(o.alunno))) + ' <span class="muted" style="font-weight:400;font-size:16px">' + (o.prova ? '' : esc(etich(r))) + '</span></h2>' +
-    '<div class="row" style="gap:6px"><button class="btn sec tb" id="orPieno" onclick="schermoPieno(' + (S.orPieno ? 'false' : 'true') + ')">' + (S.orPieno ? 'Esci dallo schermo pieno' : 'Schermo pieno') + '</button><button class="btn sec tb" onclick="S.or=null;if(S.orPieno)schermoPieno(false);vistaDocente()">Torna all\'elenco</button></div></div>' +
-    (o.prova ? '<div class="note" id="orInfo">Simulazione: termini pescati a caso tra tutti quelli del glossario. Segna le risposte e cambia i termini come in un\'interrogazione vera: <b>niente viene salvato</b> e nessuno studente è coinvolto.</div>' : '' +
-    '<div class="or-info" id="orInfo"><div><span class="kl">Voto dello scritto</span><b>' + (r.escluso ? 'Escluso' : fv(vs.voto)) + '</b><small>' + (r.escluso ? 'non entra nel finale' : (vs.errIt || 0) + (vs.errIt === 1 ? ' errore' : ' errori') + (vs.manuale != null ? ' · voto manuale' : '')) + '</small></div>' +
+  var h = spiaOrale();
+  var bottoni = '<div class="row" style="gap:6px"><button class="btn sec tb" id="orPieno" onclick="schermoPieno(' + (S.orPieno ? 'false' : 'true') + ')">' + (S.orPieno ? 'Esci dallo schermo pieno' : 'Schermo pieno') + '</button><button class="btn sec tb" onclick="S.or=null;if(S.orPieno)schermoPieno(false);vistaDocente()">Torna all\'elenco</button></div>';
+  if (o.prova) {
+    // simulazione: lo stesso cruscotto dell'interrogazione vera, con dati di esempio (inventati)
+    h += '<section class="orcru" id="oraleScheda">' +
+      '<div class="orc-a"><h2>Simulazione dell\'interrogazione</h2><div class="orc-s">' + (o.bes ? o.esiti.length + ' termini · ' : '') + 'dati di esempio, niente viene salvato</div>' +
+        '<span class="orc-k">Voto dello scritto</span><b class="orc-v">7</b><small>1 errore</small>' + bottoni + '</div>' +
+      '<div class="orc-g">' + gaugePrep(178, 240, 95) + '<small>tempo di preparazione · 9 giorni</small><div class="orc-p"><b>62%</b> di superarla</div></div>' +
+      '<div class="orc-l"><div class="orc-lt"><span class="orc-k">Livello e costanza</span><b style="color:' + PL_COL[3] + '">Avanzato</b></div>' +
+        percorsoLivelli('_prova', { w: 560, h: 124, ink: '#FFFFFF', muted: '#9FB0BF', griglia: '#2C3B48', bordo: '#15212B' }) +
+        '<div class="orc-bar">' + LIV_NOMI.map(function (n, i) { return '<i style="background:' + (i <= 3 ? PL_COL[i] : '#2C3B48') + '" title="' + n + '"></i>'; }).join('') + '</div>' +
+        '<div class="orc-n">9 su 12 giorni · serie di 5 · 20 min al giorno · ultima simulazione 6,5/10 · 140 termini pronti su 250</div></div></section>' +
+      '<div class="note" id="orInfo" style="margin-top:10px">Simulazione: il pannello mostra dati di esempio e i termini sono pescati a caso tra tutti quelli del glossario. Segna le risposte e cambia i termini come in un\'interrogazione vera: <b>niente viene salvato</b> e nessuno studente è coinvolto.</div>';
+  } else {
+    /* cruscotto scuro (12/12/2026): voto dello scritto, tempo di preparazione, probabilità, livello e costanza */
+    var A_ = S.d.admin || {}, x_ = (A_.attivita || {})[o.alunno] || {}, z_ = (A_.allena || {})[o.alunno], cl_ = r.classe || '3E';
+    var mins_ = (S.d.panoramica || []).filter(function (y) { return (y.classe || '3E') === cl_; }).map(function (y) { return ((A_.attivita || {})[y.id] || {}).minutiAllena || 0; });
+    var att_ = mins_.filter(function (m) { return m > 0; }), media_ = att_.length ? Math.round(att_.reduce(function (a, b) { return a + b; }, 0) / att_.length) : 0;
+    var lv_ = z_ && z_.stima && z_.stima.livello != null ? z_.stima.livello : null, P_ = datiPercorso(o.alunno), ul_ = z_ && z_.sim && z_.sim.length ? z_.sim[z_.sim.length - 1] : null;
+    var vScr = r.escluso ? 'Escluso' : fv(vs.voto);
+    h += '<section class="orcru" id="oraleScheda">' +
+      '<div class="orc-a"><h2>' + esc(r.nome || nomeAlunno(o.alunno)) + '</h2><div class="orc-s">' + esc(etich(r)) + ' · interrogazione</div>' +
+        '<span class="orc-k">Voto dello scritto</span><b class="orc-v' + (r.escluso ? ' esc' : '') + '">' + vScr + '</b><small>' + (r.escluso ? 'escluso dallo scritto: all\'orale al massimo ' + fv(RG().orale.maxEsclusi) : (vs.errIt || 0) + (vs.errIt === 1 ? ' errore' : ' errori') + (vs.manuale != null ? ' · voto manuale' : '')) + '</small>' + bottoni + '</div>' +
+      '<div class="orc-g">' + gaugePrep(x_.minutiAllena || 0, Math.max.apply(null, mins_.concat([1])), media_) + '<small>tempo di preparazione' + (P_ && P_.attivi ? ' · ' + P_.attivi + (P_.attivi === 1 ? ' giorno' : ' giorni') : '') + '</small>' +
+        '<div class="orc-p"><b>' + (z_ ? z_.stima.prob + '%' : '—') + '</b> di superarla</div></div>' +
+      '<div class="orc-l"><div class="orc-lt"><span class="orc-k">Livello e costanza</span><b style="color:' + (lv_ != null ? PL_COL[lv_] : '#9FB0BF') + '">' + (lv_ != null ? LIV_NOMI[lv_] : 'non si è preparato') + '</b></div>' +
+        (percorsoLivelli(o.alunno, { w: 560, h: 124, ink: '#FFFFFF', muted: '#9FB0BF', griglia: '#2C3B48', bordo: '#15212B' }) || '<p class="orc-vuoto">La preparazione all\'interrogazione non è ancora aperta.</p>') +
+        '<div class="orc-bar">' + LIV_NOMI.map(function (n, i) { return '<i style="background:' + (lv_ != null && i <= lv_ ? PL_COL[i] : '#2C3B48') + '" title="' + n + '"></i>'; }).join('') + '</div>' +
+        '<div class="orc-n">' + (P_ ? P_.attivi + ' su ' + P_.disponibili + ' giorni · serie di ' + P_.serie + (P_.media ? ' · ' + P_.media + ' min al giorno' : '') : '') + (ul_ ? ' · ultima simulazione ' + String(ul_.punti).replace('.', ',') + '/' + ul_.n : '') + (z_ && z_.stima ? ' · ' + z_.stima.pronti + ' termini pronti su ' + z_.stima.pool : '') + '</div></div>' +
+      '</section>' +
+      '<details class="orc-det"><summary>Altri dati dello studente: quiz, ripasso, tempo in app</summary>' + '<div class="or-info" id="orInfo"><div><span class="kl">Voto dello scritto</span><b>' + (r.escluso ? 'Escluso' : fv(vs.voto)) + '</b><small>' + (r.escluso ? 'non entra nel finale' : (vs.errIt || 0) + (vs.errIt === 1 ? ' errore' : ' errori') + (vs.manuale != null ? ' · voto manuale' : '')) + '</small></div>' +
     '<div><span class="kl">Tempo nel quiz</span><b>' + (q.sessioni ? tempoMs(q.ms) : '—') + '</b><small>' + (q.sessioni ? q.sessioni + (q.sessioni === 1 ? ' sessione' : ' sessioni') + (q.superata ? ' · ' + tempoMs(q.msFine) + ' per superarlo' : '') + (q.dimezzate ? ' · «Dimezza» ' + q.dimezzate + (q.dimezzate === 1 ? ' volta' : ' volte') : '') : 'nessuna sessione') + '</small></div>' +
     '<div><span class="kl">Risposte nel quiz</span><b>' + q.corrette + ' / ' + q.risposte + '</b><small>' + (q.risposte ? Math.round(q.corrette / q.risposte * 100) + '% corrette · ' + (q.errori || 0) + ' errori' : 'nessuna risposta') + '</small></div>' +
     (function () { var x = ((S.d.admin || {}).attivita || {})[o.alunno] || {}; return '<div><span class="kl">Ripasso sulla pagina pubblica</span><b>' + (x.minutiPubblica ? durata(x.minutiPubblica) : '—') + '</b><small>' + (x.minutiPubblica ? (x.sessioniPubblica || 0) + (x.sessioniPubblica === 1 ? ' sessione' : ' sessioni') + (x.ripassoPrep != null ? ' · ' + durata(x.ripassoPrep) + ' da quando è programmata' : '') + (x.ultimoPubblica ? ' · ultimo ' + esc(dataBreve(x.ultimoPubblica)) : '') : 'nessun ripasso registrato') + '</small></div>' +
       (x.minutiAllena || ((S.d.admin || {}).allena || {})[o.alunno] ? (function () { var z = ((S.d.admin || {}).allena || {})[o.alunno], ul = z && z.sim.length ? z.sim[z.sim.length - 1] : null; return '<div data-kallena><span class="kl">Preparazione all\'interrogazione</span><b>' + (x.minutiAllena ? durata(x.minutiAllena) : '—') + '</b><small>' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') + (z ? ' · probabilità stimata ' + z.stima.prob + '%' : '') + (ul ? ' · ultima simulazione ' + String(ul.punti).replace('.', ',') + '/' + ul.n : '') + '</small></div>'; })() : '') +
       '<div><span class="kl">Tempo totale in app</span><b>' + (x.minuti ? durata(x.minuti) : '—') + '</b><small>' + (x.minutiAlGiorno != null && x.minuti ? durata(x.minutiAlGiorno) + ' al giorno su ' + x.giorniAttivita + ' giorni · ' : '') + (x.giorni ? x.giorni + (x.giorni === 1 ? ' giorno attivo' : ' giorni attivi') : 'nessun accesso') + '</small></div>'; })() +
     '<div><span class="kl">Termini indovinati</span><b>' + q.indovinati + ' / ' + q.soglia + '</b><small>' + (q.superata ? 'quiz superato il ' + esc(dataBreve(q.superata)) : 'quiz non superato') + '</small></div></div>' +
-    (r.escluso ? '<div class="note warn"><b>Alunno escluso dallo scritto:</b> all\'orale può arrivare al massimo a ' + fv(RG().orale.maxEsclusi) + ' (' + fv(RG().orale.base) + ' + ' + frz(RG().orale.passoEsclusi) + ' per punto).</div>' : '')) +
-    '</section><div class="or-punti" id="orPunti" aria-live="polite"><div><span class="kl">Risposte segnate</span><b>' + fatti + ' / ' + o.esiti.length + '</b></div><div><span class="kl">Punti</span><b>' + fv(punti) + ' / ' + o.esiti.length + '</b>' + (o.esiti.length !== RG().orale.domande ? '<small>' + (o.bozza.scelti ? o.esiti.length + ' termini scelti da te' : 'studente BES: ' + o.esiti.length + ' termini') + ', ogni punto vale ' + (RG().orale.domande / o.esiti.length === 2 ? 'doppio' : 'come ' + fv(Math.round(RG().orale.domande / o.esiti.length * 100) / 100) + ' punti') + '</small>' : '') + '</div>' +
+    (r.escluso ? '<div class="note warn"><b>Alunno escluso dallo scritto:</b> all\'orale può arrivare al massimo a ' + fv(RG().orale.maxEsclusi) + ' (' + fv(RG().orale.base) + ' + ' + frz(RG().orale.passoEsclusi) + ' per punto).</div>' : '') + '</details>';
+  }
+  var barra = '<div class="or-punti" id="orPunti" aria-live="polite"><div><span class="kl">Risposte segnate</span><b>' + fatti + ' / ' + o.esiti.length + '</b></div><div><span class="kl">Punti</span><b>' + fv(punti) + ' / ' + o.esiti.length + '</b>' + (o.esiti.length !== RG().orale.domande ? '<small>' + (o.bozza.scelti ? o.esiti.length + ' termini scelti da te' : 'studente BES: ' + o.esiti.length + ' termini') + ', ogni punto vale ' + (RG().orale.domande / o.esiti.length === 2 ? 'doppio' : 'come ' + fv(Math.round(RG().orale.domande / o.esiti.length * 100) / 100) + ' punti') + '</small>' : '') + '</div>' +
     '<div><span class="kl">Voto orale</span><b>' + (tutti ? fv(votoOraleDa(punti, r.escluso, o.esiti.length)) : '—') + '</b>' + (tutti && RG().orale.soglia != null && !r.escluso ? (function () { var pk = punti * RG().orale.domande / o.esiti.length, ok = pk >= RG().orale.soglia; return '<small style="color:' + (ok ? 'var(--ok,#2E7D32)' : 'var(--ko,#B0304A)') + ';font-weight:600" id="orEsito">' + (ok ? 'superata' : 'non superata: servono ' + fv(RG().orale.soglia) + ' punti') + '</small>'; })() : '') + '</div></div>';
+  h += '<div class="or-griglia">';
   o.bozza.termini.forEach(function (t, i) {
     var a = area(t.area) || {}, e = o.esiti[i];
     h += '<section class="card or-voce" data-pos="' + i + '" style="border-left:8px solid ' + esc(a.colore || '#15212B') + '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-size:13px">' + (i + 1) + ' di ' + o.bozza.termini.length + ' · ' + esc(a.it || '') + '</div>' +
@@ -200,6 +229,7 @@ function schedaOrale() {
       '<div class="row or-esiti" role="group" aria-label="Esito della risposta ' + (i + 1) + '">' + [[1, 'Corretta', 'ok'], [0.5, 'Parziale', 'mz'], [0, 'Sbagliata', 'no']].map(function (x) {
         return '<button class="or-b ' + x[2] + (e === x[0] ? ' on' : '') + '" aria-pressed="' + (e === x[0]) + '" onclick="esitoOrale(' + i + ',' + x[0] + ')">' + x[1] + ' <small>' + fv(x[0]) + '</small></button>'; }).join('') + '</div></section>';
   });
+  h += '</div>';
   var calc = tutti ? votoOraleDa(punti, r.escluso, o.esiti.length) : null, mano = o.mano != null; // scelto «lo assegno io» (anche col campo ancora vuoto)
   h += '<section class="card stack" id="orVoto"><h3 style="margin:0;font-size:19px">Voto dell\'interrogazione</h3>' +
     '<div class="row" role="radiogroup" aria-label="Voto orale">' +
@@ -211,6 +241,8 @@ function schedaOrale() {
     '<div class="row"><button class="btn ok" id="orSalva" ' + (tutti ? '' : 'disabled') + ' onclick="salvaOrale(this)">' + testoSalvaOrale(calc, tutti) + '</button>' +
     '<button class="btn sec" onclick="scartaOrale(this)">Scarta questa interrogazione</button>' + (o.bozza.cambi ? '<span class="muted" style="font-size:14px">' + (o.bozza.cambi === 1 ? '1 termine cambiato' : o.bozza.cambi + ' termini cambiati') + '</span>' : '') + '</div>' +
     (tutti ? '' : '<p class="muted" style="margin:0;font-size:14px">Segna l\'esito di tutte le risposte per salvare.</p>') + '</section>';
+  // barra fissa in fondo: risposte, punti, voto e salvataggio sempre a portata
+  h += barra.replace(/<\/div>$/, '<div class="or-salvab"><button class="btn ok" ' + (tutti ? '' : 'disabled title="Segna l\'esito di tutte le risposte"') + ' onclick="var b=$(\'orSalva\');if(b&&!b.disabled)salvaOrale(b)">' + (o.prova ? 'Concludi' : 'Salva') + '</button></div></div>');
   return h;
 }
 function vistaOralePos() { var y = window.scrollY; vistaDocente(); window.scrollTo(0, y); }

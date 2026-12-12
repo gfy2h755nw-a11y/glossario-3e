@@ -1203,7 +1203,15 @@ function gaugePrep(min, max, media) {
    × = giorno saltato, tratteggio verso Pro fino all'interrogazione. Serve a giudicare la costanza. Usato nella scheda e nel report. */
 var PL_COL = ['#C0563A', '#E08A3C', '#E3B341', '#7DB24A', '#2FA37E'];
 function giornoIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+/* simulazione dell'interrogazione (12/12/2026): percorso di esempio, inventato, per vedere il cruscotto com'è davvero */
+function percorsoDemo() {
+  var oggi = new Date(); oggi = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate());
+  var mins = [12, 25, 0, 18, 40, 0, 0, 9, 22, 31, 15, 6], lvs = [0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3], gg = [];
+  for (var i = 0; i < 18; i++) { var d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - 11 + i); gg.push({ d: d, k: giornoIso(d), min: i < 12 ? mins[i] : 0, liv: i < 12 ? lvs[i] : 3, fut: i > 11 }); }
+  return { gg: gg, oggi: oggi, orale: gg[17].d, attivi: 9, disponibili: 12, serie: 5, media: 20, mancano: 6 };
+}
 function datiPercorso(id) {
+  if (id === '_prova') return percorsoDemo();
   var A = S.d.admin || {}; if (!A.allenamento || !A.allenamento.dal) return null;
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id] || {}, ob = z.stima && z.stima.obiettivo, st = z.storia || {};
   var minuti = {}; (x.giorniAllena || []).forEach(function (g) { if (g && g.g) minuti[g.g] = g.min || 1; });
@@ -1226,7 +1234,7 @@ function percorsoLivelli(id, opz) {
   var n = P.gg.length, W = opz.w || 440, H = opz.h || 132, ink = opz.ink || '#15212B', mut = opz.muted || '#5B6976', rosso = '#A33A2A';
   var x0 = 14, x1 = W - 14, X = function (i) { return n === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (n - 1) }, base = H - 34, passo = (base - 26) / 4, Y = function (l) { return base - l * passo; };
   var r = Math.max(3.2, Math.min(7.5, (x1 - x0) / n / 2.4)), ogni = n <= 20 ? 1 : n <= 40 ? 2 : n <= 70 ? 5 : 7, s = '';
-  for (var l = 0; l <= 4; l++) s += '<line x1="' + x0 + '" y1="' + Y(l) + '" x2="' + x1 + '" y2="' + Y(l) + '" stroke="#EEF1F4" stroke-width="1"/>';
+  for (var l = 0; l <= 4; l++) s += '<line x1="' + x0 + '" y1="' + Y(l) + '" x2="' + x1 + '" y2="' + Y(l) + '" stroke="' + (opz.griglia || '#EEF1F4') + '" stroke-width="1"/>';
   var prev = null;
   P.gg.forEach(function (g, i) { if (!g.min || g.fut) return; if (prev) s += '<line x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(g.liv) + '" stroke="' + (i - prev.i > 1 ? '#E8A99A' : '#9FB0BF') + '" stroke-width="2.4"' + (i - prev.i > 1 ? ' stroke-dasharray="4 3"' : '') + '/>'; prev = { i: i, l: g.liv }; });
   var io = P.gg.findIndex(function (g) { return +g.d === +P.oggi; });
@@ -1234,7 +1242,7 @@ function percorsoLivelli(id, opz) {
   if (io >= 0 && io < n - 1) s += '<line x1="' + X(io).toFixed(1) + '" y1="12" x2="' + X(io).toFixed(1) + '" y2="' + (base + 6) + '" stroke="' + ink + '" stroke-dasharray="3 3"/><text x="' + X(io).toFixed(1) + '" y="9" font-size="9.5" text-anchor="middle" font-weight="700" fill="' + ink + '">oggi</text>';
   if (P.orale) s += '<path d="M' + X(n - 1).toFixed(1) + ' ' + (base + 6) + ' V12 l-12 4.5 l12 4.5" fill="' + rosso + '" stroke="' + rosso + '" stroke-width="2"/><text x="' + (X(n - 1) - 3).toFixed(1) + '" y="9" font-size="9.5" text-anchor="end" font-weight="700" fill="' + rosso + '">interrogazione ' + P.orale.getDate() + '/' + (P.orale.getMonth() + 1) + '</text>';
   P.gg.forEach(function (g, i) {
-    if (!g.fut) s += g.min ? '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="#fff" stroke-width="1.6"><title>' + g.k + ' · ' + g.min + ' min · ' + LIV_NOMI[g.liv] + '</title></circle>' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 15) + '" font-size="11" text-anchor="middle" fill="#C0563A" font-weight="700">×</text>';
+    if (!g.fut) s += g.min ? '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="' + (opz.bordo || '#fff') + '" stroke-width="1.6"><title>' + g.k + ' · ' + g.min + ' min · ' + LIV_NOMI[g.liv] + '</title></circle>' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 15) + '" font-size="11" text-anchor="middle" fill="#C0563A" font-weight="700">×</text>';
     if (i % ogni === 0 || i === n - 1) { var dom = g.d.getDay() === 0; s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" font-size="9" text-anchor="middle" fill="' + (i === n - 1 && P.orale ? rosso : dom ? rosso : mut) + '" font-weight="' + (i === io || (i === n - 1 && P.orale) ? 700 : 400) + '">' + (g.d.getDate() === 1 || i === 0 ? g.d.getDate() + '/' + (g.d.getMonth() + 1) : g.d.getDate()) + '</text>'; }
   });
   return '<svg class="perc" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Percorso dei livelli: ' + P.attivi + ' giorni di preparazione su ' + P.disponibili + '">' + s + '</svg>';
