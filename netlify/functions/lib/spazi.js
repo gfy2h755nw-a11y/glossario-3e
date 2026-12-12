@@ -113,8 +113,7 @@ async function nuovaAttivita(d, p) {
   const bozza = p.live !== true;
   if (bozza) config.bozza = true;
   // attività offerta a un collega: il suo nome come docente e «Per gentile concessione del Prof. Danilo Cerrato» ovunque
-  const conc = concessioneValida(p.concessione);
-  if (conc) config.concessione = conc;
+  const conc = null; // 12/12/2026: niente più attività per i colleghi (la «concessione» in arrivo si ignora)
   const nd = apri(id);
   await nd.sostituisciTutto({ config, alunni, termini: docs, attivita: [] });
   await base.scriviRegistro(reg.concat([{ id, nome, as, ed: config.edizione.id, classi: config.classi, creata: new Date().toISOString(), bozza }]));
@@ -158,15 +157,8 @@ function concessioneValida(c) {
   return { docente, materia };
 }
 /* attività di un collega: docente e materia da stampare, con la dicitura di concessione (vuoto = attività del prof. Cerrato) */
-async function salvaConcessione(d, { codice, concessione }) {
-  if (d.spazio === 'main') err('L\'attività principale è del prof. Cerrato.');
-  const stato = await d.leggiTutto(); L.soloAdmin(L.identifica(stato, codice));
-  const conc = concessioneValida(concessione);
-  await d.scriviConfig({ concessione: conc });
-  // il nome del collega titolare segue quello scritto qui
-  const base = apri('main'), cm = await base.leggiConfig(), doc = ((cm && cm.docenti) || []).find((x) => x.attivita === d.spazio && !x.admin);
-  if (doc && conc && doc.nome !== conc.docente) await base.scriviConfig({ docenti: cm.docenti.map((x) => (x === doc ? Object.assign({}, x, { nome: conc.docente }) : x)) });
-  return { concessione: conc };
+async function salvaConcessione(d, { codice }) {
+  err('Il passaggio delle attività ai colleghi non è più disponibile.'); // 12/12/2026
 }
 /* numero grande nella testata dei cartelloni (attività con le 4 aree del laboratorio); vuoto = numero normale (01, 02…) */
 async function numeriCartelloni(d, { codice, numeri }) {
@@ -225,6 +217,7 @@ async function codiceTitolare(d, { codice, op }) {
   const stato = await d.leggiTutto(); L.soloAdmin(L.identifica(stato, codice));
   const base = apri('main');
   if (op === 'togli') { await togliTitolare(base, d.spazio); return { titolare: null }; }
+  err('Il passaggio delle attività ai colleghi non è più disponibile.'); // 12/12/2026: si può solo togliere un accesso già dato
   const conc = stato.config.concessione;
   if (!conc || !conc.docente) err('Prima scrivi il nome del collega (attività per un collega).');
   return { titolare: await impostaTitolare(base, d.spazio, conc.docente, await codiciUsati(base)) };
@@ -232,13 +225,14 @@ async function codiceTitolare(d, { codice, op }) {
 /* una tantum: toglie i resti della prova di demo per i colleghi (attività, codici, richieste), se ce ne sono */
 async function pulisciResidui(base) {
   const reg = await registro(base, true), via = reg.filter((x) => x.demo);
-  const cm = await base.leggiConfig(), doc = (cm && cm.docenti) || [], P = await base.leggiPromo();
+  const cm = await base.leggiConfig(), doc = (cm && cm.docenti) || [];
+  // pagina promo per i colleghi tolta (12/12/2026): via anche il documento con le visite (al primo accesso del prof. Cerrato)
+  if (await base.cancellaPromo()) svuota();
   const codici = doc.filter((x) => x.demo || via.some((v) => v.id === x.attivita));
-  if (!via.length && !codici.length && !(P && P.richieste)) return;
+  if (!via.length && !codici.length) return;
   for (const x of via) { const d = apri(x.id); await d.sostituisciTutto({ config: {}, alunni: [], termini: [], attivita: [] }); await d.cancellaConfig(); }
   if (via.length) await base.scriviRegistro(reg.filter((x) => !x.demo));
   if (codici.length) await base.scriviConfig({ docenti: doc.filter((x) => codici.indexOf(x) < 0) });
-  if (P && P.richieste) { const resto = Object.assign({}, P); delete resto.richieste; await base.scriviPromo(resto); }
   svuota();
 }
 module.exports = { pulisciResidui, codiceTitolare, salvaConcessione, numeriCartelloni, mandaLive, salvaAree, risolvi, elencoDocente, elencoPubblico, elenco, nuovaAttivita, rimuovi, svuota, principale };

@@ -1,4 +1,4 @@
-// Glossario riservato (link per i docenti di sostegno) e pagina promo: link attivabile, accesso con nome e cognome registrato,
+// Glossario riservato (link per i docenti di sostegno): link attivabile, accesso con nome e cognome registrato,
 // solo termini approvati e nessun nome di studente; numeri della promo uguali a quelli dell'app.
 const C = require('./_comune'), { api, ck, store, patch } = C;
 (async () => {
@@ -22,14 +22,7 @@ const C = require('./_comune'), { api, ck, store, patch } = C;
   await api({ azione: 'riservataimposta', codice: cer, attiva: false });
   r = await api({ azione: 'riservataentra', k, nome: 'Maria', cognome: 'Bianchi' });
   ck('link ritirato: non si entra più', !r.ok);
-  // promo
-  r = await api({ azione: 'promoaggiorna', codice: cer });
-  const N = r.ok && r.dati.numeri;
-  ck('promo: numeri uguali ai dati (studenti, termini, approvate)', N && N.alunni === alunni.length && N.termini === Object.keys(st.termini).length && N.approvate === app, N);
-  ck('promo: dettaglio per attività che somma ai totali', N && N.per && N.per.reduce((a, x) => a + x.termini, 0) === N.termini);
-  r = await api({ azione: 'promostato', codice: cer });
-  const c = r.ok && (r.dati.codice || (r.dati.promo && r.dati.promo.codice));
-  if (c) { const pn = await api({ azione: 'promonumeri', c }); ck('pagina promo: solo i totali, senza dettaglio', pn.ok && !('per' in pn.dati.numeri), pn.errore); }
-  else ck('promo: codice della pagina', false, r.errore || Object.keys(r.dati || {}));
+  // la pagina promo per i colleghi è stata tolta (12/12/2026): azioni sparite, /scopri non esiste più
+  for (const az of ['promostato', 'promoaggiorna', 'promonumeri', 'promo']) { const x = await api({ azione: az, codice: cer, c: 'X' }); ck('promo tolta: «' + az + '» non esiste più', !x.ok); }
   C.fine();
 })().catch(C.errore);

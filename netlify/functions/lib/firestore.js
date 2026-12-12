@@ -67,8 +67,8 @@ function db(spazio) {
       await cfgRef.set(mod, { merge: true });
     },
     /* pagina per i colleghi: codice del link e visite */
-    async leggiPromo() { const s = await f.collection(COL.config).doc('_promo').get(); return s.exists ? s.data() : null; },
-    async scriviPromo(dati) { await f.collection(COL.config).doc('_promo').set(dati); },
+    // pagina promo tolta (12/12/2026): il documento con le visite dei colleghi si cancella
+    async cancellaPromo() { const r = f.collection(COL.config).doc('_promo'); const s = await r.get(); if (s.exists) { await r.delete(); return true; } return false; },
     async leggiRiservata() { const s = await f.collection(COL.config).doc('_riservata').get(); return s.exists ? s.data() : null; },
     async scriviRiservata(dati) { await f.collection(COL.config).doc('_riservata').set(dati); },
     /* versione pubblicata sulla pagina pubblica (termini, definizioni, autori): una per attività */

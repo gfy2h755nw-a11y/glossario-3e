@@ -115,13 +115,6 @@ const AZIONI = {
   numericartelloni: (d, p) => SP.numeriCartelloni(d, p),
   concessione: (d, p) => SP.salvaConcessione(d, p),
   codicetitolare: (d, p) => SP.codiceTitolare(d, p),
-  promo: (d, p) => require('./lib/promo').entra(d, p),
-  promonumeri: (d, p) => require('./lib/promo').numeriPubblici(d, p),
-  promotempo: (d, p) => require('./lib/promo').tempo(d, p),
-  promotogli: (d, p) => require('./lib/promo').togli(d, p),
-  promoaggiorna: (d, p) => require('./lib/promo').aggiornaNumeri(d, p),
-  promostato: (d, p) => require('./lib/promo').stato(d, p),
-  promocodice: (d, p) => require('./lib/promo').cambiaCodice(d, p),
   // glossario riservato per i docenti di sostegno (pagina /r/CODICE)
   riservataentra: (d, p) => require('./lib/riservata').entra(d, p),
   riservatatempo: (d, p) => require('./lib/riservata').tempo(d, p),
@@ -255,7 +248,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, promo: 1, promotempo: 1, promotogli: 1, promonumeri: 1, promostato: 1, promocodice: 1, promoaggiorna: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;

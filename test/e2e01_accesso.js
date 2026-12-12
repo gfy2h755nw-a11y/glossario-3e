@@ -14,7 +14,7 @@ const C = require('./_comune'), { api, ck } = C;
   ck('studente: nessun codice di altri nei dati', r.ok && !alunni.filter((x) => x.id !== A.id).some((x) => JSON.stringify(r.dati).indexOf(x.codice) >= 0));
   r = await api({ azione: 'login', codice: 'ZZZZZZ' });
   ck('codice sbagliato: rifiutato', !r.ok, r.errore);
-  for (const az of ['impostazioni', 'novita', 'revisiona', 'promostato', 'riservatastato', 'backup']) {
+  for (const az of ['impostazioni', 'novita', 'revisiona', 'riservatastato', 'backup']) {
     const x = await api({ azione: az, codice: A.codice, id: 'T101', lingua: 'it', esito: 'approvata' });
     ck('studente non può: ' + az, !x.ok, x.errore);
   }

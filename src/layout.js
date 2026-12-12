@@ -15,7 +15,6 @@ var ICO = {
   documenti: '<path d="M8 3h8l4 4v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v4h4"/><path d="M3 7v12a3 3 0 0 0 3 3h9"/><path d="M10 12h6M10 15.5h4"/>',
   impostazioni: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   riservata: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',
-  promo: '<path d="M3 10.5v3a1 1 0 0 0 1 1h2l5 4V5.5l-5 4H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
   banca: '<path d="M4 19.5V5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-1.5z"/><path d="M10 3h4v18h-4"/><path d="m15.2 4.2 3.8-1 3 17-3.8 1z"/>',
   edizioni: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
   quiz: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/>',
@@ -36,12 +35,12 @@ var SEZIONI = [
   { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
   { id: 'wiki', t: 'Wiki', gr: '', ico: 'wiki', pag: ['wiki'] },
   { id: 'render', t: 'Render', gr: '', ico: 'render', pag: ['render'] },
-  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'promo', 'edizioni', 'registro'] }
+  { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'edizioni', 'registro'] }
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
 var SCHEDA = { online: 'Collegati ora', wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
-  cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', promo: 'Promo App', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
+  cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
 var GRUPPI = {
@@ -49,9 +48,9 @@ var GRUPPI = {
   studenti: [{ t: 'Elenco', pag: ['studenti'] }, { t: 'Collegati ora', pag: ['online'] }, { t: 'Gestione', pag: ['gestione', 'situazione', 'codici', 'consensi'] }],
   termini: [{ t: 'Elenco', pag: ['termini'] }, { t: 'Glossario riservato', pag: ['riservata'] }],
   stampe: [{ t: 'Cartelloni', pag: ['cartelloni', 'revcart'] }, { t: 'Report e documenti', pag: ['documenti'] }],
-  imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro', 'promo'] }]
+  imp: [{ t: 'Scadenze e regole', pag: ['impostazioni', 'regole'] }, { t: 'Contenuti', pag: ['banca', 'statpub'] }, { t: 'Sistema', pag: ['edizioni', 'registro'] }]
 };
-var SOTTO = { gestione: 'Proroghe e passaggi', situazione: 'Situazione dettagliata', codici: 'Codici e QR', consensi: 'Consensi privacy', cartelloni: 'Anteprima e stampa', revcart: 'Revisione dei testi', impostazioni: 'Scadenze e valutazione', regole: 'Regolamento', banca: 'Banca termini', statpub: 'Pagina pubblica', edizioni: 'Edizioni e archivio', registro: 'Registro e backup', promo: 'Promo App' };
+var SOTTO = { gestione: 'Proroghe e passaggi', situazione: 'Situazione dettagliata', codici: 'Codici e QR', consensi: 'Consensi privacy', cartelloni: 'Anteprima e stampa', revcart: 'Revisione dei testi', impostazioni: 'Scadenze e valutazione', regole: 'Regolamento', banca: 'Banca termini', statpub: 'Pagina pubblica', edizioni: 'Edizioni e archivio', registro: 'Registro e backup' };
 function gruppiVisibili(zid, pp) {
   var vis = {}; pp.forEach(function (p) { vis[p.id] = p; });
   var g = GRUPPI[zid] || [{ t: '', pag: pp.map(function (p) { return p.id; }) }];
@@ -92,7 +91,6 @@ function PAGINE() {
     { id: 'render', gr: 'Materiali', t: 'Render 3D dei cartelloni', vis: adm && !ro },
     { id: 'impostazioni', gr: 'Gestione', t: 'Scadenze e valutazione', vis: LOC() && !ro },
     { id: 'banca', gr: 'Gestione', t: 'Banca termini', vis: adm && !ro },
-    { id: 'promo', gr: 'Gestione', t: 'Promo App', vis: adm && !ro },
     { id: 'riservata', gr: 'Lavoro', t: 'Glossario riservato', vis: adm && !ro },
     { id: 'edizioni', gr: 'Gestione', t: 'Edizioni e archivio', vis: adm && !ro },
     { id: 'registro', gr: 'Gestione', t: adm && !ro ? 'Registro e backup' : 'Registro delle attività', vis: (adm && !ro) || !!(A && A.attivita) }
@@ -205,7 +203,6 @@ function vistaDocente() {
   if (pag === 'gestione') { selGestione(); disegnaGestione(); }
   if (pag === 'revcart') avviaRevCart();
   if (pag === 'banca') avviaBanca();
-  if (pag === 'promo') avviaPromo();
   if (pag === 'riservata') avviaRiservata();
   if (pag === 'novita') avviaNovita();
   if (pag === 'online') avviaOnline();
@@ -385,7 +382,6 @@ var PAGINA = {
   consensi: function () { return paginaConsensi(); },
   revcart: function () { return paginaRevCart(); },
   banca: function () { return paginaBanca(); },
-  promo: function () { return paginaPromo(); },
   riservata: function () { return paginaRiservata(); },
   novita: function () { return paginaNovita(); },
   online: function () { return paginaOnline(); },

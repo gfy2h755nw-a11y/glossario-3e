@@ -59,8 +59,8 @@ html = '''<!DOCTYPE html>
 ''' + r('src/studenti-quiz.js') + '''
 ''' + r('src/wizard.js') + '''
 ''' + r('src/banca.js') + '''
-''' + r('src/promo.js') + '''
 ''' + r('src/novita.js') + '''
+''' + r('src/riservata.js') + '''
 ''' + r('src/online.js') + '''
 ''' + r('src/attestato.js') + '''
 ''' + r('src/punto.js') + '''
@@ -101,19 +101,3 @@ print('public/consenso.html', len(cs))
 rs = r('src/riservata.html').replace('/*POSTER*/', r('src/poster.js')).replace('/*FONTI*/', FONT_CSS)
 open(os.path.join(B, 'public/riservata.html'), 'w', encoding='utf-8').write(rs)
 print('public/riservata.html', len(rs))
-# pagina di presentazione per i colleghi (/scopri?c=CODICE): si entra con nome e cognome, la visita va nella sezione «Promo App»
-PROMO_JS = '''var PROMO = { entra: function (c, nome, cognome) {
-  return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'promo', c: c, nome: nome, cognome: cognome }) })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.errore || 'Accesso non riuscito.'); return j.dati || {}; }); });
-}, tempo: function (c, g, sec, nuova) {
-  var b = JSON.stringify({ azione: 'promotempo', c: c, nome: g.nome, cognome: g.cognome, sec: sec, nuova: nuova ? 1 : 0 });
-  try { if (navigator.sendBeacon && !nuova) { navigator.sendBeacon('/api', new Blob([b], { type: 'text/plain' })); return; } } catch (e) {}
-  fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b, keepalive: true }).catch(function () {});
-}, numeri: function (c) {
-  return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'promonumeri', c: c }) })
-    .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.errore); return j.dati.numeri; });
-} };
-'''
-sc = r('src/scopri.html').replace('<!--FONTI-->', '<style>' + FONT_CSS + '</style>').replace('/*INTRO*/', r('src/intro.js') + '\n' + PROMO_JS)
-open(os.path.join(B, 'public/scopri.html'), 'w', encoding='utf-8').write(sc)
-print('public/scopri.html', len(sc))

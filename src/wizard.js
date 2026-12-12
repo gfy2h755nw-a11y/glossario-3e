@@ -50,15 +50,10 @@ function wzSaltaA(p) { if (S.wz.passo <= 6) leggiAtt(); S.wz.passo = p; disegnaW
 
 /* ---------- 1. Attività ---------- */
 function attPasso1() {
-  var w = S.wz;
+  var w = S.wz; w.conc = null; // niente più attività per i colleghi (12/12/2026)
   return '<div class="grid2"><div><label for="wzNome">Nome dell\'attività</label><input id="wzNome" type="text" placeholder="es. Glossario di quarta 4E" value="' + esc(w.nome) + '"><small class="muted" style="font-size:13px">Compare nell\'area docenti, sui cartelloni e nei report.</small></div>' +
     '<div><label for="wzAs">Anno scolastico</label><input id="wzAs" type="text" placeholder="2026/27" value="' + esc(w.as) + '"></div></div>' +
-    '<fieldset class="ops" style="gap:8px"><legend style="font-weight:700;font-size:16px;margin-bottom:6px">Di chi è l\'attività</legend>' +
-    [['mia', 'È una mia attività'], ['collega', 'È per un collega: sull\'app, sui cartelloni, sulla pagina pubblica e nei report compare il suo nome con la dicitura <i>«Per gentile concessione del Prof. Danilo Cerrato»</i>']].map(function (x) {
-      var on = (w.conc ? 'collega' : 'mia') === x[0];
-      return '<label class="op' + (on ? ' on' : '') + '"><input type="radio" name="wzChi" value="' + x[0] + '"' + (on ? ' checked' : '') + ' onchange="leggiAtt();S.wz.conc=this.value===\'collega\'?(S.wz.conc||{docente:\'\',materia:\'\'}):null;disegnaWizard()"><span>' + x[1] + '</span></label>'; }).join('') + '</fieldset>' +
-    (w.conc ? '<div class="grid2"><div><label for="wzCd">Docente (come deve comparire)</label><input id="wzCd" type="text" maxlength="60" placeholder="es. Prof.ssa Maria Bianchi" value="' + esc(w.conc.docente) + '"></div>' +
-      '<div><label for="wzCm">Materia (facoltativa)</label><input id="wzCm" type="text" maxlength="60" placeholder="es. Scienze dei materiali dentali" value="' + esc(w.conc.materia) + '"></div></div>' : '');
+    ''; // 12/12/2026: niente più attività per i colleghi
 }
 
 /* ---------- 2. Classe e alunni ---------- */
@@ -379,35 +374,13 @@ function ricominciaWz() {
 
 /* ---------- attività di un collega: «Per gentile concessione del Prof. Danilo Cerrato» ---------- */
 function bloccoConcessione() {
+  // 12/12/2026: il passaggio ai colleghi non c'è più. Per un'attività già data a un collega resta solo «Togli l'accesso»
   if (!ADM() || RO() || !S.d.att || S.d.att === 'main') return '';
-  var c = S.d.config.concessione || {};
-  return '<section class="card stack" id="concBox"><h2 style="margin:0;font-size:22px">Attività per un collega</h2>' +
-    '<p class="muted" style="margin:0;font-size:15px">Se scrivi il nome del collega, l\'app, i cartelloni, la pagina pubblica e i report mostrano lui come docente, con la dicitura <i>«Per gentile concessione del Prof. Danilo Cerrato»</i>. Lascia vuoto se l\'attività è tua.</p>' +
-    '<div class="grid2"><div><label for="coD">Docente</label><input id="coD" type="text" maxlength="60" placeholder="es. Prof.ssa Maria Bianchi" value="' + esc(c.docente || '') + '"></div>' +
-    '<div><label for="coM">Materia (facoltativa)</label><input id="coM" type="text" maxlength="60" value="' + esc(c.materia || '') + '"></div></div>' +
-    '<div><button class="btn" onclick="salvaConcessione(this)">Salva</button></div>' + bloccoTitolare(c) + '</section>';
-}
-/* codice del collega titolare: entra solo in questa attività e la gestisce (tu resti l'amministratore) */
-function bloccoTitolare(c) {
-  var t = S.d.admin && S.d.admin.titolare;
-  var h = '<div class="stack" id="titBox" style="gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px"><h3 style="margin:0;font-size:18px">Accesso del collega</h3>';
-  if (!c.docente) return h + '<p class="muted" style="margin:0;font-size:15px">Scrivi e salva il nome del collega: poi potrai creargli il codice per entrare.</p></div>';
-  if (!t) return h + '<p class="muted" style="margin:0;font-size:15px">' + esc(c.docente) + ' non ha ancora un codice. Con il codice entra solo in questa attività e la gestisce: risposte, quiz, interrogazioni, voti, cartelloni e documenti.</p>' +
-    '<div><button class="btn" onclick="codiceTitolare(this, \'crea\')">Crea il codice per ' + esc(c.docente) + '</button></div></div>';
-  return h + '<p class="muted" style="margin:0;font-size:15px">Con questo codice <b>' + esc(t.nome) + '</b> entra solo in questa attività e la gestisce: risposte, quiz, interrogazioni, voti, cartelloni, documenti e «Manda LIVE». Non vede le altre attività, la Banca termini, la Promo App e l\'archivio.</p>' +
-    '<div style="font-family:monospace;font-size:22px;font-weight:700;letter-spacing:.15em;user-select:all" id="titCod">' + esc(t.codice) + '</div>' +
-    '<div class="row"><button class="btn" onclick="copiaTesto(messaggioTitolare(), this)">Copia codice e istruzioni</button>' +
-    '<button class="btn sec" id="titNuovo" onclick="codiceTitolare(this, \'nuovo\')">Nuovo codice</button>' +
-    '<button class="btn sec" id="titTogli" onclick="codiceTitolare(this, \'togli\')">Togli l\'accesso</button></div>' +
-    '<p class="muted" id="titAvviso" style="margin:0;font-size:14px">Con «Nuovo codice» o «Togli l\'accesso» il codice attuale smette subito di funzionare.</p></div>';
-}
-function messaggioTitolare() {
-  var t = S.d.admin.titolare;
-  return 'Ciao! Ho preparato la tua attività «' + nomeAttivita() + '» sul Glossario.\n' +
-    'Entra da qui: ' + location.origin + '/\n' +
-    'Il tuo codice docente: ' + t.codice + '\n' +
-    'Con questo codice vedi e gestisci solo la tua attività. Non darlo agli alunni.\n' +
-    'Prof. Danilo Cerrato';
+  var c = S.d.config.concessione, t = S.d.admin && S.d.admin.titolare;
+  if (!c || !c.docente || !t) return '';
+  return '<section class="card stack" id="concBox"><h2 style="margin:0;font-size:22px">Accesso del collega</h2>' +
+    '<p style="margin:0;font-size:15px"><b>' + esc(t.nome || c.docente) + '</b> ha ancora un codice per entrare in questa attività. Il passaggio delle attività ai colleghi non è più disponibile: puoi solo togliere l\'accesso.</p>' +
+    '<div class="row"><button class="btn sec" id="titTogli" onclick="codiceTitolare(this, \'togli\')">Togli l\'accesso</button></div><p class="muted" id="titAvviso" style="margin:0;font-size:14px">Il codice smetterà subito di funzionare.</p></section>';
 }
 function codiceTitolare(btn, op) {
   // nuovo codice o accesso tolto: conferma dentro la pagina (secondo clic)
@@ -417,8 +390,4 @@ function codiceTitolare(btn, op) {
   }
   btn.disabled = true;
   api('codicetitolare', { op: op }).then(function () { return ricarica(op === 'togli' ? 'Accesso tolto' : 'Codice pronto'); }).catch(function (e) { btn.disabled = false; toast(errMsg(e), true); });
-}
-function salvaConcessione(btn) {
-  btn.disabled = true;
-  api('concessione', { concessione: { docente: $('coD').value, materia: $('coM').value } }).then(function () { return ricarica('Salvato'); }).catch(function (e) { btn.disabled = false; toast(errMsg(e), true); });
 }
