@@ -640,7 +640,7 @@ function stampaAccessiAllena(classe) {
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
-    var pia = quizDi(a.id).piano, gOr = pia && pia.data ? giornoOrale(pia) : '';
+    var pia = quizDi(a.id).piano, gOr = pia && pia.data ? giornoOrale({ data: pia.data }) : ''; // solo il giorno, senza l'ora (12/12/2026)
     return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
       '<div class="ora' + (gOr ? '' : ' nd') + '"><span>La tua interrogazione</span><b>' + (gOr ? esc(gOr.charAt(0).toUpperCase() + gOr.slice(1)) : 'Data da fissare: te la comunicherà il professore') + '</b></div>' +
