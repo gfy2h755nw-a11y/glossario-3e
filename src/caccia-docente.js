@@ -64,6 +64,8 @@ function ccImposta() {
         return '<tr><td>' + esc(s.nome) + '</td><td>' + esc(s.classe) + '</td><td><input type="number" min="0" max="60" step="1" class="ccEx" data-k="' + esc(s.key) + '" value="' + (s.extra || 0) + '" style="width:90px"></td></tr>'; }).join('') + '</tbody></table></div>' +
       '<div class="row"><button class="btn" onclick="ccSalvaExtra()">Salva i minuti in più</button></div></section>';
   }
+  h += '<section class="card stack"><h2 class="h2s" style="margin:0">Fogli di accesso</h2><p class="muted" style="margin:0">Una pagina A4 per studente: QR personale che apre la caccia all\'errore, codice, scadenze delle 4 fasi e regole in breve. Stesso codice dell\'app del glossario.</p>' +
+    '<div class="row"><select id="ccAccCl" aria-label="Classe"><option value="tutte">Tutte le classi</option>' + (C.classi || []).map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select><button class="btn" onclick="ccStampaAccessi()"' + (C.classi.length ? '' : ' disabled') + '>Stampa i fogli di accesso</button></div></section>';
   h += '<section class="card stack"><h2 class="h2s" style="margin:0">Azzera</h2><p class="muted" style="margin:0">Cancella impostazioni, assegnazioni e percorso di tutti gli studenti. Le versioni delle schede restano.</p><div class="row"><button class="btn warn" onclick="ccAzzera()">Azzera la caccia all\'errore</button></div></section>';
   return h;
 }
@@ -335,4 +337,42 @@ function ccStampa() {
     Object.keys(per).sort().map(function (c) { return '<h2>Classe ' + esc(c) + '</h2><table><thead><tr>' + CC_INTEST.slice(1).map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + per[c].map(function (r) { return '<tr>' + r.slice(1).map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }).join('') +
     '<script>setTimeout(function(){window.print()},300)<\/script></body></html>';
   w.document.open(); w.document.write(doc); w.document.close();
+}
+
+/* ---------- fogli di accesso: una pagina A4 per studente ---------- */
+function ccStampaAccessi() {
+  var cl = ($('ccAccCl') || {}).value || 'tutte', w = window.open('', '_blank');
+  if (!w) { toast('Consenti le finestre popup per stampare', true); return; }
+  w.document.write('<p style="font:16px Arial;margin:30px">Preparo i fogli di accesso…</p>');
+  api('cacciaaccessi', { classe: cl }).then(function (d) {
+    var host = location.origin.replace(/^https?:\/\//, ''), lista = d.studenti.filter(function (s) { return s.codice; });
+    if (!lista.length) { w.close(); toast('Nessuno studente', true); return; }
+    var dt = function (iso, ora) { if (!iso) return 'da fissare'; var x = new Date(iso).toLocaleString('it-IT', ora ? { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' } : { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Rome' }); return x.charAt(0).toUpperCase() + x.slice(1); };
+    var fasi = [['1', 'Trova gli errori', '5 schede, una alla volta, ognuna con il suo tempo', 'Scade ' + dt(d.scad.f1, true)], ['2', 'Studia', 'ripassi sulle tue 9 schede: serve almeno il 60%', 'Scade ' + dt(d.scad.f2, true)], ['3', 'Riassunto', 'un capitolo per scheda, da 150 a 300 parole', 'Scade ' + dt(d.scad.f3, true)], ['4', 'Interrogazione', 'una domanda per scheda: sufficienza con 7 su 9', 'Entro ' + dt(d.scad.f4, false)]];
+    var pagine = lista.map(function (a) {
+      var link = location.origin + '/caccia?c=' + encodeURIComponent(a.codice);
+      return '<section class="pg"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">Caccia all\'errore · Classe ' + esc(a.classe) + '</div></div></header>' +
+        '<div class="tit">Caccia all\'errore</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(a.classe) + ' · da casa, dal telefono o dal PC</div>' +
+        '<table class="fasi">' + fasi.map(function (f) { return '<tr><td class="n">' + f[0] + '</td><td><b>' + f[1] + '</b><span>' + f[2] + '</span></td><td class="q">' + esc(f[3]) + '</td></tr>'; }).join('') + '</table>' +
+        '<div class="acc"><div class="qr">' + qrSvg(link, 44) + '</div><div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/caccia</div><div class="lb" style="margin-top:3mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dell\'app del glossario.</b> Inquadra il QR: entri direttamente.</div></div></div>' +
+        '<div class="come"><b>Come funziona.</b> Nella fase 1 tocca le parole che ti sembrano sbagliate e scegli quella giusta fra 5: il tempo di ogni scheda corre anche se chiudi l\'app, e per passare servono almeno 3 schede risolte. Alla scadenza trovi nella tua cartella le schede corrette e 4 schede nuove da studiare. Nel riassunto non si possono consultare le schede né incollare testo, e la scrittura viene registrata. Le scadenze non si spostano: organizzati da subito.</div>' +
+        '<div class="warn"><b>Codice e QR sono personali.</b> Non fotografarli e non darli a nessuno: quello che si fa con il tuo codice risulta tuo.</div>' +
+        '<footer>' + esc(firmaFogli()) + '</footer></section>';
+    }).join('');
+    var css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#15212B;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.pg{width:210mm;height:297mm;padding:11mm 15mm 9mm;display:flex;flex-direction:column;page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}' +
+      'header{display:flex;gap:5mm;align-items:center;border-bottom:1.2pt solid #15212B;padding-bottom:2.5mm}.sc{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:14pt}.pr{font-size:10pt;color:#5B6976;margin-top:1mm}' +
+      '.tit{font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:12.5pt;letter-spacing:.14em;text-transform:uppercase;margin-top:6mm;color:#1F5FA8}' +
+      '.nome{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:28pt;line-height:1.1;margin-top:1mm}.gr{align-self:flex-start;border-left:3mm solid #1F5FA8;padding:1mm 3mm;font-size:12pt;margin-top:2mm;background:#E6EFF9}' +
+      '.fasi{width:100%;border-collapse:collapse;margin-top:5mm;font-size:10.5pt}.fasi td{padding:2.2mm 2mm;border-bottom:.5pt solid #DCE3E8;vertical-align:middle}.fasi td.n{width:9mm;font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:15pt;color:#1F5FA8}.fasi b{display:block;font-size:11.5pt}.fasi span{color:#5B6976;font-size:9.5pt}.fasi td.q{text-align:right;font-weight:700;white-space:nowrap}' +
+      '.acc{display:flex;gap:8mm;align-items:center;margin-top:5mm}.qr{padding:3mm;border:1.4pt solid #1F5FA8;border-radius:3mm;flex:none}.qr svg{display:block;width:44mm;height:44mm}' +
+      '.dati{flex:1}.lb{font-size:9pt;color:#5B6976;text-transform:uppercase;letter-spacing:.08em}.url{font-weight:700;font-size:17pt;margin-top:.5mm}' +
+      '.cod{font-family:"Courier New",monospace;font-weight:700;font-size:26pt;letter-spacing:.2em;margin-top:.5mm}.nt{display:inline-block;font-size:10pt;padding:1mm 3mm;border-radius:2mm;margin-top:2mm;background:#E6EFF9;color:#174A85}' +
+      '.come{margin-top:5mm;font-size:10.5pt;line-height:1.42;background:#F2F5F7;border-left:1.2mm solid #1F5FA8;border-radius:0 2mm 2mm 0;padding:3mm 4.5mm}' +
+      '.warn{margin-top:auto;border:1pt solid #E5B9B4;background:#FBEDEB;border-radius:2mm;padding:2.5mm 3.5mm;font-size:10pt}footer{margin-top:3mm;font-size:9pt;color:#5B6976;text-align:right}';
+    w.document.open();
+    w.document.write('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Accessi caccia all\'errore ' + esc(cl === 'tutte' ? (CC.q.cfg.classi || []).join('-') : cl) + '</title><style>' + cssFonti(location.origin) + css + '</style></head><body>' + pagine +
+      scriptStampa('document.body.setAttribute("data-pronto","1");setTimeout(function(){window.print()},400)') + '</body></html>');
+    w.document.close();
+  }).catch(function (e) { w.close(); toast(errMsg(e), true); });
 }

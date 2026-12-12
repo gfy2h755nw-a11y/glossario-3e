@@ -10,7 +10,7 @@ const NOT = require('./notifiche');
 
 const PAUSA = 10 * 60 * 1000;          // oltre 10 minuti senza segnali: il collegamento successivo è un nuovo accesso
 const FINESTRA = 3 * 60 * 60 * 1000;   // la sezione mostra anche chi è uscito nelle ultime 3 ore
-const DOVE = { app: 'App', quiz: 'Quiz', allena: 'Preparazione all\'interrogazione', pubblica: 'Pagina pubblica' };
+const DOVE = { app: 'App', quiz: 'Quiz', allena: 'Preparazione all\'interrogazione', pubblica: 'Pagina pubblica', caccia: 'Caccia all\'errore' };
 const base = () => apri('main');
 
 /* da quale azione arriva il segnale e dove si trova lo studente */
@@ -21,6 +21,7 @@ function doveDa(p) {
     case 'quizinizio': return 'quiz';
     case 'allenaentra': case 'allenaping': return 'allena';
     case 'presenzapubblica': return 'pubblica';
+    case 'cacciaentra': case 'cacciaping': return 'caccia';
     default: return null;
   }
 }

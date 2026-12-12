@@ -3,7 +3,7 @@
    Collegato = un segnale negli ultimi 3 minuti (l'app, il quiz e la pagina pubblica ne mandano uno al minuto;
    la preparazione solo se lo studente sta davvero lavorando). Dati e notifiche: netlify/functions/lib/online.js */
 var ONL_VIVO = 3 * 60 * 1000, ONL_OGNI = 20000;
-var ONL_DOVE = { app: ['App', '#1F5F8B'], quiz: ['Quiz', '#2E7D32'], allena: ['Preparazione all\'interrogazione', '#7A4FA0'], pubblica: ['Pagina pubblica', '#B5532A'] };
+var ONL_DOVE = { app: ['App', '#1F5F8B'], quiz: ['Quiz', '#2E7D32'], allena: ['Preparazione all\'interrogazione', '#7A4FA0'], pubblica: ['Pagina pubblica', '#B5532A'], caccia: ['Caccia all\'errore', '#0E7C7B'] };
 function contaOnline() { var o = S.onl; if (!o) return 0; var d = o.ora + (Date.now() - o._t); return (o.righe || []).filter(function (r) { return d - r.t <= ONL_VIVO; }).length; }
 function paginaOnline() {
   return '<section class="card stack" id="onlBox"><h2 style="margin:0;font-size:22px">Studenti collegati adesso</h2><p class="muted" style="margin:0">Carico…</p></section>' +

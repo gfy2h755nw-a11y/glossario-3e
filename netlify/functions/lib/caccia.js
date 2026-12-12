@@ -83,7 +83,7 @@ async function studenti(dbf, main, classi) {
     (st.alunni || []).forEach((a) => {
       const classe = L.classeDi(a);
       if (classi && !classi.includes(classe)) return;
-      out.push({ key: sp + '__' + a.id, spazio: sp, id: a.id, nome: a.nome, classe, gruppo: gruppoDi(classe) });
+      out.push({ key: sp + '__' + a.id, spazio: sp, id: a.id, nome: a.nome, classe, gruppo: gruppoDi(classe), codice: a.codice });
     });
   }
   return out.sort((a, b) => a.classe.localeCompare(b.classe) || String(a.nome).localeCompare(String(b.nome)));
@@ -553,6 +553,13 @@ async function interroga(d, p, main) {
   await main.scriviStatoCaccia(key, st);
   return { orale: st.orale, finale: votoFinale(st) };
 }
+// fogli di accesso: nome, classe e codice degli studenti con le schede assegnate (solo prof. Cerrato)
+async function accessi(d, p, main, dbf) {
+  await admin(main, p);
+  const C = await cfg(main);
+  const stud = await studenti(dbf, main, C.classi);
+  return { scad: C.scad, extra: C.extra, studenti: stud.filter((s) => !p.classe || p.classe === 'tutte' || s.classe === p.classe).map((s) => ({ key: s.key, nome: s.nome, classe: s.classe, codice: s.codice, schede: !!C.asg[s.key] })) };
+}
 async function azzera(d, p, main) {
   await admin(main, p);
   if (p.conferma !== 'AZZERA') err('Conferma mancante.');
@@ -569,5 +576,5 @@ async function perLogin(main, d, codice) {
   return C.classi.includes(L.classeDi(a)) && C.asg[key] ? { attiva: 1, scad: C.scad } : null;
 }
 
-module.exports = { perLogin, entra, apri, opzioni, scegli, leggiScheda, ripasso, risposta, capApri, capSalva, quadro, imposta, esporta, importa, versione, controlla, assegna, scambia, avvia, dettaglio, replay, valutaRiassunto, interroga, azzera,
+module.exports = { accessi, perLogin, entra, apri, opzioni, scegli, leggiScheda, ripasso, risposta, capApri, capSalva, quadro, imposta, esporta, importa, versione, controlla, assegna, scambia, avvia, dettaglio, replay, valutaRiassunto, interroga, azzera,
   _t: { tokens, verificaVersione, testoVoce, impronta, coerenza, votoOrale, votoFinale, arrot, aggiornaEsiti, puntiScheda, parole } };

@@ -286,6 +286,7 @@ document.addEventListener('visibilitychange', () => {
 });
 // orologio: timer, pausa, salvataggio automatico
 let giroSalva = 0;
+setInterval(() => { if (V && document.visibilityState === 'visible') api('cacciaping').catch(() => {}); }, 60000);
 setInterval(() => {
   if (VIS === 'f1s' && SK) {
     const el = document.getElementById('tm'), r = SK.fine - ora();
