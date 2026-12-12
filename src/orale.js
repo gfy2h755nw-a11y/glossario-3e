@@ -194,7 +194,7 @@ function schedaOrale() {
   o.bozza.termini.forEach(function (t, i) {
     var a = area(t.area) || {}, e = o.esiti[i];
     h += '<section class="card or-voce" data-pos="' + i + '" style="border-left:8px solid ' + esc(a.colore || '#15212B') + '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-size:13px">' + (i + 1) + ' di ' + o.bozza.termini.length + ' · ' + esc(a.it || '') + '</div>' +
-      '<div class="or-term">' + esc(t.it) + '</div>' + (o.prova ? '' : '<div class="or-usato">' + ((t.usati || []).length ? 'Già usato con ' + esc(t.usati.join(', ')) : 'Mai usato in questa classe') + '</div>') + '</div>' +
+      '<div class="or-term">' + esc(t.it) + '</div>' + (o.prova ? '' : '<div class="or-usato">' + ((t.usati || []).length ? 'Già usato con ' + esc(t.usati.join(', ')) : 'Mai usato in un\'interrogazione') + '</div>') + '</div>' +
       '<div class="row" style="gap:6px"><button class="btn sec tb" onclick="cambiaOrale(' + i + ',this)">Pesca un altro</button>' + (o.prova ? '' : '<button class="btn sec tb" onclick="apriSceltaOrale(S.or.alunno,' + i + ')">Scegli tu</button>') + '</div></div>' +
       '<p class="or-def"><span class="muted" style="font-size:13px;display:block">Definizione corretta (la vedi solo tu)</span>' + esc(t.def) + '</p>' +
       '<div class="row or-esiti" role="group" aria-label="Esito della risposta ' + (i + 1) + '">' + [[1, 'Corretta', 'ok'], [0.5, 'Parziale', 'mz'], [0, 'Sbagliata', 'no']].map(function (x) {
