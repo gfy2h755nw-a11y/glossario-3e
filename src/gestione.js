@@ -1177,10 +1177,49 @@ function stampaStrisciaConsenso() {
   w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* niente */ } }, 500);
 }
 
-/* preparazione all'interrogazione nella scheda studente: tempo, probabilità stimata, ultima simulazione */
+/* preparazione all'interrogazione nella scheda studente (12/12/2026): tempo in un gauge (scala fino al tempo più alto della classe,
+   triangolino = media della classe), livello raggiunto sui cinque gradini, probabilità stimata, giorni e ultima simulazione */
+function gaugePrep(min, max, media) {
+  var base = Math.max(30, Math.ceil(max / 30) * 30), cx = 80, cy = 74, r = 58, sw = 13;
+  var fr = Math.min(min / base, 1), fm = Math.min(media / base, 1);
+  var pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  var arc = function (f0, f1) { var p0 = pt(Math.PI * (1 - f0), r), p1 = pt(Math.PI * (1 - f1), r); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+  var hm = function (m) { m = Math.round(m); return m < 60 ? m + "'" : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
+  var tk = '';
+  for (var i = 0; i <= 4; i++) { var an = Math.PI * (1 - i / 4), a0 = pt(an, r + sw / 2 + 2), a1 = pt(an, r + sw / 2 + 6), al = pt(an, r + sw / 2 + 14);
+    tk += '<line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="var(--line)" stroke-width="1.2"/>';
+    if (i % 2 === 0) tk += '<text x="' + al[0].toFixed(1) + '" y="' + (al[1] + 3).toFixed(1) + '" text-anchor="' + (i === 0 ? 'end' : i === 4 ? 'start' : 'middle') + '" font-size="9" fill="var(--muted)">' + (i === 0 ? '0' : hm(base * i / 4)) + '</text>'; }
+  var am = Math.PI * (1 - fm), m0 = pt(am, r - sw / 2 - 2), m1 = pt(am + 0.08, r - sw / 2 - 10), m2 = pt(am - 0.08, r - sw / 2 - 10), nn = pt(Math.PI * (1 - fr), r - sw / 2 - 4);
+  var col = !min ? '#B9C3CC' : media && min >= media ? '#2E7D32' : media && min >= media * 0.5 ? '#C9A227' : '#C0563A';
+  return '<svg viewBox="-26 -18 212 124" width="200" role="img" aria-label="Tempo di preparazione ' + durata(min) + ', media della classe ' + durata(media) + '">' +
+    '<path d="' + arc(0, 1) + '" fill="none" stroke="var(--crema,#EEF2F5)" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+    (fr > 0 ? '<path d="' + arc(0, Math.max(fr, 0.01)) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
+    (media > 0 ? '<path d="M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' L' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1) + ' L' + m2[0].toFixed(1) + ' ' + m2[1].toFixed(1) + 'Z" fill="#A33A2A"/>' : '') +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--ink)"/>' +
+    '<text x="' + cx + '" y="' + (cy + 24) + '" text-anchor="middle" font-weight="800" font-size="16" fill="var(--ink)">' + (min ? durata(min) : '0 min') + '</text></svg>';
+}
+var LIV_COL = ['#B23A2E', '#D9822B', '#C9A227', '#5E9E3A', '#0E7C66'];
+function livelliPrep(k) {
+  return '<div class="skliv" role="img" aria-label="Livello ' + (k == null ? 'non ancora raggiunto' : LIV_NOMI[k]) + '">' + LIV_NOMI.map(function (n, i) {
+    var on = k != null && i <= k, cur = k === i;
+    return '<span class="' + (on ? 'on' : '') + (cur ? ' cur' : '') + '" style="--c:' + LIV_COL[i] + '"><i></i><em>' + n + '</em></span>';
+  }).join('') + '</div>';
+}
 function rigaAllenaScheda(id) {
   var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
-  var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora preparato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
-  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Preparazione all\'interrogazione</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
+  var me = (S.d.panoramica || []).filter(function (r) { return r.id === id; })[0] || {}, cl = me.classe || '3E';
+  var mins = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === cl; }).map(function (r) { return ((A.attivita || {})[r.id] || {}).minutiAllena || 0; });
+  var max = Math.max.apply(null, mins.concat([1])), att = mins.filter(function (m) { return m > 0; }), media = att.length ? Math.round(att.reduce(function (a, b) { return a + b; }, 0) / att.length) : 0;
+  var min = x.minutiAllena || 0, gg = (x.giorniAllena || []).length, sim = z && z.sim && z.sim.length ? z.sim[z.sim.length - 1] : null;
+  var k = z && z.stima && z.stima.livello != null ? z.stima.livello : null;
+  var confr = !min ? 'non si è ancora preparato' : !media ? '' : min >= media ? 'sopra la media della classe (' + durata(media) + ')' : 'sotto la media della classe (' + durata(media) + ')';
+  return '<div class="skprep" data-allena="' + esc(id) + '"><div class="skpt">Preparazione all\'interrogazione</div>' +
+    '<div class="skpg">' + gaugePrep(min, max, media) +
+    '<div class="skpd">' + (gg ? '<div><b>' + gg + (gg === 1 ? ' giorno' : ' giorni') + '</b><span>in cui si è preparato</span></div>' : '') +
+    (confr ? '<div class="skpc' + (min && media && min >= media ? ' ok' : '') + '">' + esc(confr) + '</div>' : '') +
+    '<div><b>' + (z ? z.stima.prob + '%' : '—') + '</b><span>probabilità stimata di superare l\'interrogazione</span></div>' +
+    (sim ? '<div><b>' + String(sim.punti).replace('.', ',') + '/' + sim.n + '</b><span>ultima simulazione d\'interrogazione</span></div>' : '') + '</div></div>' +
+    '<div class="skpl"><span>Livello raggiunto: <b>' + (k == null ? 'nessuno' : LIV_NOMI[k]) + '</b>' + (z && z.stima ? ' · ' + z.stima.pronti + ' termini pronti su ' + z.stima.pool : '') + '</span>' + livelliPrep(k) + '</div>' +
+    '<div class="skpn">Ago = lo studente · triangolino rosso = media di chi si è preparato in ' + esc(cl) + ' · la scala arriva al tempo più alto della classe</div></div>';
 }

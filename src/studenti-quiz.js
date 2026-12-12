@@ -53,9 +53,9 @@ function conteggiQuiz(righe) {
   return c;
 }
 /* scadenza del quiz più vicina tra le classi mostrate */
-function scadenzaQuizVista() {
+function scadenzaQuizVista(solo) {
   var q = (S.d.admin && S.d.admin.impostazioni && S.d.admin.impostazioni.quiz) || null; if (!q) return null;
-  var cl = S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI(), now = Date.now(), best = null;
+  var cl = solo || (S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI()), now = Date.now(), best = null;
   cl.forEach(function (c) {
     var d = (q.scadenze || {})[c], p = (q.partenze || {})[c]; if (!d) return;
     var x = { fine: Date.parse(d), inizio: p ? Date.parse(p) : null };
@@ -66,10 +66,49 @@ function scadenzaQuizVista() {
 function traGiorni(ms) { var g = Math.ceil((ms - Date.now()) / 86400000); return g <= 0 ? 'oggi' : g === 1 ? 'domani' : 'tra ' + g + ' giorni'; }
 
 /* «Oggi»: riquadro scuro del quiz, tocca → pagina del quiz */
+/* quiz finito per tutta la classe: ognuno l'ha superato o ha la sua scadenza (proroghe comprese) già passata */
+function quizFinitoClasse(c) {
+  var now = Date.now(), rr = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === c; });
+  if (!rr.length) return false;
+  return rr.every(function (r) { var q = quizDi(r.id); return q.superata || (q.scadenza && Date.parse(q.scadenza) < now); });
+}
+/* «Oggi», classi con il quiz finito (12/12/2026): al posto dei progressi del quiz, un gauge con il livello medio
+   della preparazione all'interrogazione degli ammessi (termini pronti rispetto all'obiettivo, come i livelli dell'app) */
+var LIV_SOGLIE = [0, 0.2, 0.45, 0.7, 1], LIV_TINTE = ['#C0563A', '#E08A3C', '#E3B341', '#7DB24A', '#2FA37E'];
+function gaugeLivelloClasse(f) {
+  var cx = 110, cy = 100, r = 78, sw = 18, pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  var arc = function (f0, f1) { var p0 = pt(Math.PI * (1 - f0), r), p1 = pt(Math.PI * (1 - f1), r); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+  // la scala: ogni livello occupa un quinto dell'arco (Pro è la parte finale), l'ago si muove dentro il suo livello
+  var pos = function (x) { if (x >= 1) return 1; var k = 0; LIV_SOGLIE.forEach(function (t, i) { if (x >= t && i < 4) k = i; }); var a = LIV_SOGLIE[k], b = LIV_SOGLIE[k + 1]; return (k + (x - a) / (b - a)) / 4.0 * 0.8 + (k >= 4 ? 0.2 : 0); };
+  var seg = ''; for (var i = 0; i < 5; i++) seg += '<path d="' + arc(i / 5 + 0.006, (i + 1) / 5 - 0.006) + '" fill="none" stroke="' + LIV_TINTE[i] + '" stroke-width="' + sw + '"/>';
+  var lab = ''; ['Base', 'Elem.', 'Interm.', 'Avanz.', 'Pro'].forEach(function (n, i) { var a = Math.PI * (1 - (i + 0.5) / 5), q = pt(a, r + sw / 2 + 12); lab += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#9FB0BF">' + n + '</text>'; });
+  var fp = Math.min(1, pos(f)), nn = pt(Math.PI * (1 - fp), r - 6);
+  return '<svg viewBox="0 -8 220 128" width="230" aria-hidden="true">' + seg + lab +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
+}
+function riquadroPrepClassi(classi) {
+  var A = S.d.admin || {}, aperta = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
+  return classi.map(function (c) {
+    var amm = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === c && quizDi(r.id).superata; });
+    var cnt = [0, 0, 0, 0, 0], prep = 0, somma = 0;
+    amm.forEach(function (r) { var z = (A.allena || {})[r.id], st = z && z.stima; var f = st && st.obiettivo ? Math.min(1, st.pronti / st.obiettivo) : 0; if (((A.attivita || {})[r.id] || {}).minutiAllena) prep++; somma += f; var k = 0; LIV_SOGLIE.forEach(function (t, i) { if (f >= t) k = i; }); cnt[k]++; });
+    var f = amm.length ? somma / amm.length : 0, k = 0; LIV_SOGLIE.forEach(function (t, i) { if (f >= t) k = i; });
+    return '<button class="oquiz oprep" data-prep-classe="' + esc(c) + '" onclick="vai(\'quiz\')">' +
+      '<div class="oq-ey"><span>Preparazione all\'interrogazione · ' + esc(c) + '</span><em>quiz concluso</em></div>' +
+      '<div class="opg">' + gaugeLivelloClasse(f) + '<div class="opd"><span>livello medio della classe</span><b style="color:' + LIV_TINTE[k] + '">' + LIV_NOMI[k] + '</b>' +
+      '<small>' + (aperta ? prep + ' su ' + amm.length + (amm.length === 1 ? ' ammesso si è preparato' : ' ammessi si sono preparati') : 'preparazione non ancora aperta') + '</small></div></div>' +
+      '<div class="oq-leg">' + LIV_NOMI.map(function (n, i) { return '<span><i style="background:' + LIV_TINTE[i] + '"></i>' + n + ' ' + cnt[i] + '</span>'; }).join('') + '</div>' +
+      '<div class="oq-vai"><span>Vedi la preparazione di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>';
+  }).join('');
+}
 function riquadroQuizOggi() {
   if (RO()) return '';
-  var sc = scadenzaQuizVista(); if (!sc) return '';
-  var righe = sqRigheClasse(); if (!righe.length) return '';
+  var cl = S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI();
+  var finite = cl.filter(quizFinitoClasse), aperte = cl.filter(function (c) { return finite.indexOf(c) < 0; });
+  var prep = finite.length ? riquadroPrepClassi(finite) : '';
+  if (!aperte.length) return prep;
+  var sc = scadenzaQuizVista(aperte); if (!sc) return prep;
+  var righe = sqRigheClasse().filter(function (r) { return aperte.indexOf(r.classe || '3E') >= 0; }); if (!righe.length) return prep;
   var c = conteggiQuiz(righe), now = Date.now(), tot = righe.length;
   var prima = sc.inizio && now < sc.inizio, finito = now > sc.fine;
   var ey = prima ? 'apre ' + traGiorni(sc.inizio) : finito ? 'chiuso' : 'chiude ' + traGiorni(sc.fine);
@@ -79,7 +118,7 @@ function riquadroQuizOggi() {
     '<div class="oq-n"><b>' + c.superato + '</b><span>su ' + tot + (c.superato === 1 ? ' ha superato il quiz' : ' hanno superato il quiz') + '</span></div>' +
     '<div class="oq-bar" aria-hidden="true">' + seg.map(function (x) { return '<span style="flex:' + x[0] + ';background:' + x[1] + '"></span>'; }).join('') + '</div>' +
     '<div class="oq-leg">' + seg.map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[2] + ' ' + x[0] + '</span>'; }).join('') + '</div>' +
-    '<div class="oq-vai"><span>Vedi il quiz di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>';
+    '<div class="oq-vai"><span>Vedi il quiz di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>' + prep;
 }
 /* «Oggi»: tutti gli studenti con le due barre */
 function elencoStudentiOggi() {

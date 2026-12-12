@@ -491,3 +491,27 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .onlusc summary{cursor:pointer;font-weight:700;padding:4px 0}
 .onlsw{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
 .onlsw input{width:20px;height:20px;margin-top:2px;flex:none}
+
+/* scheda studente: preparazione all'interrogazione con gauge e livello (12/12/2026) */
+.skprep{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.skpt{font-weight:700;font-size:15px;margin-bottom:6px}
+.skpg{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.skpg svg{flex:none;max-width:100%}
+.skpd{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 180px}
+.skpd div{display:flex;flex-direction:column}.skpd b{font-size:20px;line-height:1.1}.skpd span{font-size:13px;color:var(--muted)}
+.skpc{font-size:13px;font-weight:700;color:#A33A2A}.skpc.ok{color:#2E7D32}
+.skpl{margin-top:10px;font-size:14px}.skpl>span{display:block;margin-bottom:6px}
+.skliv{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.skliv span{display:flex;flex-direction:column;gap:4px;align-items:center}
+.skliv i{display:block;width:100%;height:10px;border-radius:5px;background:var(--line)}
+.skliv span.on i{background:var(--c)}
+.skliv em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.skliv span.cur em{color:var(--ink);font-weight:800}
+.skliv span.cur i{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 3.5px var(--c)}
+.skpn{font-size:12px;color:var(--muted);margin-top:8px}
+/* «Oggi»: livello della classe nella preparazione, quando il quiz è finito (12/12/2026) */
+.dapp .oprep+.oquiz,.dapp .oquiz+.oprep,.dapp .oprep+.oprep{margin-top:12px}
+.dapp .opg{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.dapp .opg svg{flex:none;max-width:100%}
+.dapp .opd{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dapp .opd span{font-size:13px;color:#9FB0BF}.dapp .opd b{font:700 34px/1.05 'Space Grotesk','Inter',sans-serif}.dapp .opd small{font-size:13.5px;color:#C9D3DB}

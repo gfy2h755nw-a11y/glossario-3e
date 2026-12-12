@@ -72,6 +72,8 @@ const ATT = require('../netlify/functions/lib/attivita');
   await p.evaluate((id) => schedaStudente(id), A.id); await p.waitForTimeout(300);
   const sk = await p.$('[data-allena]');
   ck('scheda studente: riga «Allenamento per l\'orale»', sk !== null, sk ? await sk.innerText() : 'manca');
+  ck('scheda studente: gauge del tempo di preparazione e 5 gradini del livello', (await p.$('.skprep svg path')) !== null && (await p.$$('.skliv span')).length === 5 && /Livello raggiunto/.test(await sk.innerText()), await sk.innerText());
+  if (process.env.FOTO) { await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); await (await p.$('.skprep')).screenshot({ path: '/tmp/skprep.png' }); await p.setViewportSize({ width: 1280, height: 900 }); }
   let [wf] = await Promise.all([ctx.waitForEvent('page'), p.evaluate(() => stampaAccessiAllena('3E'))]);
   await wf.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const fo = await wf.evaluate((id) => { const s = document.querySelector('[data-allena-foglio="' + id + '"]'); return { n: document.querySelectorAll('[data-allena-foglio]').length, qr: !!(s && s.querySelector('.qr svg')), t: s ? s.innerText.replace(/\s+/g, ' ') : '' }; }, A.id);

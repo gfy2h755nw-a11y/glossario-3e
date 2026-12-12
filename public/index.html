@@ -843,6 +843,30 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .onlusc summary{cursor:pointer;font-weight:700;padding:4px 0}
 .onlsw{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer}
 .onlsw input{width:20px;height:20px;margin-top:2px;flex:none}
+
+/* scheda studente: preparazione all'interrogazione con gauge e livello (12/12/2026) */
+.skprep{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.skpt{font-weight:700;font-size:15px;margin-bottom:6px}
+.skpg{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.skpg svg{flex:none;max-width:100%}
+.skpd{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 180px}
+.skpd div{display:flex;flex-direction:column}.skpd b{font-size:20px;line-height:1.1}.skpd span{font-size:13px;color:var(--muted)}
+.skpc{font-size:13px;font-weight:700;color:#A33A2A}.skpc.ok{color:#2E7D32}
+.skpl{margin-top:10px;font-size:14px}.skpl>span{display:block;margin-bottom:6px}
+.skliv{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.skliv span{display:flex;flex-direction:column;gap:4px;align-items:center}
+.skliv i{display:block;width:100%;height:10px;border-radius:5px;background:var(--line)}
+.skliv span.on i{background:var(--c)}
+.skliv em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.skliv span.cur em{color:var(--ink);font-weight:800}
+.skliv span.cur i{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 3.5px var(--c)}
+.skpn{font-size:12px;color:var(--muted);margin-top:8px}
+/* «Oggi»: livello della classe nella preparazione, quando il quiz è finito (12/12/2026) */
+.dapp .oprep+.oquiz,.dapp .oquiz+.oprep,.dapp .oprep+.oprep{margin-top:12px}
+.dapp .opg{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.dapp .opg svg{flex:none;max-width:100%}
+.dapp .opd{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dapp .opd span{font-size:13px;color:#9FB0BF}.dapp .opd b{font:700 34px/1.05 'Space Grotesk','Inter',sans-serif}.dapp .opd small{font-size:13.5px;color:#C9D3DB}
 </style>
 </head>
 <body>
@@ -6873,12 +6897,51 @@ function stampaStrisciaConsenso() {
   w.document.write(h); w.document.close(); setTimeout(function () { try { w.focus(); w.print(); } catch (e) { /* niente */ } }, 500);
 }
 
-/* preparazione all'interrogazione nella scheda studente: tempo, probabilità stimata, ultima simulazione */
+/* preparazione all'interrogazione nella scheda studente (12/12/2026): tempo in un gauge (scala fino al tempo più alto della classe,
+   triangolino = media della classe), livello raggiunto sui cinque gradini, probabilità stimata, giorni e ultima simulazione */
+function gaugePrep(min, max, media) {
+  var base = Math.max(30, Math.ceil(max / 30) * 30), cx = 80, cy = 74, r = 58, sw = 13;
+  var fr = Math.min(min / base, 1), fm = Math.min(media / base, 1);
+  var pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  var arc = function (f0, f1) { var p0 = pt(Math.PI * (1 - f0), r), p1 = pt(Math.PI * (1 - f1), r); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+  var hm = function (m) { m = Math.round(m); return m < 60 ? m + "'" : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
+  var tk = '';
+  for (var i = 0; i <= 4; i++) { var an = Math.PI * (1 - i / 4), a0 = pt(an, r + sw / 2 + 2), a1 = pt(an, r + sw / 2 + 6), al = pt(an, r + sw / 2 + 14);
+    tk += '<line x1="' + a0[0].toFixed(1) + '" y1="' + a0[1].toFixed(1) + '" x2="' + a1[0].toFixed(1) + '" y2="' + a1[1].toFixed(1) + '" stroke="var(--line)" stroke-width="1.2"/>';
+    if (i % 2 === 0) tk += '<text x="' + al[0].toFixed(1) + '" y="' + (al[1] + 3).toFixed(1) + '" text-anchor="' + (i === 0 ? 'end' : i === 4 ? 'start' : 'middle') + '" font-size="9" fill="var(--muted)">' + (i === 0 ? '0' : hm(base * i / 4)) + '</text>'; }
+  var am = Math.PI * (1 - fm), m0 = pt(am, r - sw / 2 - 2), m1 = pt(am + 0.08, r - sw / 2 - 10), m2 = pt(am - 0.08, r - sw / 2 - 10), nn = pt(Math.PI * (1 - fr), r - sw / 2 - 4);
+  var col = !min ? '#B9C3CC' : media && min >= media ? '#2E7D32' : media && min >= media * 0.5 ? '#C9A227' : '#C0563A';
+  return '<svg viewBox="-26 -18 212 124" width="200" role="img" aria-label="Tempo di preparazione ' + durata(min) + ', media della classe ' + durata(media) + '">' +
+    '<path d="' + arc(0, 1) + '" fill="none" stroke="var(--crema,#EEF2F5)" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+    (fr > 0 ? '<path d="' + arc(0, Math.max(fr, 0.01)) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
+    (media > 0 ? '<path d="M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' L' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1) + ' L' + m2[0].toFixed(1) + ' ' + m2[1].toFixed(1) + 'Z" fill="#A33A2A"/>' : '') +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--ink)"/>' +
+    '<text x="' + cx + '" y="' + (cy + 24) + '" text-anchor="middle" font-weight="800" font-size="16" fill="var(--ink)">' + (min ? durata(min) : '0 min') + '</text></svg>';
+}
+var LIV_COL = ['#B23A2E', '#D9822B', '#C9A227', '#5E9E3A', '#0E7C66'];
+function livelliPrep(k) {
+  return '<div class="skliv" role="img" aria-label="Livello ' + (k == null ? 'non ancora raggiunto' : LIV_NOMI[k]) + '">' + LIV_NOMI.map(function (n, i) {
+    var on = k != null && i <= k, cur = k === i;
+    return '<span class="' + (on ? 'on' : '') + (cur ? ' cur' : '') + '" style="--c:' + LIV_COL[i] + '"><i></i><em>' + n + '</em></span>';
+  }).join('') + '</div>';
+}
 function rigaAllenaScheda(id) {
   var A = S.d.admin || {}; if (!A.allenamento || !(A.allenamento.aperto || A.allenamento.dal)) return '';
   var x = (A.attivita || {})[id] || {}, z = (A.allena || {})[id];
-  var dc = (x.minutiAllena ? durata(x.minutiAllena) + ' · ' + (x.giorniAllena || []).length + ((x.giorniAllena || []).length === 1 ? ' giorno' : ' giorni') : 'non si è ancora preparato') + (z && z.sim && z.sim.length ? ' · ultima simulazione ' + String(z.sim[z.sim.length - 1].punti).replace('.', ',') + '/' + z.sim[z.sim.length - 1].n : '');
-  return '<div class="sk-r" data-allena="' + esc(id) + '"><span>Preparazione all\'interrogazione</span><b>' + (z ? z.stima.prob + '%' : '—') + '</b><small>' + (z ? 'probabilità stimata di superarlo · livello ' + nomeLivello(z) + ' · ' : '') + esc(dc) + '</small></div>';
+  var me = (S.d.panoramica || []).filter(function (r) { return r.id === id; })[0] || {}, cl = me.classe || '3E';
+  var mins = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === cl; }).map(function (r) { return ((A.attivita || {})[r.id] || {}).minutiAllena || 0; });
+  var max = Math.max.apply(null, mins.concat([1])), att = mins.filter(function (m) { return m > 0; }), media = att.length ? Math.round(att.reduce(function (a, b) { return a + b; }, 0) / att.length) : 0;
+  var min = x.minutiAllena || 0, gg = (x.giorniAllena || []).length, sim = z && z.sim && z.sim.length ? z.sim[z.sim.length - 1] : null;
+  var k = z && z.stima && z.stima.livello != null ? z.stima.livello : null;
+  var confr = !min ? 'non si è ancora preparato' : !media ? '' : min >= media ? 'sopra la media della classe (' + durata(media) + ')' : 'sotto la media della classe (' + durata(media) + ')';
+  return '<div class="skprep" data-allena="' + esc(id) + '"><div class="skpt">Preparazione all\'interrogazione</div>' +
+    '<div class="skpg">' + gaugePrep(min, max, media) +
+    '<div class="skpd">' + (gg ? '<div><b>' + gg + (gg === 1 ? ' giorno' : ' giorni') + '</b><span>in cui si è preparato</span></div>' : '') +
+    (confr ? '<div class="skpc' + (min && media && min >= media ? ' ok' : '') + '">' + esc(confr) + '</div>' : '') +
+    '<div><b>' + (z ? z.stima.prob + '%' : '—') + '</b><span>probabilità stimata di superare l\'interrogazione</span></div>' +
+    (sim ? '<div><b>' + String(sim.punti).replace('.', ',') + '/' + sim.n + '</b><span>ultima simulazione d\'interrogazione</span></div>' : '') + '</div></div>' +
+    '<div class="skpl"><span>Livello raggiunto: <b>' + (k == null ? 'nessuno' : LIV_NOMI[k]) + '</b>' + (z && z.stima ? ' · ' + z.stima.pronti + ' termini pronti su ' + z.stima.pool : '') + '</span>' + livelliPrep(k) + '</div>' +
+    '<div class="skpn">Ago = lo studente · triangolino rosso = media di chi si è preparato in ' + esc(cl) + ' · la scala arriva al tempo più alto della classe</div></div>';
 }
 
 /* ---------- area docenti: barra dei comandi a sinistra, una pagina alla volta al centro ---------- */
@@ -8024,9 +8087,9 @@ function conteggiQuiz(righe) {
   return c;
 }
 /* scadenza del quiz più vicina tra le classi mostrate */
-function scadenzaQuizVista() {
+function scadenzaQuizVista(solo) {
   var q = (S.d.admin && S.d.admin.impostazioni && S.d.admin.impostazioni.quiz) || null; if (!q) return null;
-  var cl = S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI(), now = Date.now(), best = null;
+  var cl = solo || (S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI()), now = Date.now(), best = null;
   cl.forEach(function (c) {
     var d = (q.scadenze || {})[c], p = (q.partenze || {})[c]; if (!d) return;
     var x = { fine: Date.parse(d), inizio: p ? Date.parse(p) : null };
@@ -8037,10 +8100,49 @@ function scadenzaQuizVista() {
 function traGiorni(ms) { var g = Math.ceil((ms - Date.now()) / 86400000); return g <= 0 ? 'oggi' : g === 1 ? 'domani' : 'tra ' + g + ' giorni'; }
 
 /* «Oggi»: riquadro scuro del quiz, tocca → pagina del quiz */
+/* quiz finito per tutta la classe: ognuno l'ha superato o ha la sua scadenza (proroghe comprese) già passata */
+function quizFinitoClasse(c) {
+  var now = Date.now(), rr = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === c; });
+  if (!rr.length) return false;
+  return rr.every(function (r) { var q = quizDi(r.id); return q.superata || (q.scadenza && Date.parse(q.scadenza) < now); });
+}
+/* «Oggi», classi con il quiz finito (12/12/2026): al posto dei progressi del quiz, un gauge con il livello medio
+   della preparazione all'interrogazione degli ammessi (termini pronti rispetto all'obiettivo, come i livelli dell'app) */
+var LIV_SOGLIE = [0, 0.2, 0.45, 0.7, 1], LIV_TINTE = ['#C0563A', '#E08A3C', '#E3B341', '#7DB24A', '#2FA37E'];
+function gaugeLivelloClasse(f) {
+  var cx = 110, cy = 100, r = 78, sw = 18, pt = function (a, rr) { return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+  var arc = function (f0, f1) { var p0 = pt(Math.PI * (1 - f0), r), p1 = pt(Math.PI * (1 - f1), r); return 'M' + p0[0].toFixed(1) + ' ' + p0[1].toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1); };
+  // la scala: ogni livello occupa un quinto dell'arco (Pro è la parte finale), l'ago si muove dentro il suo livello
+  var pos = function (x) { if (x >= 1) return 1; var k = 0; LIV_SOGLIE.forEach(function (t, i) { if (x >= t && i < 4) k = i; }); var a = LIV_SOGLIE[k], b = LIV_SOGLIE[k + 1]; return (k + (x - a) / (b - a)) / 4.0 * 0.8 + (k >= 4 ? 0.2 : 0); };
+  var seg = ''; for (var i = 0; i < 5; i++) seg += '<path d="' + arc(i / 5 + 0.006, (i + 1) / 5 - 0.006) + '" fill="none" stroke="' + LIV_TINTE[i] + '" stroke-width="' + sw + '"/>';
+  var lab = ''; ['Base', 'Elem.', 'Interm.', 'Avanz.', 'Pro'].forEach(function (n, i) { var a = Math.PI * (1 - (i + 0.5) / 5), q = pt(a, r + sw / 2 + 12); lab += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#9FB0BF">' + n + '</text>'; });
+  var fp = Math.min(1, pos(f)), nn = pt(Math.PI * (1 - fp), r - 6);
+  return '<svg viewBox="0 -8 220 128" width="230" aria-hidden="true">' + seg + lab +
+    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
+}
+function riquadroPrepClassi(classi) {
+  var A = S.d.admin || {}, aperta = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
+  return classi.map(function (c) {
+    var amm = (S.d.panoramica || []).filter(function (r) { return (r.classe || '3E') === c && quizDi(r.id).superata; });
+    var cnt = [0, 0, 0, 0, 0], prep = 0, somma = 0;
+    amm.forEach(function (r) { var z = (A.allena || {})[r.id], st = z && z.stima; var f = st && st.obiettivo ? Math.min(1, st.pronti / st.obiettivo) : 0; if (((A.attivita || {})[r.id] || {}).minutiAllena) prep++; somma += f; var k = 0; LIV_SOGLIE.forEach(function (t, i) { if (f >= t) k = i; }); cnt[k]++; });
+    var f = amm.length ? somma / amm.length : 0, k = 0; LIV_SOGLIE.forEach(function (t, i) { if (f >= t) k = i; });
+    return '<button class="oquiz oprep" data-prep-classe="' + esc(c) + '" onclick="vai(\'quiz\')">' +
+      '<div class="oq-ey"><span>Preparazione all\'interrogazione · ' + esc(c) + '</span><em>quiz concluso</em></div>' +
+      '<div class="opg">' + gaugeLivelloClasse(f) + '<div class="opd"><span>livello medio della classe</span><b style="color:' + LIV_TINTE[k] + '">' + LIV_NOMI[k] + '</b>' +
+      '<small>' + (aperta ? prep + ' su ' + amm.length + (amm.length === 1 ? ' ammesso si è preparato' : ' ammessi si sono preparati') : 'preparazione non ancora aperta') + '</small></div></div>' +
+      '<div class="oq-leg">' + LIV_NOMI.map(function (n, i) { return '<span><i style="background:' + LIV_TINTE[i] + '"></i>' + n + ' ' + cnt[i] + '</span>'; }).join('') + '</div>' +
+      '<div class="oq-vai"><span>Vedi la preparazione di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>';
+  }).join('');
+}
 function riquadroQuizOggi() {
   if (RO()) return '';
-  var sc = scadenzaQuizVista(); if (!sc) return '';
-  var righe = sqRigheClasse(); if (!righe.length) return '';
+  var cl = S.filtro.classe && S.filtro.classe !== 'tutte' ? [S.filtro.classe] : CLASSI();
+  var finite = cl.filter(quizFinitoClasse), aperte = cl.filter(function (c) { return finite.indexOf(c) < 0; });
+  var prep = finite.length ? riquadroPrepClassi(finite) : '';
+  if (!aperte.length) return prep;
+  var sc = scadenzaQuizVista(aperte); if (!sc) return prep;
+  var righe = sqRigheClasse().filter(function (r) { return aperte.indexOf(r.classe || '3E') >= 0; }); if (!righe.length) return prep;
   var c = conteggiQuiz(righe), now = Date.now(), tot = righe.length;
   var prima = sc.inizio && now < sc.inizio, finito = now > sc.fine;
   var ey = prima ? 'apre ' + traGiorni(sc.inizio) : finito ? 'chiuso' : 'chiude ' + traGiorni(sc.fine);
@@ -8050,7 +8152,7 @@ function riquadroQuizOggi() {
     '<div class="oq-n"><b>' + c.superato + '</b><span>su ' + tot + (c.superato === 1 ? ' ha superato il quiz' : ' hanno superato il quiz') + '</span></div>' +
     '<div class="oq-bar" aria-hidden="true">' + seg.map(function (x) { return '<span style="flex:' + x[0] + ';background:' + x[1] + '"></span>'; }).join('') + '</div>' +
     '<div class="oq-leg">' + seg.map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[2] + ' ' + x[0] + '</span>'; }).join('') + '</div>' +
-    '<div class="oq-vai"><span>Vedi il quiz di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>';
+    '<div class="oq-vai"><span>Vedi il quiz di ogni studente</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button>' + prep;
 }
 /* «Oggi»: tutti gli studenti con le due barre */
 function elencoStudentiOggi() {
