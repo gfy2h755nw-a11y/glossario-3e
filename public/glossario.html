@@ -1024,8 +1024,36 @@ function stat(ev, extra) {
 function carica(corpo, chiaveCache) {
   return fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
     .then(function (r) { return r.json(); })
-    .then(function (r) { if (!r.ok) throw new Error(r.errore || 'errore'); LS.set(chiaveCache, JSON.stringify(r.dati)); return r.dati; })
-    .catch(function (e) { var c = LS.get(chiaveCache); if (c) { document.getElementById('avvisoRete').hidden = false; return JSON.parse(c); } throw e; });
+    .then(function (r) {
+      // pagina protetta: niente copia salvata sul telefono, si chiede la password
+      if (r.password) { var e = new Error('password'); e.password = 1; throw e; }
+      if (!r.ok) throw new Error(r.errore || 'errore'); LS.set(chiaveCache, JSON.stringify(r.dati)); return r.dati;
+    })
+    .catch(function (e) {
+      if (e.password) { senzaCopie(); chiediPassword(); throw e; }
+      var c = LS.get(chiaveCache); if (c) { document.getElementById('avvisoRete').hidden = false; return JSON.parse(c); } throw e;
+    });
+}
+/* copie del glossario salvate per l'uso senza rete: via, se la pagina chiede la password */
+function senzaCopie() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('gl-c-') === 0) localStorage.removeItem(k); }); } catch (e) { /* niente */ } }
+function chiediPassword() {
+  if (document.getElementById('pwBox')) return;
+  var d = document.createElement('div'); d.id = 'pwBox';
+  d.setAttribute('style', 'position:fixed;inset:0;z-index:100;background:#F6F3EC;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))');
+  d.innerHTML = '<form id="pwF" style="width:100%;max-width:380px;background:#fff;border:1px solid #E2DACB;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;font-family:\'Atkinson Hyperlegible\',Arial,sans-serif">' +
+    '<h1 style="margin:0;font-size:22px;color:#15212B">Pagina riservata</h1><p style="margin:0;color:#5B6670;line-height:1.45">Per consultare il glossario serve la password data dal prof.</p>' +
+    '<input id="pwI" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required style="font:inherit;font-size:17px;padding:12px 14px;border:1px solid #CFC6B5;border-radius:10px">' +
+    '<button type="submit" style="font:inherit;font-weight:700;font-size:16px;padding:12px;border:0;border-radius:10px;background:#1F5FA8;color:#fff;cursor:pointer">Entra</button>' +
+    '<p id="pwE" role="alert" style="color:#B3261E;margin:0;min-height:1.4em"></p></form>';
+  document.body.appendChild(d);
+  document.getElementById('pwF').addEventListener('submit', function (e) {
+    e.preventDefault(); var b = this.querySelector('button'), m = document.getElementById('pwE'); b.disabled = true; m.textContent = '';
+    fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'accessopub', password: document.getElementById('pwI').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) location.reload(); else { m.textContent = j.errore || 'Password non corretta.'; b.disabled = false; } })
+      .catch(function () { m.textContent = 'Connessione assente: riprova.'; b.disabled = false; });
+  });
+  setTimeout(function () { try { document.getElementById('pwI').focus(); } catch (e) { /* niente */ } }, 50);
 }
 
 /* ---------- home dei glossari ---------- */
@@ -1410,7 +1438,7 @@ if (TUTTI) {
   document.getElementById('tTit').textContent = 'Glossari';
   document.getElementById('sottotit').textContent = 'Risorsa didattica curata dal prof. Danilo Cerrato';
   carica({ azione: 'glossari' }, 'gl-c-glossari').then(function (d) { GL = d; disegnaTutti(); altezze(); })
-    .catch(function () { document.getElementById('gls').innerHTML = '<p class="nulla">I glossari non sono raggiungibili in questo momento. Riprova tra poco.</p>'; });
+    .catch(function (e) { if (e && e.password) return; document.getElementById('gls').innerHTML = '<p class="nulla">I glossari non sono raggiungibili in questo momento. Riprova tra poco.</p>'; });
 } else {
   document.getElementById('aTutti').hidden = false;
   document.getElementById('piedeGl').hidden = false; document.getElementById('piedeTutti').hidden = true;
@@ -1424,7 +1452,7 @@ if (TUTTI) {
       if (TQ && trovaTermine(TQ)) { AREA = 'tutte'; tabs(); lista(); if (vista() !== 'glossario') { location.hash = '#glossario'; } mostra(); setTimeout(function () { var v = document.getElementById('t-' + TQ); if (v) { v.classList.add('evid'); v.scrollIntoView({ block: 'start' }); } }, 60); }
       else mostra();
     })
-    .catch(function () { document.getElementById('vHome').hidden = false; document.getElementById('hStat').textContent = 'Il glossario non è raggiungibile in questo momento. Riprova tra poco.'; document.getElementById('lista').innerHTML = '<p class="nulla">Il glossario non è raggiungibile in questo momento. Riprova tra poco.</p>'; });
+    .catch(function (e) { if (e && e.password) return; document.getElementById('vHome').hidden = false; document.getElementById('hStat').textContent = 'Il glossario non è raggiungibile in questo momento. Riprova tra poco.'; document.getElementById('lista').innerHTML = '<p class="nulla">Il glossario non è raggiungibile in questo momento. Riprova tra poco.</p>'; });
 }
 </script>
 <div id="ripasso" hidden style="position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#15212B;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px/1.3 'Atkinson Hyperlegible',Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center"></div>

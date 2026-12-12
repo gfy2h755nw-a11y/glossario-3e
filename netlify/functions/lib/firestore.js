@@ -82,6 +82,9 @@ function db(spazio) {
     async leggiErrori(da) { return docs(await f.collection('errori').where('giorno', '>=', String(da)).get()); },
     async leggiSalute() { const s = await f.collection(COL.config).doc('_salute').get(); return s.exists ? s.data() : null; },
     async scriviSalute(dati) { await f.collection(COL.config).doc('_salute').set(dati, { merge: true }); },
+    /* password della pagina pubblica: solo impronta, sale e segreto di firma */
+    async leggiAccessoPub() { const s = await f.collection(COL.config).doc('_accessopub').get(); return s.exists ? s.data() : null; },
+    async scriviAccessoPub(dati) { await f.collection(COL.config).doc('_accessopub').set(dati); },
     /* statistiche della pagina pubblica: un documento per giorno (raccolta comune a tutte le attività) */
     async aggiornaStatistica(giorno, aggiorna) {
       const ref = f.collection('statistiche').doc(String(giorno));

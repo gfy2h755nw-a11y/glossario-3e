@@ -18,6 +18,7 @@ const ONL = require('./lib/online');
 const SALUTE = require('./lib/salute');
 const CONS = require('./lib/consensi');
 const WIKI = require('./lib/wiki');
+const ACC = require('./lib/accesso');
 
 const AZIONI = {
   login: (d, p) => logica.login(d, p),
@@ -97,6 +98,8 @@ const AZIONI = {
   // il docente manda online sulla pagina pubblica termini e definizioni approvati
   pubblicaglossario: (d, p) => PUBB.pubblica(d, p),
   ritiraglossario: (d, p) => PUBB.ritira(d, p),
+  // password della pagina pubblica (glossario e wiki): la imposta, la cambia o la toglie solo il prof. Cerrato
+  accessopubimposta: async (d, p) => { await logica.verificaAdmin(db('main'), p.codice); return ACC.imposta(db('main'), p.password); },
   // salute dell'app (solo il prof. Cerrato): errori degli ultimi 30 giorni e «segna come visti»
   salute: async (d, p) => { await logica.verificaAdmin(db('main'), p.codice); const m = (await db('main').leggiSalute()) || {}; return { errori: await SALUTE.elenco(db('main'), 30), letti: m.letti || '' }; },
   saluteletti: async (d, p) => { await logica.verificaAdmin(db('main'), p.codice); const letti = new Date().toISOString(); await db('main').scriviSalute({ letti }); return SALUTE.riepilogo(db('main')); },
@@ -248,7 +251,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { accessopubimposta: 1, online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;
@@ -274,11 +277,13 @@ async function pubblicoInCache(d, p) {
 // limite giornaliero del database superato (piano gratuito di Firebase): messaggio chiaro invece del codice tecnico
 const QUOTA = /RESOURCE_EXHAUSTED|Quota exceeded/i;
 
-const risposta = (status, body) => ({
+const risposta = (status, body, extra) => ({
   statusCode: status,
-  headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+  headers: Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, extra || {}),
   body: JSON.stringify(body)
 });
+// glossario pubblico protetto da password: queste letture chiedono il cookie della password
+const CON_PASSWORD = { pubblico: 1, glossari: 1 };
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return risposta(405, { errore: 'Metodo non consentito.' });
@@ -294,8 +299,22 @@ exports.handler = async (event) => {
     if (limiteClient.length < 30) { limiteClient.push(now); try { await SALUTE.registra(db('main'), { origine: p.origine, messaggio: p.messaggio, dettaglio: p.dettaglio, azione: p.azione2, ruolo: p.ruolo, pagina: p.pagina, disp: p.disp }); } catch (e) { console.error('salute:', e.message); } }
     return risposta(200, { ok: true });
   }
+  // password della pagina pubblica: inserita sulla pagina → cookie firmato
+  if (p.azione === 'accessopub') {
+    try {
+      const h = event.headers || {}, ip = String(h['x-nf-client-connection-ip'] || h['x-forwarded-for'] || '').split(',')[0].trim();
+      const r = await ACC.entra(db('main'), p.password, ip);
+      if (r.errore) return risposta(400, { errore: r.errore });
+      return risposta(200, { ok: true }, r.cookie ? { 'Set-Cookie': r.cookie } : null);
+    } catch (e) { console.error('accesso:', e.message); await segnala(e, 'accessopub', { livello: 'avviso' }); return risposta(500, { errore: 'Riprova tra poco.' }); }
+  }
   const fn = AZIONI[p.azione];
   if (!fn) return risposta(400, { errore: 'Azione sconosciuta.' });
+  if (CON_PASSWORD[p.azione]) {
+    let si = true;
+    try { si = await ACC.consentito(db('main'), event.headers); } catch (e) { console.error('accesso:', e.message); }
+    if (!si) return risposta(401, { errore: 'Serve la password.', password: 1 });
+  }
   try {
     // attività: quella scelta dal docente (att) oppure, per gli alunni, quella del loro codice
     const d = await SP.risolvi(db, p);
@@ -314,7 +333,13 @@ exports.handler = async (event) => {
     // definizione inviata, modulo privacy, quiz superato: nelle novità del prof. Cerrato e in notifica sul suo telefono
     if (p.azione === 'scegli' || p.azione === 'consensoinvia' || p.azione === 'quizrisposta') { try { await NOT.dopo(d, p, dati); } catch (e) { console.error('novità:', e.message); } }
     if ((TRACCIA[p.azione] || ONL.doveDa(p)) && p.codice) await traccia(d, p, event);
-    return risposta(200, { ok: true, dati });
+    // docenti: entrano nella pagina pubblica dall'app senza scrivere la password
+    let extra = null;
+    if ((p.azione === 'login' && dati && dati.utente && dati.utente.ruolo === 'docente') || p.azione === 'accessopubimposta') {
+      try { const ck = await ACC.cookieDocente(db('main')); if (ck) extra = { 'Set-Cookie': ck }; } catch (e) { console.error('accesso:', e.message); }
+    }
+    if (p.azione === 'login' && dati && dati.utente && dati.utente.admin) { try { dati.accessoPub = { attiva: await ACC.attiva(db('main')) }; } catch (e) { console.error('accesso:', e.message); } }
+    return risposta(200, { ok: true, dati }, extra);
   } catch (e) {
     if (e instanceof logica.ErroreUtente || e.utente) {
       if (/Codice non riconosciuto|Chiave di configurazione/.test(e.message)) await new Promise((r) => setTimeout(r, 800));

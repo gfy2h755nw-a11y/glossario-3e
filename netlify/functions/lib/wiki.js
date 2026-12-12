@@ -318,4 +318,13 @@ function html404() {
   return pagina('Voce non trovata · Glossario odontotecnico', 'Voce non trovata', '<main class="wrap"><h1>Voce non trovata</h1><div class="sub">Questa voce non esiste o non è ancora online.</div><p><a href="/wiki">Tutte le voci della wiki</a> · <a href="/glossario">Il glossario</a></p></main>');
 }
 
-module.exports = { definizioniPubbliche, DEFS, immagine, immaginePubblica, slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };
+/* pagina pubblica protetta: modulo per la password (poi si ricarica la stessa voce) */
+function htmlPassword() {
+  return pagina('Glossario odontotecnico', 'Pagina riservata', '<main class="wrap" style="max-width:460px"><h1>Pagina riservata</h1><div class="sub">Per consultare la wiki serve la password data dal prof.</div>' +
+    '<form id="pwF" style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><input id="pwI" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required style="font:inherit;font-size:17px;padding:12px 14px;border:1px solid #CFC6B5;border-radius:10px">' +
+    '<button type="submit" style="font:inherit;font-weight:700;font-size:16px;padding:12px;border:0;border-radius:10px;background:#1F5FA8;color:#fff;cursor:pointer">Entra</button><p id="pwE" role="alert" style="color:#B3261E;margin:0;min-height:1.4em"></p></form>' +
+    '<script>document.getElementById("pwF").addEventListener("submit",function(e){e.preventDefault();var b=this.querySelector("button"),m=document.getElementById("pwE");b.disabled=true;m.textContent="";' +
+    'fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({azione:"accessopub",password:document.getElementById("pwI").value})}).then(function(r){return r.json();})' +
+    '.then(function(j){if(j.ok)location.reload();else{m.textContent=j.errore||"Password non corretta.";b.disabled=false;}}).catch(function(){m.textContent="Connessione assente: riprova.";b.disabled=false;});});</script></main>');
+}
+module.exports = { definizioniPubbliche, htmlPassword, DEFS, immagine, immaginePubblica, slug, catalogo, pulisci, anteprima, elenco, salva, approva, rimanda, ritira, importa, indice, vocePubblica, htmlVoce, htmlIndice, html404, CACHE };

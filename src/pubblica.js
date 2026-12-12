@@ -98,9 +98,28 @@ function avviaStatCruscotto() {
   }).catch(function (e) { var el = document.getElementById('statBoxIn'); if (el) el.innerHTML = '<p class="muted" style="margin:0">' + esc(errMsg(e)) + '</p>'; });
 }
 /* pagina «Statistiche pagina pubblica» */
+/* password della pagina pubblica (glossario e wiki): la decide il prof., nel database va solo la sua impronta */
+function bloccoPassword() {
+  var on = !!(S.d && S.d.accessoPub && S.d.accessoPub.attiva);
+  return '<section class="card stack" style="gap:10px" id="pwPub"><h2 class="h2s" style="margin:0">Password della pagina pubblica</h2>' +
+    '<p class="muted" style="margin:0">' + (on ? '<b style="color:#2E7D32">Attiva.</b> Glossario e wiki si aprono solo con la password. Tu dall\'app entri senza scriverla.' : '<b style="color:#B3261E">Non attiva.</b> Glossario e wiki sono consultabili da chiunque abbia l\'indirizzo.') + '</p>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="pwNuova" type="password" autocomplete="new-password" placeholder="' + (on ? 'Nuova password' : 'Password (almeno 6 caratteri)') + '" style="flex:1;min-width:200px">' +
+    '<button class="btn" onclick="salvaPasswordPub()">' + (on ? 'Cambia password' : 'Attiva la password') + '</button>' + (on ? '<button class="btn sec" onclick="togliPasswordPub()">Togli la password</button>' : '') + '</div>' +
+    '<p class="muted" style="margin:0;font-size:13px">Cambiandola, chi aveva la vecchia dovrà inserire quella nuova. La password non viene mostrata né salvata in chiaro: se la dimentichi, ne imposti una nuova.</p></section>';
+}
+function salvaPasswordPub() {
+  var v = (document.getElementById('pwNuova') || {}).value || '';
+  if (v.length < 6) { toast('La password deve avere almeno 6 caratteri.', true); return; }
+  api('accessopubimposta', { password: v }).then(function (r) { S.d.accessoPub = { attiva: r.attiva }; toast('Password attivata'); vistaDocente(); }).catch(function (e) { toast(errMsg(e), true); });
+}
+function togliPasswordPub() {
+  finestra('Togliere la password?', '<p style="margin:0">Glossario e wiki torneranno consultabili da chiunque abbia l\'indirizzo.</p>', [{ t: 'Sì, togli la password', f: function () {
+    api('accessopubimposta', { password: '' }).then(function (r) { S.d.accessoPub = { attiva: r.attiva }; toast('Password tolta'); vistaDocente(); }).catch(function (e) { toast(errMsg(e), true); });
+  } }]);
+}
 function paginaStatPub() {
   // il comando per pubblicare il glossario sta anche qui, sopra le statistiche
-  return bloccoPubblica() + '<section class="card stack" style="gap:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2 style="margin:0;font-size:22px">Statistiche pagina pubblica</h2><p class="muted" style="margin:4px 0 0" id="stAgg">Home dei glossari e glossari pubblici</p></div>' +
+  return bloccoPubblica() + bloccoPassword() + '<section class="card stack" style="gap:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2 style="margin:0;font-size:22px">Statistiche pagina pubblica</h2><p class="muted" style="margin:4px 0 0" id="stAgg">Home dei glossari e glossari pubblici</p></div>' +
     '<div class="stchip" role="group" aria-label="Periodo">' + [[7, '7 giorni'], [30, '30 giorni'], ['anno', 'Anno scolastico']].map(function (x) { return '<button data-p="' + x[0] + '" aria-pressed="' + (String(STP.periodo) === String(x[0])) + '" onclick="STP.periodo=this.getAttribute(\'data-p\');STP.periodo=STP.periodo===\'anno\'?\'anno\':Number(STP.periodo);vistaDocente()">' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div id="stKpi"><p class="muted" style="margin:0">Caricamento…</p></div></section><div id="stCorpo" class="stack"></div>';
 }

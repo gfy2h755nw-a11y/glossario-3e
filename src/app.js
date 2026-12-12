@@ -1589,7 +1589,7 @@ function stampaSchede(classe) {
         'Inquadra il QR: entri direttamente. Per ognuno dei tuoi termini scegli la definizione corretta' + (EN() ? ', prima in italiano e poi in inglese' : '') + '; il docente approva o ti chiede di correggere.') +
       blocco('2', '#6B4EA2', '#EFEAF7', '#4B3480', 'Il quiz', qrSvg(linkQ, 25), host + '/quiz', a.codice, '<b>Stesso codice dello scritto</b>',
         'Si apre a fine scritto. Indovina i termini di tutto il glossario: superato il quiz sei ammesso all\'interrogazione, la verifica finale.') +
-      blocco('3', '#2E7D32', '#E6F2E6', '#1E5E22', 'Il ripasso', qrSvg(linkP, 25), host + '/glossario', '', '<b>Senza codice</b>',
+      blocco('3', '#2E7D32', '#E6F2E6', '#1E5E22', 'Il ripasso', qrSvg(linkP, 25), host + '/glossario', '', (S.d && S.d.accessoPub && S.d.accessoPub.attiva ? '<b>Con la password del prof.</b>' : '<b>Senza codice</b>'),
         'Per approfondire termini e definizioni c\'è la pagina <b>' + esc(host) + '/glossario</b>. Per prepararti all\'interrogazione userai la Preparazione nell\'app.') +
       blocco('4', '#0E7C7B', '#E2F1F0', '#095F5E', 'Consenso privacy', qrSvg(linkC, 25), host + '/consenso', a.codice, '<b>Lo firma un genitore, o tu se maggiorenne</b>',
         'Serve per scrivere il tuo nome (es. «' + esc(Poster.nomePuntato(a.nome)) + '») sui cartelloni e sulla pagina web del glossario. Inquadra il QR: il codice è già inserito; si compila e si firma sul telefono.') +
