@@ -83,7 +83,7 @@ function genera(stato) {
 
   S('L\'interrogazione', '#B4511A', [
     'È la verifica finale, in classe, <b>su tutto il glossario</b> (sui soli termini del suo quiz per chi aveva una soglia personale, vedi sotto): ' + R.orale.domande + ' termini per studente, che lo studente deve spiegare a voce.',
-    'I termini li <b>sceglie il docente</b>, oppure il docente chiede all\'app di proporli: equilibrati tra le aree e preferendo quelli meno usciti nella classe.',
+    'I termini li <b>sceglie il docente</b>, oppure il docente chiede all\'app di proporli: equilibrati tra le aree ed escludendo quelli già usciti in un\'altra interrogazione.',
     'Mai i termini che lo studente ha avuto nello scritto; il docente vede quali termini sono già usciti e con chi.',
     'Chi ha fatto il quiz su <b>tutti i termini</b> viene interrogato su tutto il glossario; chi aveva una <b>soglia personale più bassa</b> (es. studenti BES) solo sui <b>termini del suo quiz</b>, sia quando l\'app pesca sia quando sceglie il docente.',
     'Il docente <b>fissa la data</b> dell\'interrogazione; lo studente la vede nell\'app con l\'invito a ripassare sulla pagina pubblica.',

@@ -7479,7 +7479,7 @@ function paginaOrale() {
   var amm = righe.filter(function (r) { return quizDi(r.id).superata; }).length, fuori = righe.filter(function (r) { return quizDi(r.id).stato === 'scaduto'; }).length;
   var h = '<section class="card stack" id="oraleTab"><h2 style="margin:0;font-size:22px">Interrogazioni</h2>' +
     '<p class="muted" style="margin:0"><b>È ammesso all\'interrogazione solo chi ha superato il quiz</b> entro la scadenza: gli altri non vengono interrogati e restano senza voto (le loro definizioni restano sui cartelloni). ' +
-    'Per ogni alunno ammesso <b>scegli tu i termini</b> oppure li fai pescare dal glossario (' + RG().orale.domande + ', bilanciati sulle aree, di preferenza i meno usciti nella classe). In entrambi i casi <b>mai i termini del suo scritto</b>, e vedi quali termini sono già stati usati. ' +
+    'Per ogni alunno ammesso <b>scegli tu i termini</b> oppure li fai pescare dal glossario (' + RG().orale.domande + ', bilanciati sulle aree, mai termini già usciti in un\'altra interrogazione: si ripetono solo se li scegli tu). In entrambi i casi <b>mai i termini del suo scritto</b>, e vedi quali termini sono già stati usati. ' +
     'Ogni risposta vale 1 punto se corretta, ½ se parziale, 0 se sbagliata. <b>' + regolaOrale() + '</b> (massimo ' + fv(RG().orale.max) + '); per gli esclusi dallo scritto ' + fv(RG().orale.base) + ' + ' + frz(RG().orale.passoEsclusi) + ' per punto (massimo ' + fv(RG().orale.maxEsclusi) + '). ' +
     'Il <b>voto finale</b> è la ' + mediaTxt() + ' (per gli esclusi vale solo l\'orale): oltre il mezzo voto si arrotonda all\'intero superiore, sotto a quello inferiore (7,75 → 8 · 7,5 → 7,5 · 7,4 → 7).</p>' +
     '<div class="row"><span class="chip s-approvata">' + amm + ' su ' + righe.length + ' ammessi (quiz superato)</span><span class="chip s-vuota">' + fatte + ' interrogati</span>' + (fuori ? '<span class="chip s-correggere">' + fuori + ' non ammessi: senza voto</span>' : '') + scadenzeQuiz() + '</div>' +
@@ -7566,7 +7566,7 @@ function apriOrale(id, btn) {
   if (votiDi(id).oraleInCorso) return pescaOrale(id, btn);
   finestra('Interrogazione di ' + nomeAlunno(id), '<p style="margin:0">Come vuoi scegliere i termini? In entrambi i casi non escono i termini del suo scritto, e vedi quali sono già stati usati.</p>', [
     { t: 'Scegli tu i termini', s: 'dall\'elenco del glossario, area per area', f: function () { apriSceltaOrale(id, null); } },
-    { t: 'Pesca dal glossario', s: RG().orale.domande + ' termini bilanciati sulle aree, di preferenza i meno usciti nella classe; poi puoi cambiarli', f: function () { pescaOrale(id, null); } }]);
+    { t: 'Pesca dal glossario', s: RG().orale.domande + ' termini bilanciati sulle aree, mai termini già usciti in un\'interrogazione; poi puoi cambiarli', f: function () { pescaOrale(id, null); } }]);
 }
 function pescaOrale(id, btn) {
   if (btn) btn.disabled = true;

@@ -8,7 +8,7 @@
  * solo allora l'alunno è ammesso all'interrogazione. Chi non la supera entro la scadenza non viene interrogato e non ha voto.
  * Per ogni sessione si registrano inizio, tempo, risposte, corrette, errori, scadute, termini nuovi e termini persi.
  *
- * Orale: il docente pesca 10 termini (bilanciati sulle aree, mai quelli dell'alunno, di preferenza i meno usciti nella classe)
+ * Orale: il docente pesca 10 termini (bilanciati sulle aree, mai quelli dell'alunno, mai quelli già usciti in un'interrogazione dell'attività)
  * e segna ogni risposta come corretta (1), parziale (½) o sbagliata (0). Si supera con 6 punti, che valgono 6; ogni punto in più
  * vale ½ (massimo 8); sotto 6 il voto è uguale ai punti (regole.votoOrale). Per gli esclusi 3 + ¼ per punto (massimo 5,5). Il voto finale (media con lo scritto) si calcola in logica.valuta.
  *
@@ -297,11 +297,22 @@ function usciti(stato, a) {
   });
   return n;
 }
-/* evidenza per il docente: per ogni termine già uscito nella classe, chi l'ha avuto (nome breve) */
+/* termini già usati in un'interrogazione (fatta o in corso) di qualunque classe dell'attività, più quelli già chiesti
+   a questo studente in un'interrogazione conclusa (12/12/2026). Quando pesca l'app non li usa mai: si ripetono solo
+   se il docente sceglie lui i termini. */
+function giaUsati(stato, a) {
+  const v = {};
+  stato.alunni.forEach((x) => {
+    const tt = [].concat((x.orale && x.orale.termini) || [], x.id !== a.id ? ((x.orale_bozza && x.orale_bozza.termini) || []) : []);
+    tt.forEach((t) => { v[chiave(t.a, t.k)] = 1; });
+  });
+  return v;
+}
+/* evidenza per il docente: per ogni termine già uscito (tutte le classi dell'attività), chi l'ha avuto (nome breve e classe) */
 function chiUsati(stato, a) {
-  const n = {}, cl = L.classeDi(a);
-  stato.alunni.filter((x) => x.id !== a.id && L.classeDi(x) === cl).forEach((x) => {
-    const nome = L.nomePubblico(x.nome);
+  const n = {}, cl = L.classeDi(a), piuClassi = new Set(stato.alunni.map((x) => L.classeDi(x))).size > 1;
+  stato.alunni.filter((x) => x.id !== a.id).forEach((x) => {
+    const nome = L.nomePubblico(x.nome) + (piuClassi && L.classeDi(x) !== cl ? ' ' + L.classeDi(x) : '');
     ((x.orale && x.orale.termini) || []).forEach((t) => { const k = chiave(t.a, t.k); (n[k] = n[k] || []).push(nome); });
     ((x.orale_bozza && x.orale_bozza.termini) || []).forEach((t) => { const k = chiave(t.a, t.k); (n[k] = n[k] || []).push(nome + ' (in corso)'); });
   });
@@ -341,11 +352,11 @@ async function oralePesca(db, { codice, alunno: id, nuova }) {
   const quota = aree.map(() => Math.floor(ND / aree.length));
   for (let i = 0, r = ND - quota.reduce((x, y) => x + y, 0); i < r; i++) quota[(fatte + i) % aree.length]++;
   const bac = bacino(stato, a);
-  let termini = []; const vietati = Object.assign({}, miei, fuoriBacino(cat, bac));
+  let termini = []; const vietati = Object.assign({}, miei, fuoriBacino(cat, bac), giaUsati(stato, a));
   aree.forEach((ar, i) => { const s = scegliIn(cat, ar, quota[i], vietati, freq); s.forEach((t) => { vietati[chiave(t.a, t.k)] = 1; }); termini = termini.concat(s); });
   // se un'area non ha abbastanza termini non suoi, si completa con le altre
   for (let giro = true; termini.length < ND && giro;) { giro = false; for (let i = 0; i < aree.length && termini.length < ND; i++) { const s = scegliIn(cat, aree[i], 1, vietati, freq); s.forEach((t) => { vietati[chiave(t.a, t.k)] = 1; termini.push(t); giro = true; }); } }
-  if (termini.length < ND) L.errore(bac ? 'Tra i termini del suo quiz non ce ne sono abbastanza per l\'interrogazione: scegli tu i termini.' : 'Non ci sono abbastanza termini per l\'interrogazione.');
+  if (termini.length < ND) L.errore('Non ci sono più abbastanza termini mai usciti all\'interrogazione' + (bac ? ' tra quelli del suo quiz' : '') + ' (ne restano ' + termini.length + ' su ' + ND + '): scegli tu i termini con «Scegli tu», dove puoi anche ripeterne qualcuno.');
   for (let x = termini.length - 1; x > 0; x--) { const y = caso(x + 1); [termini[x], termini[y]] = [termini[y], termini[x]]; }
   const bozza = { data: new Date().toISOString(), termini, cambi: 0 };
   await db.scriviAlunno(a.id, { orale_bozza: bozza });
@@ -374,9 +385,9 @@ async function oraleCambia(db, { codice, alunno: id, pos }) {
   const stato = await db.leggiTutto(); docenteVoti(stato, codice);
   const a = alunno(stato, id), cat = catalogo(stato), b = a.orale_bozza;
   if (!b || !b.termini || !b.termini[pos]) L.errore('Interrogazione non trovata: pesca di nuovo i termini.');
-  const vietati = Object.assign(propri(stato, a), fuoriBacino(cat, bacino(stato, a))); b.termini.forEach((t) => { vietati[chiave(t.a, t.k)] = 1; });
+  const vietati = Object.assign(propri(stato, a), fuoriBacino(cat, bacino(stato, a)), giaUsati(stato, a)); b.termini.forEach((t) => { vietati[chiave(t.a, t.k)] = 1; });
   const s = scegliIn(cat, b.termini[pos].a, 1, vietati, usciti(stato, a));
-  if (!s.length) L.errore('Non ci sono altri termini disponibili in quest\'area' + (bacino(stato, a) ? ' tra quelli del suo quiz' : '') + '.');
+  if (!s.length) L.errore('Non ci sono altri termini mai usciti in quest\'area' + (bacino(stato, a) ? ' tra quelli del suo quiz' : '') + ': per ripeterne uno scegli tu i termini con «Scegli tu».');
   const bozza = { data: b.data, termini: b.termini.map((t, i) => (i === Number(pos) ? s[0] : t)), cambi: (b.cambi || 0) + 1, scelti: !!b.scelti };
   await db.scriviAlunno(a.id, { orale_bozza: bozza });
   return { alunno: a.id, bozza: vistaBozza(cat, bozza, chiUsati(stato, a)) };
