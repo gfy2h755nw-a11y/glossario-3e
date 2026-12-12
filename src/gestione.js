@@ -1169,7 +1169,7 @@ function stampaStrisciaConsenso() {
     '@page{size:A4;margin:0}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#13222D}.pg{width:210mm;height:297mm;padding:22mm 20mm;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8mm;box-sizing:border-box}' +
     '.sc{display:flex;align-items:center;gap:4mm;font:700 11pt Archivo,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4A5A66}h1{font:800 30pt/1.1 Archivo,Arial,sans-serif;margin:0;color:#0E3B3A}p{margin:0;font-size:14pt;max-width:150mm;line-height:1.4}' +
     '.qr{border:1.2mm solid #0E7C7B;border-radius:5mm;padding:5mm;background:#fff}.u{font:700 16pt monospace;color:#0E3B3A}.f{margin-top:auto;font-size:10.5pt;color:#5F6E7A}</style></head><body><section class="pg">' +
-    '<div class="sc">' + Poster.logo(12) + '<span>IIS «E. Barsanti» · sede Salvetti · Massa (MS)</span></div><h1>Consenso privacy<br>' + esc(Poster.titolo()) + '</h1>' +
+    '<div class="sc">' + Poster.sigillo(12) + '<span>' + esc(firmaFogli()) + '</span></div><h1>Consenso privacy<br>' + esc(Poster.titolo()) + '</h1>' +
     '<p>Inquadra il QR con il telefono, inserisci il <b>codice dello studente</b> (è sulla sua scheda accessi) e firma il modulo con il dito.</p>' +
     '<div class="qr">' + qrSvg(u, 95) + '</div><div class="u">' + esc(u.replace(/^https?:\/\//, '')) + '</div>' +
     '<p>Firma lo studente se è maggiorenne, un genitore se è minorenne. Bastano due minuti.</p>' +

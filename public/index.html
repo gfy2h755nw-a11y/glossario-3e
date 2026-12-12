@@ -5334,10 +5334,12 @@ function qrSvg(testo, mm) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + mm + 'mm" height="' + mm + 'mm" viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#15212B"/></svg>';
 }
 /* una pagina A4 per alunno: link, QR con accesso diretto, codice personale */
+/* firma dei fogli per gli studenti (12/12/2026): niente scuola, solo il docente (il collega, nelle attività date in concessione) */
+function firmaFogli() { var c = Poster.conc && Poster.conc(); return c ? c.docente + (c.materia ? ' - ' + c.materia : '') : 'Prof. Danilo Cerrato - Laboratorio Odontotecnico'; }
 /* fogli accessi: una pagina A4 per alunno con le date (scritto e quiz), QR + indirizzo + codice dello scritto
    e QR + indirizzo del quiz (stesso codice). Un unico PDF per la classe (o per tutte). */
 function stampaSchede(classe) {
-  var host = location.origin.replace(/^https?:\/\//, ''), logo = Poster.logo(17), ed = (S.d.config && S.d.config.edizione) || {};
+  var host = location.origin.replace(/^https?:\/\//, ''), logo = Poster.sigillo(17), ed = (S.d.config && S.d.config.edizione) || {};
   var A = S.d.admin || {}, impQ = ((A.impostazioni || {}).quiz) || {};
   var lista = S.d.codiciAlunni.filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
@@ -5354,7 +5356,7 @@ function stampaSchede(classe) {
     var cl = a.classe || '3E', dt = (A.date || {})[cl] || { partenza: (A.impostazioni || {}).partenza, scadenzaIt: (A.impostazioni || {}).scadenzaIt }, qa = quizDi(a.id);
     var qIni = qa.partenza || (impQ.partenze || {})[cl], qFin = qa.scadenza || (impQ.scadenze || {})[cl];
     var linkS = location.origin + '/?c=' + encodeURIComponent(a.codice), linkQ = location.origin + '/quiz?c=' + encodeURIComponent(a.codice), linkP = location.origin + '/glossario?da=scheda', linkC = location.origin + '/consenso?c=' + encodeURIComponent(a.codice);
-    return '<section class="pg"><header>' + logo + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + (EN() ? ' bilingue' : '') + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
+    return '<section class="pg"><header>' + logo + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + (EN() ? ' bilingue' : '') + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">I tuoi accessi al glossario</div><div class="nome">' + esc(a.nome) + '</div>' +
       '<div class="gr">Classe ' + esc(cl) + ' · scritto e quiz, da casa, dal telefono o dal PC</div>' +
       '<div class="cal">' + box('Inizio scritto', dt.partenza, '#1F5FA8') + box('Fine scritto', dt.scadenzaIt, '#1F5FA8') + box('Inizio quiz', qIni, '#6B4EA2') + box('Fine quiz', qFin, '#6B4EA2') + '</div>' +
@@ -6851,7 +6853,7 @@ function stampaStrisciaConsenso() {
     '@page{size:A4;margin:0}body{margin:0;font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#13222D}.pg{width:210mm;height:297mm;padding:22mm 20mm;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8mm;box-sizing:border-box}' +
     '.sc{display:flex;align-items:center;gap:4mm;font:700 11pt Archivo,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#4A5A66}h1{font:800 30pt/1.1 Archivo,Arial,sans-serif;margin:0;color:#0E3B3A}p{margin:0;font-size:14pt;max-width:150mm;line-height:1.4}' +
     '.qr{border:1.2mm solid #0E7C7B;border-radius:5mm;padding:5mm;background:#fff}.u{font:700 16pt monospace;color:#0E3B3A}.f{margin-top:auto;font-size:10.5pt;color:#5F6E7A}</style></head><body><section class="pg">' +
-    '<div class="sc">' + Poster.logo(12) + '<span>IIS «E. Barsanti» · sede Salvetti · Massa (MS)</span></div><h1>Consenso privacy<br>' + esc(Poster.titolo()) + '</h1>' +
+    '<div class="sc">' + Poster.sigillo(12) + '<span>' + esc(firmaFogli()) + '</span></div><h1>Consenso privacy<br>' + esc(Poster.titolo()) + '</h1>' +
     '<p>Inquadra il QR con il telefono, inserisci il <b>codice dello studente</b> (è sulla sua scheda accessi) e firma il modulo con il dito.</p>' +
     '<div class="qr">' + qrSvg(u, 95) + '</div><div class="u">' + esc(u.replace(/^https?:\/\//, '')) + '</div>' +
     '<p>Firma lo studente se è maggiorenne, un genitore se è minorenne. Bastano due minuti.</p>' +
@@ -7899,7 +7901,7 @@ function stampaAccessiAllena(classe) {
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
-    return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.logo(17) + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
+    return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
       '<div class="qr">' + qrSvg(link, 70) + '</div>' +
       '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +

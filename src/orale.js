@@ -619,7 +619,7 @@ function stampaAccessiAllena(classe) {
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
   var pagine = lista.map(function (a) {
     var cl = a.classe || '3E', link = location.origin + '/allena?c=' + encodeURIComponent(a.codice);
-    return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.logo(17) + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
+    return '<section class="pg" data-allena-foglio="' + esc(a.id) + '"><header>' + Poster.sigillo(17) + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">Preparazione all\'interrogazione</div><div class="nome">' + esc(a.nome) + '</div><div class="gr">Classe ' + esc(cl) + ' · da casa, dal telefono o dal PC</div>' +
       '<div class="qr">' + qrSvg(link, 70) + '</div>' +
       '<div class="dati"><div class="lb">Indirizzo</div><div class="url">' + esc(host) + '/allena</div><div class="lb" style="margin-top:4mm">Codice personale</div><div class="cod">' + esc(a.codice) + '</div><div class="nt"><b>Stesso codice dello scritto e del quiz</b></div></div>' +

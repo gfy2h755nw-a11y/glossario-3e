@@ -1545,10 +1545,12 @@ function qrSvg(testo, mm) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + mm + 'mm" height="' + mm + 'mm" viewBox="0 0 ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#15212B"/></svg>';
 }
 /* una pagina A4 per alunno: link, QR con accesso diretto, codice personale */
+/* firma dei fogli per gli studenti (12/12/2026): niente scuola, solo il docente (il collega, nelle attività date in concessione) */
+function firmaFogli() { var c = Poster.conc && Poster.conc(); return c ? c.docente + (c.materia ? ' - ' + c.materia : '') : 'Prof. Danilo Cerrato - Laboratorio Odontotecnico'; }
 /* fogli accessi: una pagina A4 per alunno con le date (scritto e quiz), QR + indirizzo + codice dello scritto
    e QR + indirizzo del quiz (stesso codice). Un unico PDF per la classe (o per tutte). */
 function stampaSchede(classe) {
-  var host = location.origin.replace(/^https?:\/\//, ''), logo = Poster.logo(17), ed = (S.d.config && S.d.config.edizione) || {};
+  var host = location.origin.replace(/^https?:\/\//, ''), logo = Poster.sigillo(17), ed = (S.d.config && S.d.config.edizione) || {};
   var A = S.d.admin || {}, impQ = ((A.impostazioni || {}).quiz) || {};
   var lista = S.d.codiciAlunni.filter(function (a) { return !classe || classe === 'tutte' || (a.classe || '3E') === classe; });
   if (!lista.length) { toast('Nessun alunno in questa classe', true); return; }
@@ -1565,7 +1567,7 @@ function stampaSchede(classe) {
     var cl = a.classe || '3E', dt = (A.date || {})[cl] || { partenza: (A.impostazioni || {}).partenza, scadenzaIt: (A.impostazioni || {}).scadenzaIt }, qa = quizDi(a.id);
     var qIni = qa.partenza || (impQ.partenze || {})[cl], qFin = qa.scadenza || (impQ.scadenze || {})[cl];
     var linkS = location.origin + '/?c=' + encodeURIComponent(a.codice), linkQ = location.origin + '/quiz?c=' + encodeURIComponent(a.codice), linkP = location.origin + '/glossario?da=scheda', linkC = location.origin + '/consenso?c=' + encodeURIComponent(a.codice);
-    return '<section class="pg"><header>' + logo + '<div><div class="sc">IIS «E. Barsanti» · sede Salvetti</div><div class="pr">' + esc(Poster.titolo()) + (EN() ? ' bilingue' : '') + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
+    return '<section class="pg"><header>' + logo + '<div><div class="sc">' + esc(firmaFogli()) + '</div><div class="pr">' + esc(Poster.titolo()) + (EN() ? ' bilingue' : '') + ' · Classe ' + esc(cl) + (ed.as ? ' · a.s. ' + esc(ed.as) : '') + '</div></div></header>' +
       '<div class="tit">I tuoi accessi al glossario</div><div class="nome">' + esc(a.nome) + '</div>' +
       '<div class="gr">Classe ' + esc(cl) + ' · scritto e quiz, da casa, dal telefono o dal PC</div>' +
       '<div class="cal">' + box('Inizio scritto', dt.partenza, '#1F5FA8') + box('Fine scritto', dt.scadenzaIt, '#1F5FA8') + box('Inizio quiz', qIni, '#6B4EA2') + box('Fine quiz', qFin, '#6B4EA2') + '</div>' +

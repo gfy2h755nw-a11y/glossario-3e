@@ -76,7 +76,17 @@ const ATT = require('../netlify/functions/lib/attivita');
   await wf.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const fo = await wf.evaluate((id) => { const s = document.querySelector('[data-allena-foglio="' + id + '"]'); return { n: document.querySelectorAll('[data-allena-foglio]').length, qr: !!(s && s.querySelector('.qr svg')), t: s ? s.innerText.replace(/\s+/g, ' ') : '' }; }, A.id);
   ck('fogli accessi allenamento: una pagina per studente con QR, link e codice', fo.n === alunni.filter((x) => (x.classe || '3E') === '3E').length && fo.qr && fo.t.includes('/allena') && fo.t.includes(A.codice), { n: fo.n, t: fo.t.slice(0, 120) });
+  const senzaScuola = async (w, nome) => { const h = await w.content(); ck(nome + ': nessun riferimento alla scuola (logo, nome)', !/Barsanti|Salvetti|Massa \(MS\)|Logo dell'IIS/.test(h) && !/<img[^>]+data:image\/png/.test(h) && h.includes('Prof. Danilo Cerrato - Laboratorio Odontotecnico') && h.includes('Glossario odontotecnico'), ''); };
+  await senzaScuola(wf, 'fogli accessi preparazione');
   await wf.screenshot({ path: '/tmp/v_foglio.png' }); await wf.close();
+  for (const [f, nome] of [["stampaSchede('3E')", 'fogli accessi scritto e quiz'], ['stampaStrisciaConsenso()', 'foglio QR del consenso']]) {
+    const fn = await p.evaluate((x) => { try { return typeof eval(x.split('(')[0].split(' &&')[0]) === 'function'; } catch (e) { return false; } }, f); if (!fn) continue;
+    const [w2] = await Promise.all([ctx.waitForEvent('page'), p.evaluate((x) => eval(x), f)]);
+    await w2.waitForLoadState(); await w2.waitForTimeout(1500); await senzaScuola(w2, nome);
+    if (nome.startsWith('fogli accessi scritto')) await w2.screenshot({ path: '/tmp/v_foglio2.png' });
+    await w2.close();
+  }
+
   let [w] = await Promise.all([ctx.waitForEvent('page'), p.evaluate(() => reportPdf())]);
   w.on('pageerror', (e) => err.push('report: ' + e.message)); await w.waitForFunction(() => document.body && document.body.getAttribute('data-pronto') === '1', null, { timeout: 20000 });
   const rep = await w.evaluate((ids) => {
