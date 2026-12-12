@@ -45,6 +45,9 @@ const ATT = require('../netlify/functions/lib/attivita');
   await ps.goto(C.B + '/allena?c=' + encodeURIComponent(A.codice));
   await ps.waitForSelector('.mode', { timeout: 15000 });
   ck('pagina /allena: entra dal link con il codice', (await ps.textContent('body')).includes('La tua preparazione'));
+  const pc = await ps.evaluate(() => { const c = document.getElementById('percorso'); return c ? { t: c.innerText, svg: !!c.querySelector('svg'), sc: document.documentElement.scrollWidth } : null; });
+  ck('pagina /allena: «Il tuo percorso» con grafico, livelli e giorni', pc && pc.svg && /giorni con preparazione/.test(pc.t) && /Pro/.test(pc.t) && pc.sc <= 390, JSON.stringify(pc));
+  if (process.env.FOTO) await (await ps.$('#percorso')).screenshot({ path: '/tmp/percorso_studente.png' });
   await ps.click('.mode[data-m="scrivi"]');
   for (let i = 0; i < 3; i++) {
     await ps.waitForSelector('#r');

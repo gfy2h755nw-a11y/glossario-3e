@@ -92,7 +92,11 @@ async function allenaEntra(db, { codice }) {
   await db.scriviAlunno(a.id, { allena: { miei: al.miei, pool: al.pool, visita: al.visita } }); // solo questi campi: il resto lo scrivono gli esiti
   const vv = vista(al, now, REG.di(config)); vv.prec = prec;
   // minuti di allenamento davvero giocati (gli stessi che vede il docente)
-  try { vv.minuti = require('./attivita').riepilogo(await db.attivitaAlunno(a.id), now).minutiAllena || 0; } catch (e) { vv.minuti = 0; }
+  let rie = null; try { rie = require('./attivita').riepilogo(await db.attivitaAlunno(a.id), now); vv.minuti = rie.minutiAllena || 0; } catch (e) { vv.minuti = 0; }
+  // «Il tuo percorso» (12/12/2026): giorni di preparazione, livello di ogni giorno, data dell'interrogazione (solo il giorno)
+  const sto = {}; Object.keys(al.storia || {}).forEach((g) => { sto[g] = (al.storia[g] || {}).pronti || 0; });
+  vv.percorso = { dal: (config.allenamento || {}).dal || null, orale: (a.orale_piano && a.orale_piano.data) || null, obiettivo: st0.obiettivo || 0,
+    giorni: ((rie && rie.giorniAllena) || []).map((x) => ({ g: x.g, min: x.min })), storia: sto };
   return { nome: L.nomePubblico(a.nome), classe: L.classeDi(a), titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: vv };
 }
 

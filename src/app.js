@@ -54,7 +54,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '12/12/2026 · 1';
+var VERSIONE = '12/12/2026 · 2';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -1353,7 +1353,8 @@ function reportPdfScrivi(w, IMG) {
       boxGiudizio(GIU[r.id]) +
       '<h2 class="n2"><span>I suoi ' + ts.length + ' termini</span></h2><table class="tt' + (lungo ? ' fitto' : '') + '"><thead><tr><th style="width:24%">Termine</th><th class="c" style="width:11%">Tentativi</th><th>Definizione scelta</th><th class="c" style="width:13%">Stato</th></tr></thead><tbody>' + righe + '</tbody></table>' +
       '<p class="nt">Punti persi nello scritto: <b>' + punti(r.errate) + '</b> (' + r.errate + (r.errate === 1 ? ' risposta errata' : ' risposte errate') + ' × ' + fv(PEN) + ') · si parte da ' + fv(v.votoMax || imp.votoMax) + ', voto minimo ' + fv(imp.votoMin) + ' · tempo totale in app ' + (x.ultimo ? durata(x.minuti) : '—') + ', ' + (x.accessi || 0) + ' accessi in ' + (x.giorni || 0) + ' giorni.</p>' +
-      '<div class="g2n"><div class="bx"><h3>Preparazione all\'interrogazione</h3>' + (x.minutiAllena ? '<div class="alr"><div><b>' + hm(x.minutiAllena) + '</b><span>in ' + gA.length + (gA.length === 1 ? ' giorno' : ' giorni') + '</span></div><div><b>' + esc(nomeLivello(z) || '—') + '</b><span>livello raggiunto</span></div><div><b>' + (z && z.sim ? z.sim.length : 0) + '</b><span>simulazioni</span></div></div>' + (dif.length ? '<p class="nt"><b>Termini più difficili:</b> ' + esc(dif.join(', ')) + '.</p>' : '') : '<p class="nt"><b>Non ha usato la preparazione all\'interrogazione.</b></p>') + '</div>' +
+      '<div class="g2n"><div class="bx"><h3>Preparazione all\'interrogazione</h3>' + (x.minutiAllena ? '<div class="alr"><div><b>' + hm(x.minutiAllena) + '</b><span>in ' + gA.length + (gA.length === 1 ? ' giorno' : ' giorni') + '</span></div><div><b>' + esc(nomeLivello(z) || '—') + '</b><span>livello raggiunto</span></div><div><b>' + (z && z.sim ? z.sim.length : 0) + '</b><span>simulazioni</span></div></div>' +
+        '<div class="prc"><b>Costanza: i giorni di preparazione</b>' + percorsoLivelli(r.id, { w: 360, h: 118, ink: GK, muted: GM }) + legendaPercorso('prcl') + costanzaNumeri(r.id, 'prcn') + '</div>' + (dif.length ? '<p class="nt"><b>Termini più difficili:</b> ' + esc(dif.join(', ')) + '.</p>' : '') : '<p class="nt"><b>Non ha usato la preparazione all\'interrogazione.</b></p>') + '</div>' +
       '<div class="bx oss"><h3>Osservazioni del docente</h3><i></i><i></i><i></i></div></div>' +
       '</div>' + piedeN() + '</section>';
   }).join('');
@@ -1408,6 +1409,7 @@ function reportPdfScrivi(w, IMG) {
     '.ncop .ets{color:#BFE6E8}.ncop h1.ct{color:#fff;font:700 40pt/1.02 "Space Grotesk",Archivo,Arial,sans-serif!important;letter-spacing:-.03em}.ncop .cs{color:#fff;font-weight:700}.ncop .cp{color:#D7F0F1}' +
     '.ncop .cidx{margin-top:auto;margin-bottom:6mm}' +
     '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.prc{margin-top:2.5mm}.prc>b{font-size:8.5pt;color:' + GO + ';text-transform:uppercase;letter-spacing:.06em}.prc svg{display:block;margin-top:1mm}.prcl{display:flex;gap:2.5mm;flex-wrap:wrap;font-size:7pt;color:' + GM + '}.prcl i{display:inline-block;width:2.2mm;height:2.2mm;border-radius:50%;margin-right:1mm;vertical-align:-.2mm}.prcn{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-top:1.5mm}.prcn div{display:flex;flex-direction:column}.prcn b{font-size:10pt}.prcn span{font-size:6.8pt;color:' + GM + '}' +
     '.tab th,.mini th{background:' + GO + '!important}.tab tr.sez td{background:' + GCT + '!important}.box{background:' + GCT + '!important}.box.no{background:#F8E1E6!important}';
   var css = '@page{size:A4;margin:0}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#15212B;font-size:9pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
     '.pg{width:210mm;min-height:297mm;padding:11mm 12mm 16mm;position:relative;break-after:page;page-break-after:always}.pg:last-of-type{break-after:auto}' +
