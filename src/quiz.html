@@ -9,6 +9,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#15212B">
 <style>/*FONTI*/.qz-avviso{background:#FFF4E5;border:1px solid #F0C48A;color:#7A4B00;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.4}
+
+/* animazioni (13/12/2026): la giusta «salta», la sbagliata scuote */
+@keyframes anOk{40%{transform:scale(1.04)}}@keyframes anNo{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.qz-op.ok{animation:anOk .35s cubic-bezier(.2,.8,.2,1)}.qz-op.no{animation:anNo .35s}
+@media (prefers-reduced-motion:reduce){.qz-op.ok,.qz-op.no{animation:none}}
 </style>
 <style>
 /* testo del quiz non selezionabile né copiabile (resta scrivibile il campo del codice) */

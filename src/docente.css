@@ -540,3 +540,35 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .dapp .or-salvab .btn{min-height:48px;padding:0 22px}
 @media (max-width:1000px){.dapp .orcru{grid-template-columns:1fr 1fr}.dapp .orc-l{grid-column:1/-1}}
 @media (max-width:700px){.dapp .orcru{grid-template-columns:1fr}.dapp .or-punti{bottom:86px;grid-template-columns:repeat(3,minmax(0,1fr))}.dapp .or-salvab{grid-column:1/-1}.dapp .or-salvab .btn{width:100%;min-height:40px}.dapp .or-punti b{font-size:20px}}
+
+/* ===== Animazioni (13/12/2026): brevi, solo all'apertura di una pagina o al salvataggio; spente con «riduci movimento» ===== */
+:root{--anE:cubic-bezier(.2,.8,.2,1)}
+@keyframes anSu{from{opacity:0;transform:translateY(10px)}}
+@keyframes anTraccia{from{stroke-dashoffset:var(--L,100)}to{stroke-dashoffset:0}}
+@keyframes anAgo{from{transform:rotate(var(--da,-90deg))}to{transform:rotate(0)}}
+@keyframes anPop{from{opacity:0;transform:scale(.2)}}
+@keyframes anGira{to{transform:rotate(360deg)}}
+@keyframes anCk{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes anRiflesso{to{background-position:-200% 0}}
+/* B · le schede della pagina entrano a cascata */
+.anima .dcont>*{animation:anSu .45s var(--anE) both}
+.anima .dcont>*:nth-child(2){animation-delay:.05s}.anima .dcont>*:nth-child(3){animation-delay:.1s}.anima .dcont>*:nth-child(4){animation-delay:.15s}
+.anima .dcont>*:nth-child(5){animation-delay:.2s}.anima .dcont>*:nth-child(6){animation-delay:.25s}.anima .dcont>*:nth-child(n+7){animation-delay:.3s}
+/* A · gauge: l'arco si riempie e l'ago sale */
+.anima .an-arco{stroke-dasharray:100;animation:anTraccia .9s .2s var(--anE) both}
+.an-ago{transform-box:view-box}
+.anima .an-ago{animation:anAgo .9s .2s var(--anE) both}
+/* E · percorso dei livelli che si disegna giorno per giorno */
+.anima .an-seg{stroke-dasharray:1;--L:1;animation:anTraccia .35s var(--anE) both;animation-delay:var(--d,0s)}
+.an-punto{transform-box:fill-box;transform-origin:center}
+.anima .an-punto{animation:anPop .3s var(--anE) both;animation-delay:var(--d,0s)}
+/* F · pulsante che gira mentre salva e diventa spunta verde */
+.btn.salvando,.btn.salvato{pointer-events:none;gap:8px}
+.btn.salvato{background:#2E7D32!important;border-color:#2E7D32!important;color:#fff!important}
+.anGira{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:anGira .7s linear infinite;vertical-align:-3px;margin-right:6px}
+.btn.sec .anGira{border-color:rgba(0,0,0,.2);border-top-color:currentColor}
+.anCk{width:18px;height:18px;vertical-align:-4px;margin-right:6px}.anCk path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:anCk .35s var(--anE) both}
+/* H · caricamento a riflesso al posto di «Caricamento…» */
+.sk{display:grid;gap:10px}.sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#E6EBF0 0%,#F7F9FB 50%,#E6EBF0 100%) 0 0/200% 100%;animation:anRiflesso 1.2s linear infinite}
+.sk .skr{display:flex;gap:10px;align-items:center}.sk .skr i:first-child{width:38px;height:38px;border-radius:50%;flex:none}
+@media (prefers-reduced-motion:reduce){.anima *,.anGira,.sk i,.anCk path{animation:none!important}}

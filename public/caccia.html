@@ -64,12 +64,27 @@ table{border-collapse:collapse;width:100%}td,th{padding:8px 6px;border-bottom:1p
 .cover>div{background:var(--card);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--nav);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;z-index:60;max-width:calc(100vw - 32px);text-align:center}
 .login{max-width:420px;margin:40px auto}.login input{width:100%;font-size:22px;letter-spacing:.15em;text-transform:uppercase;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+/* animazioni (13/12/2026) */
+@keyframes anSu{from{opacity:0;transform:translateY(10px)}}@keyframes anW{from{width:0}}@keyframes anOk{40%{transform:scale(1.04)}}
+@keyframes anNo{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}@keyframes anBatte{50%{transform:scale(1.07)}}
+@keyframes anGira3d{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}@keyframes anCk{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes anRiflesso{to{background-position:-200% 0}}@keyframes anGira{to{transform:rotate(360deg)}}
+.anima main>.stack>*,.anima .lista>*,.anima .fasi>li{animation:anSu .45s cubic-bezier(.2,.8,.2,1) both}
+.anima .lista>*:nth-child(2),.anima .fasi>li:nth-child(2){animation-delay:.05s}.anima .lista>*:nth-child(3),.anima .fasi>li:nth-child(3){animation-delay:.1s}.anima .lista>*:nth-child(4),.anima .fasi>li:nth-child(4){animation-delay:.15s}.anima .lista>*:nth-child(n+5){animation-delay:.2s}
+.anima .gauge i{animation:anW .9s .2s cubic-bezier(.2,.8,.2,1) both}
+.opz button.g{animation:anOk .35s cubic-bezier(.2,.8,.2,1)}.opz button.s{animation:anNo .35s}
+.tm.low{animation:anBatte 1s ease-in-out infinite;display:inline-block}
+.w.ok.fx{display:inline-block;animation:anGira3d .5s cubic-bezier(.2,.8,.2,1)}
+.ck path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:anCk .4s .15s cubic-bezier(.2,.8,.2,1) both}
+.sk{display:grid;gap:10px;width:100%}.sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--line) 0%,var(--card) 50%,var(--line) 100%) 0 0/200% 100%;animation:anRiflesso 1.2s linear infinite}
+.anGira{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:anGira .7s linear infinite;margin-right:8px}
+.btn.salvato{background:var(--ok)}
 footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--mut);text-align:center}
 </style>
 </head>
 <body>
 <header class="top"><div class="in"><b>Caccia all'errore</b><span id="chi"></span></div><div class="steps" id="steps"></div></header>
-<main id="app"><p class="mut">Caricamento…</p></main>
+<main id="app"><div class="card sk" role="status" aria-label="Caricamento"><i style="width:60%"></i><i></i><i style="width:80%"></i><i style="width:45%"></i></div></main>
 <footer>Prof. Danilo Cerrato - Laboratorio Odontotecnico</footer>
 <div id="ov"></div>
 <script>
@@ -111,7 +126,8 @@ function passi() {
   document.getElementById('steps').innerHTML = F.map((t, i) => { const e = esiti[i], cl = e ? (e.passa ? 'done' : 'ko') : f === i + 1 ? 'on' : ''; return '<div class="' + cl + '">' + (i + 1) + ' · ' + t + '</div>'; }).join('');
   document.documentElement.style.setProperty('--tophd', document.querySelector('.top').offsetHeight + 8 + 'px');
 }
-function vai(v) { VIS = v; ov.innerHTML = ''; disegna(); window.scrollTo(0, 0); }
+let animaT = null;
+function vai(v) { VIS = v; ov.innerHTML = ''; disegna(); window.scrollTo(0, 0); const b = document.body; b.classList.remove('anima'); void b.offsetWidth; b.classList.add('anima'); clearTimeout(animaT); animaT = setTimeout(() => b.classList.remove('anima'), 1500); }
 function disegna() { if (!V) return; passi(); app.innerHTML = (VISTE[VIS] || VISTE.home)(); }
 const esclusa = () => { const f = V.voto; return '<div class="card stack" style="border-color:var(--ko)"><b>Attività conclusa</b><span class="mut">' + (f.escluso === 1 ? 'Alla chiusura della fase 1 avevi risolto meno di 3 schede.' : f.escluso === 2 ? 'Alla chiusura della fase 2 la tua preparazione era sotto il 60%.' : 'Alla chiusura della fase 3 mancavano capitoli del riassunto.') + ' Il tuo voto finale per questa attività è</span><div class="big" style="color:var(--ko)">' + f.voto + '</div></div>'; };
 const VISTE = {};
@@ -140,7 +156,7 @@ function testoHtml(tk, gioco) {
     if (t.k === 's') p.push(' ');
     else if (t.k === 'p') p.push(esc(t.x));
     else if (t.m) p.push('<span class="w ' + t.m + '">' + esc(t.x) + '</span>');
-    else if (t.ok) p.push('<span class="w ok">' + esc(t.x) + '</span>');
+    else if (t.ok) p.push('<span class="w ok' + (t.i != null && t.i === NUOVO ? ' fx' : '') + '">' + esc(t.x) + '</span>');
     else if (t.no) p.push('<span class="w no">' + esc(t.x) + '</span>');
     else if (gioco && t.t) p.push('<span class="w" role="button" tabindex="0" data-a="tocca" data-t="' + t.i + '">' + esc(t.x) + '</span>');
     else p.push(esc(t.x));
@@ -148,12 +164,12 @@ function testoHtml(tk, gioco) {
   return '<div class="tx">' + ps.map((p) => '<p>' + p.join('').trim() + '</p>').join('') + '</div>';
 }
 VISTE.f1s = () => {
-  if (!SK) return '<p class="mut">Caricamento…</p>';
+  if (!SK) return '<div class="card sk" role="status" aria-label="Caricamento"><i style="width:40%"></i><i></i><i style="width:90%"></i><i style="width:75%"></i><i></i><i style="width:60%"></i></div>';
   return '<div class="bar"><div><div class="sm mut">Tempo</div><div class="tm" id="tm">' + mmss(SK.fine - ora()) + '</div></div><div class="cnt">Errori da trovare<br><b id="cnt">' + SK.resta + '</b></div><button class="btn sec" style="margin-left:auto" data-a="vai" data-v="f1">Elenco</button></div>' +
     '<div class="card stack"><div><div class="sm mut">Scheda ' + (SKi + 1) + ' di 5</div><h2 style="font-size:26px">' + esc(SK.titolo) + '</h2></div>' + testoHtml(SK.testo, true) + '<p class="sm mut" style="margin:0">Tocca una parola sbagliata e scegli quella giusta.</p></div>';
 };
 function apriScheda(i) { SKi = i; SK = null; vai('f1s'); api('cacciaapri', { i }).then((d) => { SK = d; DELTA = d.ora - Date.now(); disegna(); if (SK.pausa) pausa(); if (SK.st !== 'corso') fineScheda(); }).catch((e) => { errore(e); vai('f1'); }); }
-let OPZ = null;
+let OPZ = null, NUOVO = null;
 function tocca(t) {
   if (!SK || SK.st !== 'corso') return;
   api('cacciaopzioni', { i: SKi, t }).then((d) => {
@@ -166,11 +182,11 @@ function scegli(k, el) {
   api('cacciascegli', { i: SKi, t: OPZ.t, o }).then((d) => {
     const prima = SK.resta; SK = d;
     if (d.esito === 'riprova') { el.disabled = true; el.classList.add('s'); document.getElementById('msg').textContent = 'Non è questa: riprova.'; return; }
-    ov.innerHTML = ''; disegna();
+    NUOVO = d.esito === 'giusta' ? OPZ.t : null; ov.innerHTML = ''; disegna(); NUOVO = null;
     if (d.esito === 'giusta') toast('Errore corretto');
     else if (d.esito === 'corretta') toast('Questa parola era corretta');
     else if (d.esito === 'pausa') pausa();
-    if (d.st === 'risolta') cover('<div class="big" style="color:var(--ok)">✓</div><h2>Scheda risolta</h2><p class="mut" style="margin:0">Hai trovato tutti gli errori in tempo.</p><button class="btn" data-a="ricarica" data-v="f1">Vai alle schede</button>');
+    if (d.st === 'risolta') cover('<svg class="ck" viewBox="0 0 24 24" width="64" height="64" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><h2>Scheda risolta</h2><p class="mut" style="margin:0">Hai trovato tutti gli errori in tempo.</p><button class="btn" data-a="ricarica" data-v="f1">Vai alle schede</button>');
   }).catch((e) => { ov.innerHTML = ''; errore(e); carica('f1'); });
 }
 function pausa() { cover('<h2>Rileggi con calma</h2><p class="mut" style="margin:0">Hai toccato 5 parole corrette di fila. La scheda riprende tra</p><div class="big" id="pz">' + mmss(SK.pausa - ora()) + '</div><p class="sm mut" style="margin:0">Il tempo della scheda intanto continua a scorrere.</p>'); }
@@ -262,7 +278,7 @@ document.addEventListener('click', (e) => {
   if (a === 'avanti') { RIP.n++; RIP.r = null; return disegna(); }
   if (a === 'fineRip') { RIP = null; return carica('f2'); }
   if (a === 'cap') return apriCap(Number(b.dataset.k));
-  if (a === 'consegna') { b.disabled = true; return salvaCap(true).then(() => { CAP = null; toast('Capitolo consegnato'); carica('f3'); }).catch((x) => { b.disabled = false; errore(x); }); }
+  if (a === 'consegna') { b.disabled = true; const t0 = b.innerHTML; b.innerHTML = '<span class="anGira" aria-hidden="true"></span>Consegno…'; return salvaCap(true).then(() => { b.classList.add('salvato'); b.innerHTML = '<svg class="ck" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="margin-right:6px"><path d="M4 12.5l5 5L20 6.5" style="stroke:#fff"/></svg>Consegnato'; return new Promise((r) => setTimeout(r, 650)); }).then(() => { CAP = null; toast('Capitolo consegnato'); carica('f3'); }).catch((x) => { b.disabled = false; b.innerHTML = t0; errore(x); }); }
 });
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.a === 'tocca') { e.preventDefault(); tocca(Number(e.target.dataset.t)); }

@@ -84,6 +84,20 @@ button{font:inherit;cursor:pointer}
 .op.ko{border-color:var(--ko);background:var(--kob);animation:scuoti .3s}
 @keyframes scuoti{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.op.ko{animation:none}}
+/* animazioni (13/12/2026): all'apertura la pagina si costruisce, la barra del livello si riempie, il percorso si disegna;
+   risposta giusta che «salta»; al passaggio di livello il livello cresce e partono i coriandoli */
+@keyframes anSu{from{opacity:0;transform:translateY(10px)}}@keyframes anW{from{width:0}}@keyframes anPop{from{opacity:0;transform:scale(.2)}}
+@keyframes anTr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes anOk{40%{transform:scale(1.04)}}
+@keyframes anSale{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+.anima .hero2,.anima #oggi,.anima .modes>*,.anima #percorso{animation:anSu .45s cubic-bezier(.2,.8,.2,1) both}
+.anima #oggi{animation-delay:.08s}.anima #percorso{animation-delay:.12s}.anima .modes>*:nth-child(1){animation-delay:.16s}.anima .modes>*:nth-child(2){animation-delay:.2s}.anima .modes>*:nth-child(3){animation-delay:.24s}.anima .modes>*:nth-child(4){animation-delay:.28s}.anima .modes>*:nth-child(5){animation-delay:.32s}
+.anima .lvbar i{animation:anW .9s .25s cubic-bezier(.2,.8,.2,1) both}
+.anima .pseg{stroke-dasharray:1;animation:anTr .35s both;animation-delay:var(--d,0s)}
+.ppun{transform-box:fill-box;transform-origin:center}.anima .ppun{animation:anPop .3s both;animation-delay:var(--d,0s)}
+.op.ok,.chip.ok{animation:anOk .35s cubic-bezier(.2,.8,.2,1)}
+.lvl .on.sale span{animation:anSale .7s .3s both}
+canvas.coriandoli{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+@media (prefers-reduced-motion:reduce){.anima *,.op.ok,.chip.ok,.lvl .on.sale span{animation:none!important}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:15px;min-height:44px}
 .chip.sel{border-color:var(--blu);background:color-mix(in srgb,var(--blu) 12%,var(--card))}
@@ -287,13 +301,13 @@ function percorsoHtml(lvOggi) {
   const n = gg.length, W = 440, H = 150, x0 = 14, x1 = W - 14, X = i => n === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (n - 1), base = H - 36, ps = (base - 28) / 4, Y = l => base - l * ps;
   const r = Math.max(3.5, Math.min(8, (x1 - x0) / n / 2.3)), ogni = n <= 20 ? 1 : n <= 40 ? 2 : n <= 70 ? 5 : 7, rosso = '#D9534F'; let s = '';
   for (let l = 0; l <= 4; l++) s += '<line x1="' + x0 + '" y1="' + Y(l) + '" x2="' + x1 + '" y2="' + Y(l) + '" stroke="var(--line)" stroke-width="1"/>';
-  let prev = null; gg.forEach((g, i) => { if (!g.min || g.fut) return; if (prev) s += '<line x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(g.liv) + '" stroke="' + (i - prev.i > 1 ? '#E8A99A' : '#9FB0BF') + '" stroke-width="2.5"' + (i - prev.i > 1 ? ' stroke-dasharray="4 3"' : '') + '/>'; prev = { i, l: g.liv }; });
+  let prev = null; gg.forEach((g, i) => { if (!g.min || g.fut) return; if (prev) s += '<line class="pseg" pathLength="1" style="--d:' + (0.04 * i).toFixed(2) + 's" x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(g.liv) + '" stroke="' + (i - prev.i > 1 ? '#E8A99A' : '#9FB0BF') + '" stroke-width="2.5"' + (i - prev.i > 1 ? ' stroke-dasharray="4 3"' : '') + '/>'; prev = { i, l: g.liv }; });
   const io = gg.findIndex(g => +g.d === +oggi);
   if (orale && orale > oggi) s += '<line x1="' + X(prev ? prev.i : io).toFixed(1) + '" y1="' + Y(prev ? prev.l : 0) + '" x2="' + X(n - 1).toFixed(1) + '" y2="' + Y(4) + '" stroke="#2FA37E" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/><text x="' + ((X(io) + X(n - 1)) / 2).toFixed(1) + '" y="' + (Y(4) - 6) + '" font-size="10" text-anchor="middle" fill="#2FA37E">obiettivo: Pro</text>';
   if (io >= 0 && io < n - 1) s += '<line x1="' + X(io).toFixed(1) + '" y1="14" x2="' + X(io).toFixed(1) + '" y2="' + (base + 6) + '" stroke="var(--ink)" stroke-dasharray="3 3"/><text x="' + X(io).toFixed(1) + '" y="10" font-size="10" text-anchor="middle" font-weight="700" fill="var(--ink)">oggi</text>';
   if (orale) s += '<path d="M' + X(n - 1).toFixed(1) + ' ' + (base + 6) + ' V14 l-13 5 l13 5" fill="' + rosso + '" stroke="' + rosso + '" stroke-width="2"/><text x="' + (X(n - 1) - 3).toFixed(1) + '" y="10" font-size="10" text-anchor="end" font-weight="700" fill="' + rosso + '">interrogazione</text>';
   gg.forEach((g, i) => {
-    if (!g.fut) s += g.min ? '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="var(--card)" stroke-width="1.8"/>' : (+g.d === +oggi ? '' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 16) + '" font-size="12" text-anchor="middle" fill="' + rosso + '" font-weight="700">×</text>');
+    if (!g.fut) s += g.min ? '<circle class="ppun" style="--d:' + (0.04 * i + 0.1).toFixed(2) + 's" cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="var(--card)" stroke-width="1.8"/>' : (+g.d === +oggi ? '' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 16) + '" font-size="12" text-anchor="middle" fill="' + rosso + '" font-weight="700">×</text>');
     if (i % ogni === 0 || i === n - 1) s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" font-size="10" text-anchor="middle" fill="' + ((i === n - 1 && orale) || g.d.getDay() === 0 ? rosso : 'var(--mut)') + '" font-weight="' + (i === io || (i === n - 1 && orale) ? 700 : 400) + '">' + (i === 0 || g.d.getDate() === 1 ? g.d.getDate() + '/' + (g.d.getMonth() + 1) : g.d.getDate()) + '</text>';
   });
   const pass = gg.filter(g => !g.fut), att = pass.filter(g => g.min).length; let serie = 0, cur = 0; pass.forEach(g => { cur = g.min ? cur + 1 : 0; serie = Math.max(serie, cur); });
@@ -305,6 +319,24 @@ function percorsoHtml(lvOggi) {
     '<div class="leg">' + LIVELLI.map((nm, i) => '<span><i style="background:' + PL_COL[i] + ';border-radius:50%"></i>' + nm + '</span>').join('') + '<span style="color:' + rosso + '">× giorno saltato</span></div>' +
     '<div class="pcn"><div><b>' + att + ' su ' + pass.length + '</b><span>giorni con preparazione</span></div><div><b>' + serie + (serie === 1 ? ' giorno' : ' giorni') + '</b><span>la tua serie più lunga</span></div>' + (manca != null && manca >= 0 ? '<div><b>' + manca + (manca === 1 ? ' giorno' : ' giorni') + '</b><span>all’interrogazione</span></div>' : '') + '</div>' +
     '<p class="mut" style="font-size:13px;margin:8px 0 0">Ogni punto è un giorno in cui ti sei preparato, all’altezza del livello che avevi raggiunto. Prepararsi un po’ ogni giorno fa salire la linea più di una lunga sessione all’ultimo momento.</p></div>';
+}
+/* animazioni: la prima apertura «costruisce» la pagina; al passaggio di livello festa (una volta per livello) */
+let animata = false;
+function animaHome(lv) {
+  const b = document.body, rid = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (!animata) { animata = true; b.classList.add('anima'); setTimeout(() => b.classList.remove('anima'), 1800); }
+  const k = 'glossario3e_livmax_' + COD; let mx = -1; try { const v = localStorage.getItem(k); mx = v == null ? -1 : +v; } catch (e) { /* niente */ }
+  try { localStorage.setItem(k, Math.max(lv, mx)); } catch (e) { /* niente */ }
+  if (mx < 0 || lv <= mx || (DATI && DATI.prova)) return;
+  const on = app.querySelector('.lvl .on'); if (on) on.classList.add('sale');
+  if (!rid) setTimeout(coriandoli, 350);
+}
+function coriandoli() {
+  const c = document.createElement('canvas'); c.className = 'coriandoli'; document.body.appendChild(c);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const COL = ['#C0563A', '#E08A3C', '#E3B341', '#7DB24A', '#2FA37E'];
+  const P = Array.from({ length: 110 }, (_, i) => ({ x: W / 2, y: H * 0.35, vx: (Math.random() - .5) * 13, vy: -Math.random() * 11 - 4, r: Math.random() * 3, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 5, h: 4 + Math.random() * 4, c: COL[i % 5] }));
+  let n = 0; (function f() { x.clearRect(0, 0, W, H); P.forEach(p => { p.vy += .3; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }); if (++n < 150) requestAnimationFrame(f); else c.remove(); })();
 }
 function home() {
   const st = stima(), pr = pronti(), ob = OBIETTIVO(), prima = S.prima; const all = pool().filter(x => S.f[x.id]).length; S.prima = { media: st.media, pronti: pr, prob: st.prob, all: all };
@@ -340,6 +372,7 @@ function home() {
     '<p class="mut" style="font-size:13px;margin-top:14px">La probabilità di superare l’orale è una stima che l’app calcola dalle tue risposte per aiutarti a capire a che punto sei: non è un voto e non conta per la valutazione. Un termine non ripassato da più di 2 giorni perde un po’ di forza: ripassa ogni giorno.</p>' +
     '');
   app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ abbina, scrivi, chiave, carte, simula })[b.dataset.m]());
+  animaHome(lv);
   const rp = document.getElementById('riprendi'); if (rp) rp.onclick = riprendi;
   document.getElementById('vaiOggi').onclick = () => (S.corso ? riprendi() : scrivi());
   const ls = document.getElementById('lascia'); if (ls) ls.onclick = () => { corso(null); svuota(); home(); };

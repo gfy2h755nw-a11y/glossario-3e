@@ -276,7 +276,7 @@ function salvaOrale(btn) {
   btn.disabled = true;
   var mano = S.or.mano != null && String(S.or.mano).trim() !== '' ? String(S.or.mano).trim() : null;
   var dati = { alunno: S.or.alunno, esiti: S.or.esiti.slice(), nota: S.or.nota, votoDocente: mano };
-  api('oralesalva', dati).then(function (d) {
+  salvaBtn(btn, api('oralesalva', dati)).then(function (d) {
     togliMemoOrale(dati.alunno); S.or = null; return ricarica('Interrogazione salvata: voto orale ' + fv(d.orale.voto) + (d.orale.manuale ? ' (assegnato da te; calcolato ' + fv(d.orale.votoCalcolato) + ')' : ''));
   }).catch(function (e) {
     if (!e.rete) { toast(errMsg(e), true); btn.disabled = false; return; }

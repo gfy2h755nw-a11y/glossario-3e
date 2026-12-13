@@ -216,7 +216,7 @@ function vistaScheda(ver, x) {
   return tk.map((t) => {
     if (t.k === 'e') {
       if (scarti.includes(t.e)) return { k: 'w', x: t.orig };
-      if (x.trov[t.e]) return { k: 'w', x: t.orig, ok: 1 };
+      if (x.trov[t.e]) return { k: 'w', x: t.orig, ok: 1, i: t.i };
       return { k: 'w', x: t.wrong, i: t.i, t: 1 };
     }
     if (t.k === 'w') return x.falsi[t.i] ? { k: 'w', x: t.x, no: 1 } : toccabile(t) ? { k: 'w', x: t.x, i: t.i, t: 1 } : { k: 'w', x: t.x };

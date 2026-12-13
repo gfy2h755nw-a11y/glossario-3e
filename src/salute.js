@@ -32,7 +32,7 @@ function bloccoSalute() {
     '<div id="salIn"><button class="btn sec" onclick="caricaSalute()">Mostra gli errori</button></div></section>';
 }
 function caricaSalute() {
-  var el = document.getElementById('salIn'); if (el) el.innerHTML = '<p class="muted" style="margin:0">Caricamento…</p>';
+  var el = document.getElementById('salIn'); if (el) el.innerHTML = scheletro(3);
   api('salute').then(function (d) {
     SAL.dati = d; var el = document.getElementById('salIn'); if (!el) return;
     el.innerHTML = '<div class="stack" style="gap:8px">' + d.errori.map(function (x, i) {

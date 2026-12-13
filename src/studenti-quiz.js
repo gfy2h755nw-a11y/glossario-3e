@@ -84,7 +84,7 @@ function gaugeLivelloClasse(f) {
   var lab = ''; ['Base', 'Elem.', 'Interm.', 'Avanz.', 'Pro'].forEach(function (n, i) { var a = Math.PI * (1 - (i + 0.5) / 5), q = pt(a, r + sw / 2 + 12); lab += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#9FB0BF">' + n + '</text>'; });
   var fp = Math.min(1, pos(f)), nn = pt(Math.PI * (1 - fp), r - 6);
   return '<svg viewBox="0 -8 220 128" width="230" aria-hidden="true">' + seg + lab +
-    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
+    '<g class="an-ago" style="transform-origin:' + cx + 'px ' + cy + 'px;--da:' + (-180 * fp).toFixed(1) + 'deg"><line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
 }
 function riquadroPrepClassi(classi) {
   var A = S.d.admin || {}, aperta = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));

@@ -54,7 +54,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '12/12/2026 · 7';
+var VERSIONE = '13/12/2026 · 1';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -711,7 +711,7 @@ function salvaImpostazioni(btn) {
 function salvaVoto(id, btn) {
   btn.disabled = true;
   var v = $('vm_' + id).value.trim();
-  api('voto', { alunno: id, voto: v === '' ? null : v }).then(function () { return api('login'); }).then(function (d) { S.d = d; toast(v === '' ? 'Torna al voto calcolato' : 'Voto salvato'); vistaDocente(); })
+  salvaBtn(btn, api('voto', { alunno: id, voto: v === '' ? null : v })).then(function () { return api('login'); }).then(function (d) { S.d = d; toast(v === '' ? 'Torna al voto calcolato' : 'Voto salvato'); vistaDocente(); })
     .catch(function (e) { btn.disabled = false; toast(errMsg(e), true); });
 }
 function riammetti(id, val, btn) {
@@ -1526,6 +1526,19 @@ function scaricaBackup(btn) {
   return api('backup').then(function (b) { salvaFile('glossario-3e_backup_' + timbroFile() + '.json', JSON.stringify(b, null, 1)); toast('Backup scaricato'); if (btn) btn.disabled = false; return b; })
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e), true); throw e; });
 }
+/* animazioni (13/12/2026): cascata e gauge all'apertura di una pagina; pulsante che diventa spunta; scheletro di caricamento */
+var animaT = null;
+function animaPagina() { var b = document.body; b.classList.remove('anima'); void b.offsetWidth; b.classList.add('anima'); clearTimeout(animaT); animaT = setTimeout(function () { b.classList.remove('anima'); }, 1800); }
+function salvaBtn(btn, p) {
+  if (!btn || !btn.classList) return p;
+  var prima = btn.innerHTML; btn.disabled = true; btn.classList.add('salvando'); btn.innerHTML = '<span class="anGira" aria-hidden="true"></span>Salvo…';
+  return p.then(function (x) {
+    btn.classList.remove('salvando'); btn.classList.add('salvato');
+    btn.innerHTML = '<svg class="anCk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Salvato';
+    return new Promise(function (r) { setTimeout(function () { r(x); }, 650); });
+  }, function (e) { btn.disabled = false; btn.classList.remove('salvando'); btn.innerHTML = prima; throw e; });
+}
+function scheletro(n) { var h = '<div class="sk" aria-label="Caricamento" role="status"><div class="skr"><i></i><div style="flex:1;display:grid;gap:8px"><i style="width:70%"></i><i style="width:45%"></i></div></div>'; for (var i = 0; i < (n || 3); i++) h += '<i style="width:' + [92, 80, 64, 86][i % 4] + '%"></i>'; return h + '</div>'; }
 function ricarica(msg) { return api('login').then(function (d) { S.d = d; aggUltimo = Date.now(); vistaDocente(); if (msg) toast(msg); }); }
 /* docente: preparazione, quiz, gauge e situazione si aggiornano da soli (12/12/2026).
    Prima i dati restavano quelli dell'apertura dell'app finché non si premeva «Aggiorna».

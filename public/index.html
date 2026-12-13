@@ -892,6 +892,38 @@ body:has(.dapp) [role=dialog] h2{font-family:'Space Grotesk','Inter',system-ui,s
 .dapp .or-salvab .btn{min-height:48px;padding:0 22px}
 @media (max-width:1000px){.dapp .orcru{grid-template-columns:1fr 1fr}.dapp .orc-l{grid-column:1/-1}}
 @media (max-width:700px){.dapp .orcru{grid-template-columns:1fr}.dapp .or-punti{bottom:86px;grid-template-columns:repeat(3,minmax(0,1fr))}.dapp .or-salvab{grid-column:1/-1}.dapp .or-salvab .btn{width:100%;min-height:40px}.dapp .or-punti b{font-size:20px}}
+
+/* ===== Animazioni (13/12/2026): brevi, solo all'apertura di una pagina o al salvataggio; spente con «riduci movimento» ===== */
+:root{--anE:cubic-bezier(.2,.8,.2,1)}
+@keyframes anSu{from{opacity:0;transform:translateY(10px)}}
+@keyframes anTraccia{from{stroke-dashoffset:var(--L,100)}to{stroke-dashoffset:0}}
+@keyframes anAgo{from{transform:rotate(var(--da,-90deg))}to{transform:rotate(0)}}
+@keyframes anPop{from{opacity:0;transform:scale(.2)}}
+@keyframes anGira{to{transform:rotate(360deg)}}
+@keyframes anCk{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes anRiflesso{to{background-position:-200% 0}}
+/* B · le schede della pagina entrano a cascata */
+.anima .dcont>*{animation:anSu .45s var(--anE) both}
+.anima .dcont>*:nth-child(2){animation-delay:.05s}.anima .dcont>*:nth-child(3){animation-delay:.1s}.anima .dcont>*:nth-child(4){animation-delay:.15s}
+.anima .dcont>*:nth-child(5){animation-delay:.2s}.anima .dcont>*:nth-child(6){animation-delay:.25s}.anima .dcont>*:nth-child(n+7){animation-delay:.3s}
+/* A · gauge: l'arco si riempie e l'ago sale */
+.anima .an-arco{stroke-dasharray:100;animation:anTraccia .9s .2s var(--anE) both}
+.an-ago{transform-box:view-box}
+.anima .an-ago{animation:anAgo .9s .2s var(--anE) both}
+/* E · percorso dei livelli che si disegna giorno per giorno */
+.anima .an-seg{stroke-dasharray:1;--L:1;animation:anTraccia .35s var(--anE) both;animation-delay:var(--d,0s)}
+.an-punto{transform-box:fill-box;transform-origin:center}
+.anima .an-punto{animation:anPop .3s var(--anE) both;animation-delay:var(--d,0s)}
+/* F · pulsante che gira mentre salva e diventa spunta verde */
+.btn.salvando,.btn.salvato{pointer-events:none;gap:8px}
+.btn.salvato{background:#2E7D32!important;border-color:#2E7D32!important;color:#fff!important}
+.anGira{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:anGira .7s linear infinite;vertical-align:-3px;margin-right:6px}
+.btn.sec .anGira{border-color:rgba(0,0,0,.2);border-top-color:currentColor}
+.anCk{width:18px;height:18px;vertical-align:-4px;margin-right:6px}.anCk path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;animation:anCk .35s var(--anE) both}
+/* H · caricamento a riflesso al posto di «Caricamento…» */
+.sk{display:grid;gap:10px}.sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#E6EBF0 0%,#F7F9FB 50%,#E6EBF0 100%) 0 0/200% 100%;animation:anRiflesso 1.2s linear infinite}
+.sk .skr{display:flex;gap:10px;align-items:center}.sk .skr i:first-child{width:38px;height:38px;border-radius:50%;flex:none}
+@media (prefers-reduced-motion:reduce){.anima *,.anGira,.sk i,.anCk path{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3892,7 +3924,7 @@ function caratteriPronti(doc) {
   doc = doc || document; if (!doc.fonts || !doc.fonts.load) return Promise.resolve();
   return Promise.race([Promise.all(FONTI.map(function (f) { return doc.fonts.load(f[2] + ' ' + f[1] + " 20px '" + f[0] + "'").catch(function () { return 0; }); })), new Promise(function (r) { setTimeout(r, 6000); })]);
 }
-var VERSIONE = '12/12/2026 · 7';
+var VERSIONE = '13/12/2026 · 1';
 /* classi: 3E e 3F */
 // prof. Cerrato e facoltà dei colleghi
 function ADM() { return !!(S.d && S.d.utente && S.d.utente.admin); }
@@ -4549,7 +4581,7 @@ function salvaImpostazioni(btn) {
 function salvaVoto(id, btn) {
   btn.disabled = true;
   var v = $('vm_' + id).value.trim();
-  api('voto', { alunno: id, voto: v === '' ? null : v }).then(function () { return api('login'); }).then(function (d) { S.d = d; toast(v === '' ? 'Torna al voto calcolato' : 'Voto salvato'); vistaDocente(); })
+  salvaBtn(btn, api('voto', { alunno: id, voto: v === '' ? null : v })).then(function () { return api('login'); }).then(function (d) { S.d = d; toast(v === '' ? 'Torna al voto calcolato' : 'Voto salvato'); vistaDocente(); })
     .catch(function (e) { btn.disabled = false; toast(errMsg(e), true); });
 }
 function riammetti(id, val, btn) {
@@ -5364,6 +5396,19 @@ function scaricaBackup(btn) {
   return api('backup').then(function (b) { salvaFile('glossario-3e_backup_' + timbroFile() + '.json', JSON.stringify(b, null, 1)); toast('Backup scaricato'); if (btn) btn.disabled = false; return b; })
     .catch(function (e) { if (btn) btn.disabled = false; toast(errMsg(e), true); throw e; });
 }
+/* animazioni (13/12/2026): cascata e gauge all'apertura di una pagina; pulsante che diventa spunta; scheletro di caricamento */
+var animaT = null;
+function animaPagina() { var b = document.body; b.classList.remove('anima'); void b.offsetWidth; b.classList.add('anima'); clearTimeout(animaT); animaT = setTimeout(function () { b.classList.remove('anima'); }, 1800); }
+function salvaBtn(btn, p) {
+  if (!btn || !btn.classList) return p;
+  var prima = btn.innerHTML; btn.disabled = true; btn.classList.add('salvando'); btn.innerHTML = '<span class="anGira" aria-hidden="true"></span>Salvo…';
+  return p.then(function (x) {
+    btn.classList.remove('salvando'); btn.classList.add('salvato');
+    btn.innerHTML = '<svg class="anCk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Salvato';
+    return new Promise(function (r) { setTimeout(function () { r(x); }, 650); });
+  }, function (e) { btn.disabled = false; btn.classList.remove('salvando'); btn.innerHTML = prima; throw e; });
+}
+function scheletro(n) { var h = '<div class="sk" aria-label="Caricamento" role="status"><div class="skr"><i></i><div style="flex:1;display:grid;gap:8px"><i style="width:70%"></i><i style="width:45%"></i></div></div>'; for (var i = 0; i < (n || 3); i++) h += '<i style="width:' + [92, 80, 64, 86][i % 4] + '%"></i>'; return h + '</div>'; }
 function ricarica(msg) { return api('login').then(function (d) { S.d = d; aggUltimo = Date.now(); vistaDocente(); if (msg) toast(msg); }); }
 /* docente: preparazione, quiz, gauge e situazione si aggiornano da soli (12/12/2026).
    Prima i dati restavano quelli dell'apertura dell'app finché non si premeva «Aggiorna».
@@ -6968,9 +7013,9 @@ function gaugePrep(min, max, media) {
   var col = !min ? '#B9C3CC' : media && min >= media ? '#2E7D32' : media && min >= media * 0.5 ? '#C9A227' : '#C0563A';
   return '<svg viewBox="-26 -18 212 124" width="200" role="img" aria-label="Tempo di preparazione ' + durata(min) + ', media della classe ' + durata(media) + '">' +
     '<path d="' + arc(0, 1) + '" fill="none" stroke="var(--crema,#EEF2F5)" stroke-width="' + sw + '" stroke-linecap="round"/>' +
-    (fr > 0 ? '<path d="' + arc(0, Math.max(fr, 0.01)) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
+    (fr > 0 ? '<path class="an-arco" pathLength="100" d="' + arc(0, Math.max(fr, 0.01)) + '" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round"/>' : '') + tk +
     (media > 0 ? '<path d="M' + m0[0].toFixed(1) + ' ' + m0[1].toFixed(1) + ' L' + m1[0].toFixed(1) + ' ' + m1[1].toFixed(1) + ' L' + m2[0].toFixed(1) + ' ' + m2[1].toFixed(1) + 'Z" fill="#A33A2A"/>' : '') +
-    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--ink)"/>' +
+    '<g class="an-ago" style="transform-origin:' + cx + 'px ' + cy + 'px;--da:' + (-180 * fr).toFixed(1) + 'deg"><line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--ink)"/>' +
     '<text x="' + cx + '" y="' + (cy + 24) + '" text-anchor="middle" font-weight="800" font-size="16" fill="var(--ink)">' + (min ? durata(min) : '0 min') + '</text></svg>';
 }
 /* «Percorso dei livelli» (12/12/2026): dalla apertura della preparazione all'interrogazione (o a oggi), un punto per ogni
@@ -7011,13 +7056,13 @@ function percorsoLivelli(id, opz) {
   var r = Math.max(3.2, Math.min(7.5, (x1 - x0) / n / 2.4)), ogni = n <= 20 ? 1 : n <= 40 ? 2 : n <= 70 ? 5 : 7, s = '';
   for (var l = 0; l <= 4; l++) s += '<line x1="' + x0 + '" y1="' + Y(l) + '" x2="' + x1 + '" y2="' + Y(l) + '" stroke="' + (opz.griglia || '#EEF1F4') + '" stroke-width="1"/>';
   var prev = null;
-  P.gg.forEach(function (g, i) { if (!g.min || g.fut) return; if (prev) s += '<line x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(g.liv) + '" stroke="' + (i - prev.i > 1 ? '#E8A99A' : '#9FB0BF') + '" stroke-width="2.4"' + (i - prev.i > 1 ? ' stroke-dasharray="4 3"' : '') + '/>'; prev = { i: i, l: g.liv }; });
+  P.gg.forEach(function (g, i) { if (!g.min || g.fut) return; if (prev) s += '<line class="an-seg" pathLength="1" style="--d:' + (0.04 * i).toFixed(2) + 's" x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(i).toFixed(1) + '" y2="' + Y(g.liv) + '" stroke="' + (i - prev.i > 1 ? '#E8A99A' : '#9FB0BF') + '" stroke-width="2.4"' + (i - prev.i > 1 ? ' stroke-dasharray="4 3"' : '') + '/>'; prev = { i: i, l: g.liv }; });
   var io = P.gg.findIndex(function (g) { return +g.d === +P.oggi; });
   if (P.orale && prev && P.gg[n - 1].fut) s += '<line x1="' + X(prev.i).toFixed(1) + '" y1="' + Y(prev.l) + '" x2="' + X(n - 1).toFixed(1) + '" y2="' + Y(4) + '" stroke="#2FA37E" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/>';
   if (io >= 0 && io < n - 1) s += '<line x1="' + X(io).toFixed(1) + '" y1="12" x2="' + X(io).toFixed(1) + '" y2="' + (base + 6) + '" stroke="' + ink + '" stroke-dasharray="3 3"/><text x="' + X(io).toFixed(1) + '" y="9" font-size="9.5" text-anchor="middle" font-weight="700" fill="' + ink + '">oggi</text>';
   if (P.orale) s += '<path d="M' + X(n - 1).toFixed(1) + ' ' + (base + 6) + ' V12 l-12 4.5 l12 4.5" fill="' + rosso + '" stroke="' + rosso + '" stroke-width="2"/><text x="' + (X(n - 1) - 3).toFixed(1) + '" y="9" font-size="9.5" text-anchor="end" font-weight="700" fill="' + rosso + '">interrogazione ' + P.orale.getDate() + '/' + (P.orale.getMonth() + 1) + '</text>';
   P.gg.forEach(function (g, i) {
-    if (!g.fut) s += g.min ? '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="' + (opz.bordo || '#fff') + '" stroke-width="1.6"><title>' + g.k + ' · ' + g.min + ' min · ' + LIV_NOMI[g.liv] + '</title></circle>' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 15) + '" font-size="11" text-anchor="middle" fill="#C0563A" font-weight="700">×</text>';
+    if (!g.fut) s += g.min ? '<circle class="an-punto" style="--d:' + (0.04 * i + 0.1).toFixed(2) + 's" cx="' + X(i).toFixed(1) + '" cy="' + Y(g.liv) + '" r="' + r.toFixed(1) + '" fill="' + PL_COL[g.liv] + '" stroke="' + (opz.bordo || '#fff') + '" stroke-width="1.6"><title>' + g.k + ' · ' + g.min + ' min · ' + LIV_NOMI[g.liv] + '</title></circle>' : '<text x="' + X(i).toFixed(1) + '" y="' + (base + 15) + '" font-size="11" text-anchor="middle" fill="#C0563A" font-weight="700">×</text>';
     if (i % ogni === 0 || i === n - 1) { var dom = g.d.getDay() === 0; s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" font-size="9" text-anchor="middle" fill="' + (i === n - 1 && P.orale ? rosso : dom ? rosso : mut) + '" font-weight="' + (i === io || (i === n - 1 && P.orale) ? 700 : 400) + '">' + (g.d.getDate() === 1 || i === 0 ? g.d.getDate() + '/' + (g.d.getMonth() + 1) : g.d.getDate()) + '</text>'; }
   });
   return '<svg class="perc" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Percorso dei livelli: ' + P.attivi + ' giorni di preparazione su ' + P.disponibili + '">' + s + '</svg>';
@@ -7259,6 +7304,7 @@ function vistaDocente() {
   var avvisi = bannerCoda() + bannerSalute() + bannerPubblica() + (RO() ? bannerArchivio() : S.d.config.bozza ? bannerPreparazione() : S.d.config.chiusa ? '<div class="note warn"><b>App chiusa agli alunni.</b> I docenti possono ancora rivedere.</div>' : '');
   $('app').innerHTML = '<div class="dapp">' + barraLaterale(pag, pagine) + '<div class="sveil" onclick="document.body.classList.remove(\'menu-on\')"></div><section class="dmain">' + barraAlta(p) +
     '<main class="dcont stack" id="pag-' + pag + '">' + schedeSezione(pag, pagine) + avvisi + corpo + '</main></section>' + barraBasso(pag, pagine) + '</div>';
+  if (S._pagAnim !== pag) { S._pagAnim = pag; animaPagina(); }
   if (pag === 'cartelloni') disegnaPoster(S.poster || (f.area !== 'tutte' ? f.area : 1));
   if (pag === 'situazione') { selSituazione(); disegnaSituazione(); }
   if (pag === 'gestione') { selGestione(); disegnaGestione(); }
@@ -7746,7 +7792,7 @@ function salvaOrale(btn) {
   btn.disabled = true;
   var mano = S.or.mano != null && String(S.or.mano).trim() !== '' ? String(S.or.mano).trim() : null;
   var dati = { alunno: S.or.alunno, esiti: S.or.esiti.slice(), nota: S.or.nota, votoDocente: mano };
-  api('oralesalva', dati).then(function (d) {
+  salvaBtn(btn, api('oralesalva', dati)).then(function (d) {
     togliMemoOrale(dati.alunno); S.or = null; return ricarica('Interrogazione salvata: voto orale ' + fv(d.orale.voto) + (d.orale.manuale ? ' (assegnato da te; calcolato ' + fv(d.orale.votoCalcolato) + ')' : ''));
   }).catch(function (e) {
     if (!e.rete) { toast(errMsg(e), true); btn.disabled = false; return; }
@@ -8263,7 +8309,7 @@ function gaugeLivelloClasse(f) {
   var lab = ''; ['Base', 'Elem.', 'Interm.', 'Avanz.', 'Pro'].forEach(function (n, i) { var a = Math.PI * (1 - (i + 0.5) / 5), q = pt(a, r + sw / 2 + 12); lab += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#9FB0BF">' + n + '</text>'; });
   var fp = Math.min(1, pos(f)), nn = pt(Math.PI * (1 - fp), r - 6);
   return '<svg viewBox="0 -8 220 128" width="230" aria-hidden="true">' + seg + lab +
-    '<line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
+    '<g class="an-ago" style="transform-origin:' + cx + 'px ' + cy + 'px;--da:' + (-180 * fp).toFixed(1) + 'deg"><line x1="' + cx + '" y1="' + cy + '" x2="' + nn[0].toFixed(1) + '" y2="' + nn[1].toFixed(1) + '" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#fff"/></svg>';
 }
 function riquadroPrepClassi(classi) {
   var A = S.d.admin || {}, aperta = !!(A.allenamento && (A.allenamento.aperto || A.allenamento.dal));
@@ -9435,7 +9481,7 @@ function paginaStatPub() {
   // il comando per pubblicare il glossario sta anche qui, sopra le statistiche
   return bloccoPubblica() + bloccoPassword() + '<section class="card stack" style="gap:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><h2 style="margin:0;font-size:22px">Statistiche pagina pubblica</h2><p class="muted" style="margin:4px 0 0" id="stAgg">Home dei glossari e glossari pubblici</p></div>' +
     '<div class="stchip" role="group" aria-label="Periodo">' + [[7, '7 giorni'], [30, '30 giorni'], ['anno', 'Anno scolastico']].map(function (x) { return '<button data-p="' + x[0] + '" aria-pressed="' + (String(STP.periodo) === String(x[0])) + '" onclick="STP.periodo=this.getAttribute(\'data-p\');STP.periodo=STP.periodo===\'anno\'?\'anno\':Number(STP.periodo);vistaDocente()">' + x[1] + '</button>'; }).join('') + '</div></div>' +
-    '<div id="stKpi"><p class="muted" style="margin:0">Caricamento…</p></div></section><div id="stCorpo" class="stack"></div>';
+    '<div id="stKpi">' + scheletro(2) + '</div></section><div id="stCorpo" class="stack"></div>';
 }
 function avviaStatPub() {
   caricaStat(STP.periodo, true).then(function (d) {
@@ -9499,7 +9545,7 @@ function bloccoSalute() {
     '<div id="salIn"><button class="btn sec" onclick="caricaSalute()">Mostra gli errori</button></div></section>';
 }
 function caricaSalute() {
-  var el = document.getElementById('salIn'); if (el) el.innerHTML = '<p class="muted" style="margin:0">Caricamento…</p>';
+  var el = document.getElementById('salIn'); if (el) el.innerHTML = scheletro(3);
   api('salute').then(function (d) {
     SAL.dati = d; var el = document.getElementById('salIn'); if (!el) return;
     el.innerHTML = '<div class="stack" style="gap:8px">' + d.errori.map(function (x, i) {
@@ -10211,7 +10257,7 @@ var CC_FASI = ['Esclusi', 'Fase 1 · caccia', 'Fase 2 · studio', 'Fase 3 · ria
 
 function paginaCaccia() {
   var tabs = '<nav class="ptabs" aria-label="Caccia all\'errore">' + CC_TABS.map(function (t) { return '<button class="ptab' + (CC.tab === t[0] ? ' on' : '') + '" onclick="ccTab(\'' + t[0] + '\')"' + (CC.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
-  if (!CC.q) return tabs + '<section class="card"><p class="muted" style="margin:0">Caricamento della caccia all\'errore…</p></section>';
+  if (!CC.q) return tabs + '<section class="card">' + scheletro(4) + '</section>';
   var f = { imposta: ccImposta, schede: ccSchede, assegna: ccAssegna, andamento: ccAndamento, riassunti: ccRiassunti, interroga: ccInterroga, report: ccReport }[CC.tab] || ccImposta;
   return tabs + ccStato() + f();
 }
@@ -10473,14 +10519,14 @@ function ccRiassunti() {
       '<div class="card stack" style="background:#F7F9FB"><b>Griglia di valutazione</b>' + CC_GRIGLIA.map(function (x) {
         var op = ''; for (var v = 0; v <= x[2]; v += 0.5) op += '<option value="' + v + '"' + (Number(g[x[0]]) === v ? ' selected' : '') + '>' + ccNum(v) + '</option>';
         return '<label class="row" style="justify-content:space-between"><span>' + x[1] + ' (0–' + x[2] + ')</span><select class="ccG" data-k="' + x[0] + '" onchange="ccTotGriglia()">' + op + '</select></label>'; }).join('') +
-      '<input id="ccNota" placeholder="Nota (facoltativa)" value="' + esc((d.riass && d.riass.nota) || '') + '"><div class="row" style="justify-content:space-between"><b>Voto del riassunto: <span id="ccTot">' + ccNum(d.riass ? d.riass.voto : 0) + '</span></b><button class="btn" onclick="ccSalvaRias()">Salva il voto</button></div></div></section>';
+      '<input id="ccNota" placeholder="Nota (facoltativa)" value="' + esc((d.riass && d.riass.nota) || '') + '"><div class="row" style="justify-content:space-between"><b>Voto del riassunto: <span id="ccTot">' + ccNum(d.riass ? d.riass.voto : 0) + '</span></b><button class="btn" onclick="ccSalvaRias(this)">Salva il voto</button></div></div></section>';
   }
   return h;
 }
 function ccTotGriglia() { var t = 0; document.querySelectorAll('.ccG').forEach(function (s) { t += Number(s.value) || 0; }); $('ccTot').textContent = ccNum(t); }
-function ccSalvaRias() {
+function ccSalvaRias(btn) {
   var g = {}; document.querySelectorAll('.ccG').forEach(function (s) { g[s.dataset.k] = Number(s.value) || 0; });
-  api('cacciariassunto', { key: CC.det.key, griglia: g, nota: $('ccNota').value }).then(function () { toast('Voto del riassunto salvato'); CC.det = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
+  salvaBtn(btn, api('cacciariassunto', { key: CC.det.key, griglia: g, nota: $('ccNota').value })).then(function () { toast('Voto del riassunto salvato'); CC.det = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
 }
 
 /* ---------- interrogazione ---------- */
@@ -10506,12 +10552,12 @@ function ccCruscotto() {
     return '<section class="card stack" style="gap:8px;border-top:6px solid ' + (r[i] === 1 ? '#2E7D32' : r[i] === 0.5 ? '#E3B341' : r[i] === 0 ? '#B3261E' : '#DCE2E8') + '"><div class="muted" style="font-size:12px;font-weight:700">SCHEDA ' + (i + 1) + (i >= 5 ? ' · aggiuntiva' : '') + '</div><b style="font-size:18px">' + esc(p.termine) + '</b>' +
       '<details><summary style="cursor:pointer;font-size:14px;color:#1F5FA8">Punti chiave (' + p.punti.length + ')</summary><ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">' + p.punti.map(function (x) { return '<li>' + esc(x.f) + '</li>'; }).join('') + '</ul></details>' +
       '<div class="row" style="gap:6px">' + b(1, 'Giusta', 'ok') + b(0.5, 'Parziale', '') + b(0, 'Sbagliata', 'warn') + '</div></section>'; }).join('') + '</div>';
-  h += '<section class="card row" style="justify-content:space-between;position:sticky;bottom:10px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)"><input id="ccNotaO" placeholder="Nota (facoltativa)" value="' + esc((d.orale && d.orale.nota) || '') + '" style="flex:1;min-width:180px"><b>' + ccNum(c) + '/9 → voto ' + (tutte ? ccNum(voto) : '…') + '</b><button class="btn" onclick="ccSalvaInter()"' + (tutte ? '' : ' disabled') + '>Salva l\'interrogazione</button></section>';
+  h += '<section class="card row" style="justify-content:space-between;position:sticky;bottom:10px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)"><input id="ccNotaO" placeholder="Nota (facoltativa)" value="' + esc((d.orale && d.orale.nota) || '') + '" style="flex:1;min-width:180px"><b>' + ccNum(c) + '/9 → voto ' + (tutte ? ccNum(voto) : '…') + '</b><button class="btn" onclick="ccSalvaInter(this)"' + (tutte ? '' : ' disabled') + '>Salva l\'interrogazione</button></section>';
   return h;
 }
 function ccRisp(i, v) { CC.risp[i] = v; vistaDocente(); }
-function ccSalvaInter() {
-  api('cacciainterroga', { key: CC.inter.key, risposte: CC.risp, nota: $('ccNotaO').value }).then(function (d) { toast('Interrogazione salvata: voto ' + ccNum(d.orale.voto) + (d.finale ? ' · voto unico ' + d.finale.voto : '')); CC.inter = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
+function ccSalvaInter(btn) {
+  salvaBtn(btn, api('cacciainterroga', { key: CC.inter.key, risposte: CC.risp, nota: $('ccNotaO').value })).then(function (d) { toast('Interrogazione salvata: voto ' + ccNum(d.orale.voto) + (d.finale ? ' · voto unico ' + d.finale.voto : '')); CC.inter = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
 }
 
 /* ---------- report ---------- */

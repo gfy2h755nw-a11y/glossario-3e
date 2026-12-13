@@ -7,7 +7,7 @@ var CC_FASI = ['Esclusi', 'Fase 1 · caccia', 'Fase 2 · studio', 'Fase 3 · ria
 
 function paginaCaccia() {
   var tabs = '<nav class="ptabs" aria-label="Caccia all\'errore">' + CC_TABS.map(function (t) { return '<button class="ptab' + (CC.tab === t[0] ? ' on' : '') + '" onclick="ccTab(\'' + t[0] + '\')"' + (CC.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>'; }).join('') + '</nav>';
-  if (!CC.q) return tabs + '<section class="card"><p class="muted" style="margin:0">Caricamento della caccia all\'errore…</p></section>';
+  if (!CC.q) return tabs + '<section class="card">' + scheletro(4) + '</section>';
   var f = { imposta: ccImposta, schede: ccSchede, assegna: ccAssegna, andamento: ccAndamento, riassunti: ccRiassunti, interroga: ccInterroga, report: ccReport }[CC.tab] || ccImposta;
   return tabs + ccStato() + f();
 }
@@ -269,14 +269,14 @@ function ccRiassunti() {
       '<div class="card stack" style="background:#F7F9FB"><b>Griglia di valutazione</b>' + CC_GRIGLIA.map(function (x) {
         var op = ''; for (var v = 0; v <= x[2]; v += 0.5) op += '<option value="' + v + '"' + (Number(g[x[0]]) === v ? ' selected' : '') + '>' + ccNum(v) + '</option>';
         return '<label class="row" style="justify-content:space-between"><span>' + x[1] + ' (0–' + x[2] + ')</span><select class="ccG" data-k="' + x[0] + '" onchange="ccTotGriglia()">' + op + '</select></label>'; }).join('') +
-      '<input id="ccNota" placeholder="Nota (facoltativa)" value="' + esc((d.riass && d.riass.nota) || '') + '"><div class="row" style="justify-content:space-between"><b>Voto del riassunto: <span id="ccTot">' + ccNum(d.riass ? d.riass.voto : 0) + '</span></b><button class="btn" onclick="ccSalvaRias()">Salva il voto</button></div></div></section>';
+      '<input id="ccNota" placeholder="Nota (facoltativa)" value="' + esc((d.riass && d.riass.nota) || '') + '"><div class="row" style="justify-content:space-between"><b>Voto del riassunto: <span id="ccTot">' + ccNum(d.riass ? d.riass.voto : 0) + '</span></b><button class="btn" onclick="ccSalvaRias(this)">Salva il voto</button></div></div></section>';
   }
   return h;
 }
 function ccTotGriglia() { var t = 0; document.querySelectorAll('.ccG').forEach(function (s) { t += Number(s.value) || 0; }); $('ccTot').textContent = ccNum(t); }
-function ccSalvaRias() {
+function ccSalvaRias(btn) {
   var g = {}; document.querySelectorAll('.ccG').forEach(function (s) { g[s.dataset.k] = Number(s.value) || 0; });
-  api('cacciariassunto', { key: CC.det.key, griglia: g, nota: $('ccNota').value }).then(function () { toast('Voto del riassunto salvato'); CC.det = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
+  salvaBtn(btn, api('cacciariassunto', { key: CC.det.key, griglia: g, nota: $('ccNota').value })).then(function () { toast('Voto del riassunto salvato'); CC.det = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
 }
 
 /* ---------- interrogazione ---------- */
@@ -302,12 +302,12 @@ function ccCruscotto() {
     return '<section class="card stack" style="gap:8px;border-top:6px solid ' + (r[i] === 1 ? '#2E7D32' : r[i] === 0.5 ? '#E3B341' : r[i] === 0 ? '#B3261E' : '#DCE2E8') + '"><div class="muted" style="font-size:12px;font-weight:700">SCHEDA ' + (i + 1) + (i >= 5 ? ' · aggiuntiva' : '') + '</div><b style="font-size:18px">' + esc(p.termine) + '</b>' +
       '<details><summary style="cursor:pointer;font-size:14px;color:#1F5FA8">Punti chiave (' + p.punti.length + ')</summary><ul style="margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5">' + p.punti.map(function (x) { return '<li>' + esc(x.f) + '</li>'; }).join('') + '</ul></details>' +
       '<div class="row" style="gap:6px">' + b(1, 'Giusta', 'ok') + b(0.5, 'Parziale', '') + b(0, 'Sbagliata', 'warn') + '</div></section>'; }).join('') + '</div>';
-  h += '<section class="card row" style="justify-content:space-between;position:sticky;bottom:10px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)"><input id="ccNotaO" placeholder="Nota (facoltativa)" value="' + esc((d.orale && d.orale.nota) || '') + '" style="flex:1;min-width:180px"><b>' + ccNum(c) + '/9 → voto ' + (tutte ? ccNum(voto) : '…') + '</b><button class="btn" onclick="ccSalvaInter()"' + (tutte ? '' : ' disabled') + '>Salva l\'interrogazione</button></section>';
+  h += '<section class="card row" style="justify-content:space-between;position:sticky;bottom:10px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)"><input id="ccNotaO" placeholder="Nota (facoltativa)" value="' + esc((d.orale && d.orale.nota) || '') + '" style="flex:1;min-width:180px"><b>' + ccNum(c) + '/9 → voto ' + (tutte ? ccNum(voto) : '…') + '</b><button class="btn" onclick="ccSalvaInter(this)"' + (tutte ? '' : ' disabled') + '>Salva l\'interrogazione</button></section>';
   return h;
 }
 function ccRisp(i, v) { CC.risp[i] = v; vistaDocente(); }
-function ccSalvaInter() {
-  api('cacciainterroga', { key: CC.inter.key, risposte: CC.risp, nota: $('ccNotaO').value }).then(function (d) { toast('Interrogazione salvata: voto ' + ccNum(d.orale.voto) + (d.finale ? ' · voto unico ' + d.finale.voto : '')); CC.inter = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
+function ccSalvaInter(btn) {
+  salvaBtn(btn, api('cacciainterroga', { key: CC.inter.key, risposte: CC.risp, nota: $('ccNotaO').value })).then(function (d) { toast('Interrogazione salvata: voto ' + ccNum(d.orale.voto) + (d.finale ? ' · voto unico ' + d.finale.voto : '')); CC.inter = null; ccRicarica(); }).catch(function (e) { toast(errMsg(e), true); });
 }
 
 /* ---------- report ---------- */
