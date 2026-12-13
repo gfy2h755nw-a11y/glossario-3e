@@ -22,6 +22,8 @@ function dispositivo(ua) {
 function aggiorna(cur, now, disp, tipo) {
   if (tipo === 'pubblica') return aggiornaPubblica(cur, now, disp);
   if (tipo === 'allena') return aggiornaPubblica(cur, now, disp, 'allena');
+  // ingresso nella preparazione (13/12/2026): solo l'orario, senza tempo; serve a distinguere chi entra da chi si esercita
+  if (tipo === 'allenaEntra') { const a = Object.assign({ sessioni: [], accessi: 0, risposte: 0 }, cur || {}); a.entrateAllena = (a.entrateAllena || []).concat([iso(now)]).slice(-40); return a; }
   const a = Object.assign({ sessioni: [], accessi: 0, risposte: 0 }, cur || {});
   a.sessioni = (a.sessioni || []).slice();
   const ult = a.sessioni[a.sessioni.length - 1];
@@ -86,6 +88,7 @@ function riepilogo(a, now, quiz) {
   // primo e ultimo accesso: anche dal quiz (chi ha fatto solo il quiz non risulta «mai entrato»)
   const qFine = ivQuiz.length ? Math.max.apply(null, ivQuiz.map((x) => x[1])) : null, qInizio = ivQuiz.length ? Math.min.apply(null, ivQuiz.map((x) => x[0])) : null;
   const ultimoIso = [a.ultimo ? Date.parse(a.ultimo) : null, qFine].filter((x) => x != null), primoIso = [a.primo ? Date.parse(a.primo) : null, qInizio].filter((x) => x != null);
+  const ent = (a.entrateAllena || []).slice(-1)[0];
   return {
     accessi: a.accessi || s.length,
     // tempo totale: tutte le sessioni con il codice (app, quiz, ripasso sulla pagina pubblica), senza contare due volte le sovrapposizioni
@@ -99,6 +102,9 @@ function riepilogo(a, now, quiz) {
     sessioniAllena: (a.allena || []).length,
     giorniAllena: Object.keys(perGiornoAll).sort().map((g) => ({ g, min: Math.max(1, Math.round(perGiornoAll[g] / 60000)) })),
     ultimoAllena: a.ultimoAllena || null,
+    // ultimo ingresso nella preparazione e minuti davvero giocati da quell'ingresso in poi
+    entrataAllena: ent || null, entrateAllena: (a.entrateAllena || []).length,
+    minutiDaEntrata: ent ? Math.round((a.allena || []).reduce((t, x) => { const i = Date.parse(x.inizio), f = Date.parse(x.fine), e = Date.parse(ent) - 60000; return t + Math.max(0, f - Math.max(i, e)); }, 0) / 60000) : 0,
     ultimoPubblica: a.ultimoPubblica || null,
     giorni: giorni.size,
     primo: primoIso.length ? new Date(Math.min.apply(null, primoIso)).toISOString() : null,

@@ -1272,7 +1272,7 @@ function rigaAllenaScheda(id) {
   var confr = !min ? 'non si è ancora preparato' : !media ? '' : min >= media ? 'sopra la media della classe (' + durata(media) + ')' : 'sotto la media della classe (' + durata(media) + ')';
   return '<div class="skprep" data-allena="' + esc(id) + '"><div class="skpt">Preparazione all\'interrogazione</div>' +
     '<div class="skpg">' + gaugePrep(min, max, media) +
-    '<div class="skpd">' + (gg ? '<div><b>' + gg + (gg === 1 ? ' giorno' : ' giorni') + '</b><span>in cui si è preparato</span></div>' : '') +
+    '<div class="skpd">' + (x.entrataAllena ? '<div><b>' + esc(quandoBreve(x.entrataAllena)) + '</b><span>ultimo accesso alla preparazione · ' + (x.minutiDaEntrata ? durata(x.minutiDaEntrata) + ' di esercizio' : '<b style="color:#B3261E">0 minuti di esercizio</b>') + (x.entrateAllena > 1 ? ' · ' + x.entrateAllena + ' accessi in tutto' : '') + '</span></div>' : '') + (gg ? '<div><b>' + gg + (gg === 1 ? ' giorno' : ' giorni') + '</b><span>in cui si è preparato</span></div>' : '') +
     (confr ? '<div class="skpc' + (min && media && min >= media ? ' ok' : '') + '">' + esc(confr) + '</div>' : '') +
     '<div><b>' + (z ? z.stima.prob + '%' : '—') + '</b><span>probabilità stimata di superare l\'interrogazione</span></div>' +
     (sim ? '<div><b>' + String(sim.punti).replace('.', ',') + '/' + sim.n + '</b><span>ultima simulazione d\'interrogazione</span></div>' : '') + '</div></div>' +
