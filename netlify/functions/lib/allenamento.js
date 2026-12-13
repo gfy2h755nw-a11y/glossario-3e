@@ -76,7 +76,15 @@ function vista(al, now, regole) {
 
 async function allenaEntra(db, { codice }) {
   const { config, a, prova } = await contesto(db, codice), now = Date.now();
-  if (prova) { const cat = catalogoPer(config, {}); return { prova: true, nome: 'Prova del docente', classe: '', titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: vista({ pool: cat.termini.length }, now, REG.di(config)) }; }
+  if (prova) {
+    const cat = catalogoPer(config, {}), st = vista({ pool: cat.termini.length }, now, REG.di(config));
+    // prova del docente: «Il tuo percorso» con dati di esempio (10 giorni fa → interrogazione fra 7 giorni), così se ne vede la grafica
+    const g = (k) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now + k * 86400000));
+    const ob = Math.max(1, Math.round(cat.termini.length * 0.7)), fatti = [-10, -9, -7, -6, -5, -3, -2, -1], storia = {};
+    fatti.forEach((k, i) => { storia[g(k)] = Math.round(ob * [0.05, 0.12, 0.2, 0.3, 0.42, 0.5, 0.62, 0.74][i]); });
+    st.percorso = { dal: new Date(now - 10 * 86400000).toISOString(), orale: g(7), obiettivo: ob, giorni: fatti.map((k, i) => ({ g: g(k), min: [12, 25, 8, 30, 18, 22, 35, 15][i] })), storia, esempio: true };
+    return { prova: true, nome: 'Prova del docente', classe: '', titolo: (config.edizione && config.edizione.nome) || 'Glossario', aree: cat.aree, termini: cat.termini, stato: st };
+  }
   const al = Object.assign({}, a.allena || {});
   if (!al.miei) {
     const miei = {};
