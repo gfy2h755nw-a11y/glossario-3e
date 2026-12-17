@@ -71,6 +71,7 @@ html = '''<!DOCTYPE html>
 ''' + r('src/render3d.js') + '''
 ''' + r('src/wiki.js') + '''
 ''' + r('src/caccia-docente.js') + '''
+''' + r('src/tempo.js') + '''
 </script>
 </body>
 </html>

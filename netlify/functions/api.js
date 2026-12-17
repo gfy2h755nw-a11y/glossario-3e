@@ -20,6 +20,7 @@ const CONS = require('./lib/consensi');
 const WIKI = require('./lib/wiki');
 const ACC = require('./lib/accesso');
 const CAC = require('./lib/caccia');
+const TEM = require('./lib/tempo');
 
 const AZIONI = {
   login: (d, p) => logica.login(d, p),
@@ -100,6 +101,8 @@ const AZIONI = {
   pubblicaglossario: (d, p) => PUBB.pubblica(d, p),
   ritiraglossario: (d, p) => PUBB.ritira(d, p),
   // caccia all'errore: studenti (pagina /caccia, con il codice personale) e prof. Cerrato (sezione a parte)
+  // Tempo in APP: tempo di utilizzo di tutte le classi (solo il prof. Cerrato)
+  tempoapp: (d, p) => TEM.quadro(d, p, db('main'), db),
   cacciaentra: (d, p) => CAC.entra(d, p, db('main')),
   cacciaping: async (d, p) => { const a = p.codice ? await d.alunnoDaCodice(p.codice) : null; return a ? { ok: 1 } : {}; },
   cacciaaccessi: (d, p) => CAC.accessi(d, p, db('main'), db),
@@ -278,7 +281,7 @@ async function glossariInCache() {
   cacheGlossari = { t: now, dati: out };
   return out;
 }
-const SOLO_LETTURA = { cacciaping: 1, cacciaaccessi: 1, cacciaentra: 1, cacciaapri: 1, cacciaopzioni: 1, cacciascegli: 1, cacciascheda: 1, cacciaripasso: 1, cacciarisposta: 1, cacciacapapri: 1, cacciacapsalva: 1, cacciaquadro: 1, cacciaimposta: 1, cacciaesporta: 1, cacciaimporta: 1, cacciaversione: 1, cacciacontrolla: 1, cacciaassegna: 1, cacciascambia: 1, cacciaavvia: 1, cacciadettaglio: 1, cacciareplay: 1, cacciariassunto: 1, cacciainterroga: 1, cacciaazzera: 1, accessopubimposta: 1, online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
+const SOLO_LETTURA = { tempoapp: 1, cacciaping: 1, cacciaaccessi: 1, cacciaentra: 1, cacciaapri: 1, cacciaopzioni: 1, cacciascegli: 1, cacciascheda: 1, cacciaripasso: 1, cacciarisposta: 1, cacciacapapri: 1, cacciacapsalva: 1, cacciaquadro: 1, cacciaimposta: 1, cacciaesporta: 1, cacciaimporta: 1, cacciaversione: 1, cacciacontrolla: 1, cacciaassegna: 1, cacciascambia: 1, cacciaavvia: 1, cacciadettaglio: 1, cacciareplay: 1, cacciariassunto: 1, cacciainterroga: 1, cacciaazzera: 1, accessopubimposta: 1, online: 1, onlineimposta: 1, wikiimmagine: 1, wikianteprima: 1, wiki: 1, wikisalva: 1, wikiapprova: 1, wikirimanda: 1, wikiritira: 1, wikiimporta: 1, storia: 1, storiapptx: 1, allenaentra: 1, allenaesito: 1, allenaping: 1, novita: 1, novitalette: 1, pushiscrivi: 1, pushtogli: 1, pushprova: 1, riservataentra: 1, riservatatempo: 1, riservatastato: 1, riservataimposta: 1, riservatacodice: 1, riservatatogli: 1, consensocerca: 1, consensoimmagine: 1, salute: 1, saluteletti: 1, glossari: 1, statistiche: 1, presenzapubblica: 1, oralecatalogo: 1, banca: 1, bozzawz: 1, salvabozzawz: 1, login: 1, presenza: 1, pubblico: 1, quizinizio: 1, quizrisposta: 1, quizregole: 1, quizdimezza: 1, quizdomanda: 1, scegli: 1, oraleprova: 1, revisionecartelloni: 1, attivitaelenco: 1, word: 1, report: 1, backup: 1, traduzioni: 1 };
 async function manutenzioneSeServe(d) {
   const k = d.spazio || 'main', now = Date.now();
   if (!TEST && manutUltima[k] && now - manutUltima[k] < MANUT_MS) return;

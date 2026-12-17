@@ -1,5 +1,6 @@
 /* ---------- area docenti: barra dei comandi a sinistra, una pagina alla volta al centro ---------- */
 var ICO = {
+  tempo: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>',
   caccia: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5"/>',
   // icone dell'area docenti (restyling 21/11/2026): tratto 2, angoli arrotondati, griglia 24
   regole: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>',
@@ -36,12 +37,13 @@ var SEZIONI = [
   { id: 'stampe', t: 'Stampe', gr: '', ico: 'cartelloni', pag: ['cartelloni', 'revcart', 'documenti'] },
   { id: 'wiki', t: 'Wiki', gr: '', ico: 'wiki', pag: ['wiki'] },
   { id: 'caccia', t: 'Caccia all\'errore', gr: '', ico: 'caccia', pag: ['caccia'] },
+  { id: 'tempo', t: 'Tempo in APP', gr: '', ico: 'tempo', pag: ['tempo'] },
   { id: 'render', t: 'Render', gr: '', ico: 'render', pag: ['render'] },
   { id: 'imp', t: 'Impostazioni', gr: 'Gestione', ico: 'impostazioni', pag: ['impostazioni', 'regole', 'statpub', 'banca', 'edizioni', 'registro'] }
 ];
 /* (riorganizzazione 04/12/2026: 6 voci; le pagine di sempre restano tutte, come schede della loro voce) */
 /* etichette brevi delle pagine dentro la loro sezione (le schede in cima) */
-var SCHEDA = { caccia: 'Caccia all\'errore', online: 'Collegati ora', wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
+var SCHEDA = { tempo: 'Tempo in APP', caccia: 'Caccia all\'errore', online: 'Collegati ora', wiki: 'Wiki', render: 'Render 3D', revisione: 'Scritto', quiz: 'Quiz', allena: 'Preparazione', orale: 'Orale', voti: 'Voti', studenti: 'Elenco e filtri', termini: 'Elenco e filtri', riservata: 'Glossario riservato', regole: 'Regole dell\'attività', impostazioni: 'Scadenze e valutazione', documenti: 'Report, Word e slide', cruscotto: 'Quadro generale', novita: 'Novità', sollecito: 'Da sollecitare', statpub: 'Statistiche pagina pubblica', situazione: 'Situazione e avanzamento', gestione: 'Proroghe e passaggi', codici: 'Codici e schede QR', riservata: 'Glossario riservato', consensi: 'Consensi privacy',
   cartelloni: 'Anteprima e stampa', revcart: 'Revisione', banca: 'Banca termini', edizioni: 'Edizioni e attività', registro: 'Registro e backup' };
 /* razionalizzazione 05/12/2026: dentro ogni voce poche schede (gruppi); le pagine di un gruppo sono sotto-schede.
    nascoste = pagine del gruppo raggiungibili dai collegamenti e dalla ricerca, senza sotto-scheda */
@@ -91,6 +93,7 @@ function PAGINE() {
     { id: 'documenti', gr: 'Materiali', t: 'Report, Word e slide', vis: !!A && PUO('documenti') },
     { id: 'wiki', gr: 'Materiali', t: 'Wiki del glossario', vis: adm && !ro },
     { id: 'caccia', gr: 'Materiali', t: 'Caccia all\'errore', vis: adm && !ro },
+    { id: 'tempo', gr: 'Studenti', t: 'Tempo in APP', vis: adm },
     { id: 'render', gr: 'Materiali', t: 'Render 3D dei cartelloni', vis: adm && !ro },
     { id: 'impostazioni', gr: 'Gestione', t: 'Scadenze e valutazione', vis: LOC() && !ro },
     { id: 'banca', gr: 'Gestione', t: 'Banca termini', vis: adm && !ro },
@@ -212,6 +215,7 @@ function vistaDocente() {
   if (pag === 'online') avviaOnline();
   if (pag === 'statpub') avviaStatPub();
   if (pag === 'caccia') avviaCaccia();
+  if (pag === 'tempo') avviaTempo();
   if (pag === 'cruscotto') avviaStatCruscotto();
   // pagine a parte aperte dall'indirizzo, anche dopo un ricaricamento
   if (location.hash === '#nuova-edizione' && ADM() && !RO() && !S.wz) apriWizard('edizione');
@@ -394,6 +398,7 @@ var PAGINA = {
   regole: function () { return paginaRegole(); },
   wiki: function () { return paginaWiki(); },
   caccia: function () { return paginaCaccia(); },
+  tempo: function () { return paginaTempo(); },
   render: function () { return paginaRender(); },
   cartelloni: function () { return (LOC() && !RO() ? (S.d.areeMie ? bloccoAreeMie() : bloccoNumeri()) : '') + bloccoPoster(S.poster || (S.filtro.area !== 'tutte' ? S.filtro.area : 1)); },
   documenti: function () {
