@@ -219,13 +219,19 @@ function schedaOrale() {
   }
   var barra = '<div class="or-punti" id="orPunti" aria-live="polite"><div><span class="kl">Risposte segnate</span><b>' + fatti + ' / ' + o.esiti.length + '</b></div><div><span class="kl">Punti</span><b>' + fv(punti) + ' / ' + o.esiti.length + '</b>' + (o.esiti.length !== RG().orale.domande ? '<small>' + (o.bozza.scelti ? o.esiti.length + ' termini scelti da te' : 'studente BES: ' + o.esiti.length + ' termini') + ', ogni punto vale ' + (RG().orale.domande / o.esiti.length === 2 ? 'doppio' : 'come ' + fv(Math.round(RG().orale.domande / o.esiti.length * 100) / 100) + ' punti') + '</small>' : '') + '</div>' +
     '<div><span class="kl">Voto orale</span><b>' + (tutti ? fv(votoOraleDa(punti, r.escluso, o.esiti.length)) : '—') + '</b>' + (tutti && RG().orale.soglia != null && !r.escluso ? (function () { var pk = punti * RG().orale.domande / o.esiti.length, ok = pk >= RG().orale.soglia; return '<small style="color:' + (ok ? 'var(--ok,#2E7D32)' : 'var(--ko,#B0304A)') + ';font-weight:600" id="orEsito">' + (ok ? 'superata' : 'non superata: servono ' + fv(RG().orale.soglia) + ' punti') + '</small>'; })() : '') + '</div></div>';
+  // verso della domanda (19/12/2026): leggo il termine e chiedo la definizione, o leggo la definizione e chiedo il termine
+  var dir = o.dir || [], nInv = o.bozza.termini.filter(function (x, i) { return dir[i] === 1; }).length, nT = o.bozza.termini.length;
+  var vsel = nInv === 0 ? 0 : nInv === nT ? 1 : o.bozza.termini.every(function (x, i) { return (dir[i] || 0) === i % 2; }) ? 'alt' : null;
+  h += '<section class="card row or-verso" style="justify-content:space-between;gap:10px"><b>Come chiedi i termini</b><div class="row" role="group" aria-label="Verso delle domande" style="gap:6px">' +
+    [[0, 'Leggo il termine → definizione'], [1, 'Leggo la definizione → termine'], ['alt', 'Alterna']].map(function (x) { var on = vsel === x[0]; return '<button class="btn ' + (on ? '' : 'sec ') + 'tb" aria-pressed="' + on + '" onclick="versoOrale(' + (x[0] === 'alt' ? '\'alt\'' : x[0]) + ')">' + x[1] + '</button>'; }).join('') + '</div></section>';
   h += '<div class="or-griglia">';
   o.bozza.termini.forEach(function (t, i) {
-    var a = area(t.area) || {}, e = o.esiti[i];
+    var a = area(t.area) || {}, e = o.esiti[i], inv = dir[i] === 1;
     h += '<section class="card or-voce" data-pos="' + i + '" style="border-left:8px solid ' + esc(a.colore || '#15212B') + '"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="muted" style="font-size:13px">' + (i + 1) + ' di ' + o.bozza.termini.length + ' · ' + esc(a.it || '') + '</div>' +
-      '<div class="or-term">' + esc(t.it) + '</div>' + (o.prova ? '' : '<div class="or-usato">' + ((t.usati || []).length ? 'Già usato con ' + esc(t.usati.join(', ')) : 'Mai usato in un\'interrogazione') + '</div>') + '</div>' +
-      '<div class="row" style="gap:6px"><button class="btn sec tb" onclick="cambiaOrale(' + i + ',this)">Pesca un altro</button>' + (o.prova ? '' : '<button class="btn sec tb" onclick="apriSceltaOrale(S.or.alunno,' + i + ')">Scegli tu</button>') + '</div></div>' +
-      '<p class="or-def"><span class="muted" style="font-size:13px;display:block">Definizione corretta (la vedi solo tu)</span>' + esc(t.def) + '</p>' +
+      (inv ? '<div class="muted" style="font-size:13px;font-weight:700;margin-top:4px">Leggi la definizione · deve dirti il termine</div>' : '<div class="or-term">' + esc(t.it) + '</div>') + (o.prova ? '' : '<div class="or-usato">' + ((t.usati || []).length ? 'Già usato con ' + esc(t.usati.join(', ')) : 'Mai usato in un\'interrogazione') + '</div>') + '</div>' +
+      '<div class="row" style="gap:6px"><button class="btn sec tb" onclick="invertiOrale(' + i + ')" title="Inverti la domanda" aria-label="Inverti la domanda ' + (i + 1) + '">⇄ ' + (inv ? 'Chiedi la definizione' : 'Chiedi il termine') + '</button><button class="btn sec tb" onclick="cambiaOrale(' + i + ',this)">Pesca un altro</button>' + (o.prova ? '' : '<button class="btn sec tb" onclick="apriSceltaOrale(S.or.alunno,' + i + ')">Scegli tu</button>') + '</div></div>' +
+      (inv ? '<p class="or-def or-leggi">' + esc(t.def) + '</p><p class="or-def"><span class="muted" style="font-size:13px;display:block">Termine atteso (lo vedi solo tu)</span><b style="font:800 22px/1.2 Archivo,system-ui,sans-serif">' + esc(t.it) + '</b></p>'
+        : '<p class="or-def"><span class="muted" style="font-size:13px;display:block">Definizione corretta (la vedi solo tu)</span>' + esc(t.def) + '</p>') +
       '<div class="row or-esiti" role="group" aria-label="Esito della risposta ' + (i + 1) + '">' + [[1, 'Corretta', 'ok'], [0.5, 'Parziale', 'mz'], [0, 'Sbagliata', 'no']].map(function (x) {
         return '<button class="or-b ' + x[2] + (e === x[0] ? ' on' : '') + '" aria-pressed="' + (e === x[0]) + '" onclick="esitoOrale(' + i + ',' + x[0] + ')">' + x[1] + ' <small>' + fv(x[0]) + '</small></button>'; }).join('') + '</div></section>';
   });
@@ -245,6 +251,8 @@ function schedaOrale() {
   h += barra.replace(/<\/div>$/, '<div class="or-salvab"><button class="btn ok" ' + (tutti ? '' : 'disabled title="Segna l\'esito di tutte le risposte"') + ' onclick="var b=$(\'orSalva\');if(b&&!b.disabled)salvaOrale(b)">' + (o.prova ? 'Concludi' : 'Salva') + '</button></div></div>');
   return h;
 }
+function invertiOrale(i) { var o = S.or; if (!o) return; o.dir = o.dir || []; o.dir[i] = o.dir[i] === 1 ? 0 : 1; memoOrale(); vistaOralePos(); }
+function versoOrale(m) { var o = S.or; if (!o) return; o.dir = o.bozza.termini.map(function (x, i) { return m === 'alt' ? i % 2 : m; }); memoOrale(); vistaOralePos(); }
 function vistaOralePos() { var y = window.scrollY; vistaDocente(); window.scrollTo(0, y); }
 function testoSalvaOrale(calc, tutti) {
   var m = S.or && S.or.mano != null && String(S.or.mano).trim() !== '' ? S.or.mano : null;
@@ -554,7 +562,7 @@ function chiaveMemo(id) { return (S.att || 'main') + ':' + id; }
 function memoOrale() {
   if (!S.or || S.or.prova) return;
   var m = leggiLS(KEY_ORMEMO, {});
-  m[chiaveMemo(S.or.alunno)] = { data: S.or.bozza.data, termini: S.or.bozza.termini.map(function (t) { return t.area + '-' + t.k; }).join(','), esiti: S.or.esiti, nota: S.or.nota || '', mano: S.or.mano == null ? null : S.or.mano, ts: Date.now() };
+  m[chiaveMemo(S.or.alunno)] = { data: S.or.bozza.data, termini: S.or.bozza.termini.map(function (t) { return t.area + '-' + t.k; }).join(','), esiti: S.or.esiti, dir: S.or.dir || [], nota: S.or.nota || '', mano: S.or.mano == null ? null : S.or.mano, ts: Date.now() };
   S.or.salvatoQui = scriviLS(KEY_ORMEMO, m);
 }
 function togliMemoOrale(id) { var m = leggiLS(KEY_ORMEMO, {}); delete m[chiaveMemo(id)]; scriviLS(KEY_ORMEMO, m); }
@@ -562,7 +570,7 @@ function togliMemoOrale(id) { var m = leggiLS(KEY_ORMEMO, {}); delete m[chiaveMe
 function riprendiOrale(o) {
   var x = leggiLS(KEY_ORMEMO, {})[chiaveMemo(o.alunno)];
   if (x && x.data === o.bozza.data && x.termini === o.bozza.termini.map(function (t) { return t.area + '-' + t.k; }).join(',') && x.esiti.length === o.esiti.length) {
-    o.esiti = x.esiti; o.nota = x.nota || ''; if (x.mano != null) o.mano = x.mano;
+    o.esiti = x.esiti; o.nota = x.nota || ''; if (x.mano != null) o.mano = x.mano; if (x.dir) o.dir = x.dir;
     if (x.esiti.some(function (e) { return e !== null; })) setTimeout(function () { toast('Ripresi gli esiti segnati su questo dispositivo'); }, 300);
   }
   return o;

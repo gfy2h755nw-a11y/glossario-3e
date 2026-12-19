@@ -204,7 +204,7 @@ function vistaDocente() {
   var avvisi = bannerCoda() + bannerSalute() + bannerPubblica() + (RO() ? bannerArchivio() : S.d.config.bozza ? bannerPreparazione() : S.d.config.chiusa ? '<div class="note warn"><b>App chiusa agli alunni.</b> I docenti possono ancora rivedere.</div>' : '');
   $('app').innerHTML = '<div class="dapp">' + barraLaterale(pag, pagine) + '<div class="sveil" onclick="document.body.classList.remove(\'menu-on\')"></div><section class="dmain">' + barraAlta(p) +
     '<main class="dcont stack" id="pag-' + pag + '">' + schedeSezione(pag, pagine) + avvisi + corpo + '</main></section>' + barraBasso(pag, pagine) + '</div>';
-  if (S._pagAnim !== pag) { S._pagAnim = pag; animaPagina(); }
+  if (S._pagAnim !== pag) { S._pagAnim = pag; animaPagina(); } else document.body.classList.remove('anima'); // le animazioni d'ingresso solo al cambio di pagina, non a ogni tocco
   if (pag === 'cartelloni') disegnaPoster(S.poster || (f.area !== 'tutte' ? f.area : 1));
   if (pag === 'situazione') { selSituazione(); disegnaSituazione(); }
   if (pag === 'gestione') { selGestione(); disegnaGestione(); }
